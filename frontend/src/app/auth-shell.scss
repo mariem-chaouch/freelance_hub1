@@ -1,0 +1,224 @@
+:host {
+  --auth-surface: #f4f4f5;
+  --auth-border: #d8d8de;
+  --auth-text: #101114;
+  --auth-muted: #70737c;
+  --auth-accent: #3f7cff;
+  display: block;
+  min-height: 100vh;
+}
+
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  background: var(--auth-surface);
+}
+
+.auth-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 18px;
+  background:
+    linear-gradient(180deg, rgba(18, 31, 60, 0.3), transparent 24%),
+    linear-gradient(135deg, #061224 0%, #01050d 70%, #000000 100%);
+  color: #ffffff;
+}
+
+.auth-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(63, 124, 255, 0.1), transparent 25%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 36px,
+      rgba(255, 255, 255, 0.03) 36px,
+      rgba(255, 255, 255, 0.03) 37px
+    );
+  pointer-events: none;
+}
+
+.auth-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.auth-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.auth-brand span {
+  font-weight: 700;
+}
+
+.auth-pill {
+  display: inline-flex;
+  padding: 6px 10px;
+  border: 1px solid rgba(120, 156, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(41, 86, 168, 0.24);
+  color: #d5e3ff;
+  font-size: 0.74rem;
+}
+
+.auth-hero h1 {
+  margin: 14px 0 12px;
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.auth-hero p {
+  margin: 0;
+  max-width: 38ch;
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.6;
+}
+
+.auth-panel {
+  padding: 18px;
+}
+
+.auth-card {
+  max-width: 420px;
+  margin: 0 auto;
+  border: 1px solid var(--auth-border);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(15, 16, 20, 0.08);
+  background: #ffffff;
+}
+
+.auth-card-header {
+  padding: 24px 22px 12px;
+}
+
+.auth-card-header ion-card-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--auth-text);
+}
+
+.auth-card-header ion-card-subtitle {
+  margin-top: 8px;
+  color: var(--auth-muted);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.auth-card-content {
+  padding: 8px 22px 22px;
+}
+
+.field-group {
+  margin-bottom: 16px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--auth-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+ion-input {
+  --background: #f7f7f8;
+  --border-radius: 14px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  --highlight-color-focused: transparent;
+  --highlight-color: transparent;
+  --highlight-height: 0;
+  --box-shadow: none;
+  border: 1px solid #dfe1e8;
+  border-radius: 14px;
+  color: var(--auth-text);
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.role-option {
+  border: 1px solid #dfe1e8;
+  border-radius: 14px;
+  background: #f7f7f8;
+}
+
+.role-option ion-item {
+  --background: transparent;
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  min-height: 54px;
+}
+
+.role-option ion-label {
+  font-weight: 600;
+}
+
+.submit-btn {
+  margin-top: 8px;
+  --background: #000000;
+  --background-activated: #000000;
+  --background-hover: #121212;
+  --border-radius: 14px;
+  --box-shadow: none;
+  --color: #ffffff;
+  min-height: 50px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--auth-muted);
+}
+
+.auth-switch a {
+  color: var(--auth-accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-error {
+  display: block;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 900px) {
+  .auth-screen {
+    grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr);
+  }
+
+  .auth-hero,
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 42px;
+  }
+
+  .auth-card {
+    width: 100%;
+  }
+}

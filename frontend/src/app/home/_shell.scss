@@ -1,0 +1,128 @@
+:host {
+  --page-padding: 16px;
+  --surface: #f4f4f5;
+  --border: #d9d9de;
+  --text-main: #101114;
+  --text-muted: #73767f;
+  --accent: #3f7cff;
+  --accent-soft: #e8efff;
+  display: block;
+  background: var(--surface);
+  color: var(--text-main);
+}
+
+ion-header.home-header {
+  box-shadow: none;
+}
+
+.home-header ion-toolbar {
+  --background: #ffffff;
+  --border-color: #d8d8dd;
+  --min-height: 72px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000000;
+  text-decoration: none;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-actions ion-button {
+  --color: #101114;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  font-size: 0.95rem;
+  text-transform: none;
+}
+
+.topbar-actions .signup-button {
+  --background: #000000;
+  --background-hover: #000000;
+  --background-activated: #000000;
+  --background-focused: #000000;
+  --border-radius: 10px;
+  --color: #ffffff;
+}
+
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px 2px;
+  color: #7a7d86;
+  text-decoration: none;
+}
+
+.bottom-nav a ion-icon {
+  font-size: 1.2rem;
+}
+
+.bottom-nav a span {
+  font-size: 0.73rem;
+}
+
+.bottom-nav a.active {
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  :host {
+    --page-padding: 24px;
+  }
+
+  .topbar {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .bottom-nav {
+    left: 50%;
+    width: min(960px, 100%);
+    transform: translateX(-50%);
+    border-right: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+}

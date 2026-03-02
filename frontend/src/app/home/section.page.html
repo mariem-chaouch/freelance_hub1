@@ -1,0 +1,53 @@
+<ion-header class="home-header">
+  <ion-toolbar>
+    <div class="topbar">
+      <a class="brand-mark" routerLink="/home" aria-label="FreelanceHub">
+        <img src="assets/icon/favicon.png" alt="FreelanceHub" />
+      </a>
+      <div class="topbar-actions">
+        <ion-button fill="clear" routerLink="/login">Connexion</ion-button>
+        <ion-button class="signup-button" routerLink="/signin">S'inscrire</ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="section-content" [fullscreen]="true">
+  <section class="section-hero">
+    <div class="hero-copy">
+      <span class="hero-eyebrow">{{ content.eyebrow }}</span>
+      <h1>{{ content.title }}</h1>
+      <p>{{ content.subtitle }}</p>
+    </div>
+
+    <div class="hero-metric">
+      <strong>{{ content.heroMetric }}</strong>
+      <span>{{ content.heroLabel }}</span>
+    </div>
+  </section>
+
+  <section class="section-stack">
+    <article *ngFor="let card of content.cards" class="section-card">
+      <div class="section-card-icon">
+        <ion-icon [name]="card.icon"></ion-icon>
+      </div>
+      <div class="section-card-body">
+        <h2>{{ card.title }}</h2>
+        <p>{{ card.text }}</p>
+        <small>{{ card.meta }}</small>
+      </div>
+    </article>
+  </section>
+</ion-content>
+
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <a
+    *ngFor="let item of navItems"
+    [routerLink]="item.route"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: item.exact }"
+  >
+    <ion-icon [name]="item.icon"></ion-icon>
+    <span>{{ item.label }}</span>
+  </a>
+</nav>
