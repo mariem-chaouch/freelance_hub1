@@ -1,108 +1,79 @@
-from flask import Flask, request, jsonify
-from pymongo import MongoClient
-from pymongo.server_api import ServerApi
-from flask_bcrypt import Bcrypt
+from datetime import timedelta
+
+from flask import Flask, jsonify, request
 from flask_cors import CORS
-import datetime
+from flask_jwt_extended import (
+    JWTManager,
+    create_access_token,
+    get_jwt_identity,
+    jwt_required,
+)
 
 app = Flask(__name__)
-CORS(app)  # autorise Ionic à communiquer avec Flask
-bcrypt = Bcrypt(app)
 
-# ===============================
-# 🔗 Connexion MongoDB Atlas
-# ===============================
+CORS(app, resources={r"/*": {"origins": ["http://localhost:8100", "http://localhost:4200"]}})
 
-MONGO_URI = "mongodb+srv://freelancehub:TON_MOT_DE_PASSE@cluster0.sp88ger.mongodb.net/freelancehub_db?retryWrites=true&w=majority"
+app.config["JWT_SECRET_KEY"] = "CHANGE_ME_TO_STRONG_SECRET"
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=2)
 
-client = MongoClient(MONGO_URI, server_api=ServerApi('1'))
-db = client["freelancehub_db"]
-users_collection = db["users"]
+jwt = JWTManager(app)
 
-# ===============================
-# 🏠 Route principale
-# ===============================
+USERS = {
+    "test@test.com": {
+        "full_name": "Test User",
+        "password": "1234",
+        "role": "client",
+    }
+}
 
-@app.route("/")
-def home():
-    return "Backend FreelanceHub fonctionne 🚀"
 
-# ===============================
-# 🔍 Test MongoDB
-# ===============================
+@app.post("/auth/login")
+def login():
+    data = request.get_json() or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    user = USERS.get(email)
 
-@app.route("/test-db")
-def test_db():
-    try:
-        client.admin.command('ping')
-        return jsonify({"message": "Connexion MongoDB réussie ✅"})
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    if user and user["password"] == password:
+        access_token = create_access_token(identity={"email": email})
+        return jsonify(access_token=access_token), 200
 
-# ===============================
-# 📝 REGISTER
-# ===============================
+    return jsonify(message="Invalid credentials"), 401
 
-@app.route("/register", methods=["POST"])
-def register():
-    data = request.json
 
-    name = data.get("name")
-    email = data.get("email")
-    password = data.get("password")
-    role = data.get("role")
+@app.post("/auth/signup")
+def signup():
+    data = request.get_json() or {}
+    full_name = (data.get("full_name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    role = (data.get("role") or "client").strip().lower()
 
-    # Vérifier si utilisateur existe déjà
-    if users_collection.find_one({"email": email}):
-        return jsonify({"error": "Email déjà utilisé"}), 400
+    if not full_name or not email or not password:
+        return jsonify(message="Missing required fields"), 400
 
-    # Hasher le mot de passe
-    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+    if email in USERS:
+        return jsonify(message="Email already exists"), 409
 
-    new_user = {
-        "name": name,
-        "email": email,
-        "password": hashed_password,
+    if role not in {"client", "freelancer"}:
+        return jsonify(message="Invalid role"), 400
+
+    USERS[email] = {
+        "full_name": full_name,
+        "password": password,
         "role": role,
-        "status": "active",
-        "createdAt": datetime.datetime.utcnow()
     }
 
-    users_collection.insert_one(new_user)
+    access_token = create_access_token(identity={"email": email})
+    return jsonify(access_token=access_token), 201
 
-    return jsonify({"message": "Utilisateur créé avec succès ✅"}), 201
 
-# ===============================
-# 🔐 LOGIN
-# ===============================
+@app.get("/me")
+@jwt_required()
+def me():
+    user = get_jwt_identity()
+    return jsonify(user=user), 200
 
-@app.route("/login", methods=["POST"])
-def login():
-    data = request.json
-
-    email = data.get("email")
-    password = data.get("password")
-
-    user = users_collection.find_one({"email": email})
-
-    if not user:
-        return jsonify({"error": "Utilisateur non trouvé"}), 404
-
-    if bcrypt.check_password_hash(user["password"], password):
-        return jsonify({
-            "message": "Connexion réussie ✅",
-            "user": {
-                "name": user["name"],
-                "email": user["email"],
-                "role": user["role"]
-            }
-        })
-    else:
-        return jsonify({"error": "Mot de passe incorrect"}), 401
-
-# ===============================
-# ▶️ Lancer serveur
-# ===============================
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=8000)
