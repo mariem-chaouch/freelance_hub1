@@ -1,19 +1,18 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
+import { FreelancerProfilePage } from './freelancer-profile.page';
 
-import { SigninComponent } from './signin.component';
-
-describe('SigninComponent', () => {
-  let component: SigninComponent;
-  let fixture: ComponentFixture<SigninComponent>;
+describe('FreelancerProfilePage', () => {
+  let component: FreelancerProfilePage;
+  let fixture: ComponentFixture<FreelancerProfilePage>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ SigninComponent ],
-      imports: [IonicModule.forRoot()]
+      declarations: [FreelancerProfilePage],
+      imports: [IonicModule.forRoot()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SigninComponent);
+    fixture = TestBed.createComponent(FreelancerProfilePage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));

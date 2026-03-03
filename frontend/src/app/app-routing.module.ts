@@ -21,6 +21,44 @@ const routes: Routes = [
   {
     path: 'signin',
     component: SigninComponent
+  },
+  {
+    path: 'categories',
+    redirectTo: 'home/gigs',
+    pathMatch: 'full'
+  },
+  {
+    path: 'category/:id',
+    redirectTo: 'home/gigs'
+  },
+  {
+    path: 'freelancers',
+    redirectTo: 'freelancer-profile/1',
+    pathMatch: 'full'
+  },
+  {
+    path: 'freelancer-profile',
+    redirectTo: 'freelancer-profile/1',
+    pathMatch: 'full'
+  },
+  {
+    path: 'freelancer-profile/:id',
+    loadChildren: () =>
+      import('./freelancer-profile/freelancer-profile.module').then((m) => m.FreelancerProfilePageModule)
+  },
+  {
+    path: 'projects',
+    redirectTo: 'home/gigs',
+    pathMatch: 'full'
+  },
+  {
+    path: 'project/:id',
+    redirectTo: 'home/gigs'
+  },
+  {
+    path: 'about',
+    redirectTo: 'home',
+    pathMatch: 'full'
   }
 ];
 

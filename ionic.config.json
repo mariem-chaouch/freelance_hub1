@@ -1,7 +1,0 @@
-{
-  "name": "freelance_hub",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "angular"
-}

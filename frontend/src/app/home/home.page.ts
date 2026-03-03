@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { HOME_NAV_ITEMS, HomeNavItem } from './navigation';
 
 @Component({
   selector: 'app-home',
@@ -8,24 +7,105 @@ import { HOME_NAV_ITEMS, HomeNavItem } from './navigation';
   standalone: false,
 })
 export class HomePage {
-  readonly navItems: HomeNavItem[] = HOME_NAV_ITEMS;
-  readonly stats = [
-    { value: '1,500+', label: 'Freelancers' },
-    { value: '3,200+', label: 'Projets' },
-    { value: '4.8★', label: 'Note moyenne' },
+  categories: Array<{ id: number; icon: string; name: string; count: number }> = [
+    { id: 1, icon: 'code-slash-outline', name: 'Developpement', count: 420 },
+    { id: 2, icon: 'color-palette-outline', name: 'Design', count: 310 },
+    { id: 3, icon: 'megaphone-outline', name: 'Marketing', count: 260 },
+    { id: 4, icon: 'camera-outline', name: 'Photo & Video', count: 145 },
   ];
 
-  readonly categories = [
-    { title: 'Developpement Web', services: '450 services', icon: 'code-slash-outline', featured: false },
-    { title: 'Design Graphique', services: '320 services', icon: 'color-palette-outline', featured: false },
-    { title: 'Video & Animation', services: '180 services', icon: 'videocam-outline', featured: false },
-    { title: 'Redaction', services: '210 services', icon: 'create-outline', featured: true },
-    { title: 'Marketing Digital', services: '275 services', icon: 'paper-plane-outline', featured: false },
-    { title: 'Traduction', services: '140 services', icon: 'globe-outline', featured: false },
+  recommendedFreelancers: Array<{
+    id: number;
+    avatar: string;
+    name: string;
+    role: string;
+    online: boolean;
+    rating: number;
+    reviews: number;
+    hourlyRate: string;
+  }> = [
+    {
+      id: 1,
+      avatar: 'https://i.pravatar.cc/150?img=11',
+      name: 'Helena Martin',
+      role: 'Full Stack Developer',
+      online: true,
+      rating: 4.8,
+      reviews: 124,
+      hourlyRate: '50 EUR',
+    },
+    {
+      id: 2,
+      avatar: 'https://i.pravatar.cc/150?img=20',
+      name: 'Omar Ben Ali',
+      role: 'UI/UX Designer',
+      online: false,
+      rating: 4.7,
+      reviews: 96,
+      hourlyRate: '42 EUR',
+    },
   ];
 
-  readonly freelancers = [
-    { name: 'Sophie Martin', role: 'UI/UX Designer', rating: '4.9', reviews: '127', price: '45 EUR/h', initials: 'S', image: '' },
-    { name: 'Thomas Dubois', role: 'Developpeur Full Stack', rating: '5', reviews: '203', price: '65 EUR/h', initials: 'T', image: 'assets/icon/favicon.png' },
+  recentProjects: Array<{
+    id: number;
+    title: string;
+    category: string;
+    budgetType: 'fixed' | 'hourly';
+    budget: string;
+    description: string;
+    date: string;
+    proposals: number;
+    clientAvatar: string;
+    client: string;
+  }> = [
+    {
+      id: 1,
+      title: 'Creation application Ionic',
+      category: 'Developpement Mobile',
+      budgetType: 'fixed',
+      budget: '1200 EUR',
+      description: 'Application mobile pour gestion de rendez-vous avec espace client.',
+      date: 'Aujourd hui',
+      proposals: 14,
+      clientAvatar: 'https://i.pravatar.cc/100?img=32',
+      client: 'Sophie L.',
+    },
+    {
+      id: 2,
+      title: 'Refonte landing page SaaS',
+      category: 'Design',
+      budgetType: 'hourly',
+      budget: '35 EUR/h',
+      description: 'Ameliorer UX et conversions sur landing page B2B.',
+      date: 'Hier',
+      proposals: 9,
+      clientAvatar: 'https://i.pravatar.cc/100?img=45',
+      client: 'Karim T.',
+    },
   ];
+
+  steps: Array<{ number: number; icon: string; title: string; description: string }> = [
+    { number: 1, icon: 'search-outline', title: 'Publiez votre besoin', description: 'Decrivez votre projet en quelques lignes.' },
+    { number: 2, icon: 'people-outline', title: 'Comparez les profils', description: 'Consultez les portfolios et avis clients.' },
+    { number: 3, icon: 'checkmark-done-outline', title: 'Collaborez', description: 'Choisissez le bon freelance et lancez le projet.' },
+  ];
+
+  testimonials: Array<{ avatar: string; name: string; role: string; text: string; rating: number }> = [
+    {
+      avatar: 'https://i.pravatar.cc/100?img=52',
+      name: 'Nadia R.',
+      role: 'Fondatrice startup',
+      text: 'Plateforme tres simple. J ai trouve un developpeur en 24h.',
+      rating: 5,
+    },
+    {
+      avatar: 'https://i.pravatar.cc/100?img=61',
+      name: 'Mehdi K.',
+      role: 'Product Manager',
+      text: 'Le matching est pertinent et les profils sont bien qualifies.',
+      rating: 4,
+    },
+  ];
+
+  constructor() {}
 }
