@@ -12,6 +12,18 @@ export class HomePage {
   isAuthenticated = false;
   isProfileMenuOpen = false;
   readonly profileAvatar = 'https://i.pravatar.cc/120?img=11';
+  readonly bottomNavItems: Array<{
+    label: string;
+    icon: string;
+    route: string;
+    activePrefixes: string[];
+  }> = [
+    { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/home'] },
+    { label: 'Store', icon: 'bag-handle-outline', route: '/categories', activePrefixes: ['/categories', '/category', '/project', '/projects'] },
+    { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
+    { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/freelancers', activePrefixes: ['/freelancers'] },
+    { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
+  ];
 
   categories: Array<{ id: number; icon: string; name: string; count: number }> = [
     { id: 1, icon: 'code-slash-outline', name: 'Developpement', count: 420 },
@@ -139,5 +151,9 @@ export class HomePage {
     this.closeProfileMenu();
     await this.auth.logout();
     await this.router.navigateByUrl('/login', { replaceUrl: true });
+  }
+
+  isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
+    return item.activePrefixes.some((prefix) => this.router.url.startsWith(prefix));
   }
 }
