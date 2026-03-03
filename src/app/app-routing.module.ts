@@ -20,7 +20,11 @@ const routes: Routes = [
   {
     path: 'signin',
     component: SigninComponent
+  },  {
+    path: 'freelancer-profile',
+    loadChildren: () => import('./freelancer-profile/freelancer-profile.module').then( m => m.FreelancerProfilePageModule)
   }
+
 ];
 
 @NgModule({

@@ -3,17 +3,15 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { HomePage } from './home.page';
-
 import { HomePageRoutingModule } from './home-routing.module';
-
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
-    IonicModule,
+    IonicModule,        // ← ESSENTIEL : importe tous les composants Ionic
     HomePageRoutingModule
   ],
-  declarations: [HomePage]
+  declarations: [HomePage]  // ← Déclare votre page
 })
-export class HomePageModule {}
+export class HomePageModule {}  // ← C'est un module, PAS un composant

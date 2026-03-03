@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-signin',
@@ -6,10 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./signin.component.scss'],
   standalone: false,
 })
-export class SigninComponent  implements OnInit {
+export class SigninComponent {
 
   constructor() { }
-
-  ngOnInit() {}
 
 }

@@ -1,84 +1,336 @@
-<ion-tabs>
-  <ion-tab tab="home">
-    <div id="home-page" class="ion-page">
-      <ion-header>
-        <ion-toolbar>
-          <ion-row>
-            <ion-col size="2">
-          <ion-avatar slot="start">
+<ion-header>
+  <ion-toolbar>
+    <ion-row class="header-row">
+      <ion-col size="2" class="logo-col">
+        <ion-avatar class="logo-avatar">
+          <img src="assets/icon/logo.png" alt="FreelanceHub">
+        </ion-avatar>
+      </ion-col>
+      <ion-col size="4" class="title-col">
+        <ion-title class="app-title">FreelanceHub</ion-title>
+      </ion-col>
+      <ion-col size="6" class="buttons-col">
+        <ion-button fill="clear" routerLink="/login" size="small" class="auth-btn login-btn">
+          Connexion
+        </ion-button>
+        <ion-button fill="solid" routerLink="/signin" size="small" class="auth-btn signup-btn">
+          Inscription
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Section Hero modifiée - alignée à gauche -->
+<!-- Section Hero avec image à l'extrémité droite -->
+<div class="hero-section">
+  <div class="hero-content">
+    <div class="hero-row">
+      <div class="hero-text-col">
+        <div class="hero-text">
+          <h1 class="hero-title">Connectez-vous avec les<br><span class="highlight">meilleurs talents freelance</span></h1>
+          <p class="hero-subtitle">FreelanceHub réunit freelancers et clients avec un store innovant de produits numériques. Trouvez le talent parfait pour votre projet ou vendez vos créations.</p>
+        </div>
+        
+        <div class="stats-banner">
+          <div class="stat-item">
+            <span class="stat-number">15k+</span>
+            <span class="stat-label">FREELANCES</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">8k+</span>
+            <span class="stat-label">PROJETS RÉALISÉS</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">4.9★</span>
+            <span class="stat-label">NOTE MOYENNE</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="hero-image-col">
+        <div class="hero-single-avatar">
+          <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80" alt="Team collaboration">
+          <div class="avatar-overlay">
+            <div class="overlay-content">
+              <ion-icon name="people-outline"></ion-icon>
+              <span>+15k freelances</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- Reste du contenu inchangé -->
+  <!-- Catégories populaires -->
+  <section class="categories-section">
+    <div class="section-header">
+      <h2>Catégories <span class="highlight">populaires</span></h2>
+      <ion-button fill="clear" size="small" routerLink="/categories" class="view-all-btn">
+        Voir tout <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6" *ngFor="let cat of categories">
+          <ion-card class="category-card" button [routerLink]="['/category', cat.id]">
+            <div class="category-icon-wrapper">
+              <div class="category-icon">
+                <ion-icon [name]="cat.icon"></ion-icon>
+              </div>
+            </div>
+            <ion-card-header>
+              <ion-card-title>{{ cat.name }}</ion-card-title>
+              <ion-card-subtitle>{{ cat.count }} freelances</ion-card-subtitle>
+            </ion-card-header>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </section>
+
+  <!-- Freelancers recommandés -->
+  <section class="freelancers-section">
+    <div class="section-header">
+      <h2>Freelancers <span class="highlight">recommandés</span></h2>
+      <ion-button fill="clear" size="small" routerLink="/freelancers" class="view-all-btn">
+        Voir tout <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="horizontal-scroll freelancers-scroll">
+      <div class="scroll-item" *ngFor="let freelancer of recommendedFreelancers">
+        <ion-card class="freelancer-card" button [routerLink]="['/freelancer-profile', freelancer.id]">
+          <div class="freelancer-avatar-wrapper">
+            <ion-avatar class="freelancer-avatar">
+              <img [src]="freelancer.avatar" [alt]="freelancer.name">
+            </ion-avatar>
+            <div class="status-badge" [class.online]="freelancer.online"></div>
+          </div>
+          <ion-card-header>
+            <ion-card-title>{{ freelancer.name }}</ion-card-title>
+            <ion-card-subtitle>{{ freelancer.role }}</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="freelancer-rating">
+              <div class="stars">
+                <ion-icon *ngFor="let star of [1,2,3,4,5]" 
+                          [name]="star <= freelancer.rating ? 'star' : 'star-outline'">
+                </ion-icon>
+              </div>
+              <span class="rating-value">{{ freelancer.rating }}</span>
+              <span class="review-count">({{ freelancer.reviews }})</span>
+            </div>
+            <div class="freelancer-rate">
+              <span class="rate-amount">{{ freelancer.hourlyRate }}</span>
+              <span class="rate-label">/heure</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projets récents -->
+  <section class="projects-section">
+    <div class="section-header">
+      <h2>Projets <span class="highlight">récents</span></h2>
+      <ion-button fill="clear" size="small" routerLink="/projects" class="view-all-btn">
+        Voir tout <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="projects-grid">
+      <ion-card *ngFor="let project of recentProjects" class="project-card" button [routerLink]="['/project', project.id]">
+        <ion-card-content>
+          <div class="project-header">
+            <div class="project-info">
+              <h3>{{ project.title }}</h3>
+              <p class="project-category">{{ project.category }}</p>
+            </div>
+            <ion-badge [class]="'budget-badge ' + project.budgetType">
+              {{ project.budget }}
+            </ion-badge>
+          </div>
+          <p class="project-description">{{ project.description }}</p>
+          <div class="project-footer">
+            <span class="project-date">
+              <ion-icon name="time-outline"></ion-icon>
+              {{ project.date }}
+            </span>
+            <span class="project-proposals">
+              <ion-icon name="chatbubble-outline"></ion-icon>
+              {{ project.proposals }} propositions
+            </span>
+          </div>
+          <div class="project-client">
+            <ion-avatar class="client-avatar">
+              <img [src]="project.clientAvatar" [alt]="project.client">
+            </ion-avatar>
+            <div class="client-info">
+              <span class="client-name">{{ project.client }}</span>
+              <span class="client-label">Client</span>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </section>
+
+  <!-- Section Comment ça marche -->
+  <section class="how-it-works">
+    <h2>Comment ça <span class="highlight">marche</span> ?</h2>
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-md="4" *ngFor="let step of steps; let i = index">
+          <div class="step-card" [style.animation-delay]="i * 0.2 + 's'">
+            <div class="step-number" [class]="'step-' + (i + 1)">{{ step.number }}</div>
+            <div class="step-icon-wrapper">
+              <ion-icon [name]="step.icon" class="step-icon"></ion-icon>
+            </div>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </section>
+
+  <!-- Témoignages -->
+  <section class="testimonials">
+    <h2>Ce qu'ils <span class="highlight">disent</span> de nous</h2>
+    <div class="horizontal-scroll testimonials-scroll">
+      <div class="scroll-item" *ngFor="let testimonial of testimonials">
+        <ion-card class="testimonial-card">
+          <ion-card-content>
+            <div class="testimonial-header">
+              <ion-avatar>
+                <img [src]="testimonial.avatar" [alt]="testimonial.name">
+              </ion-avatar>
+              <div>
+                <h3>{{ testimonial.name }}</h3>
+                <p>{{ testimonial.role }}</p>
+              </div>
+            </div>
+            <p class="testimonial-text">"{{ testimonial.text }}"</p>
+            <div class="testimonial-rating">
+              <ion-icon *ngFor="let star of [1,2,3,4,5]" 
+                        [name]="star <= testimonial.rating ? 'star' : 'star-outline'">
+              </ion-icon>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </section>
+
+    <!-- Appel à l'action -->
+  <section class="cta-section">
+    <ion-card class="cta-card">
+      <ion-card-content>
+        <h2>Prêt à <span class="highlight-light">commencer</span> ?</h2>
+        <p>Rejoignez notre communauté de freelances et clients</p>
+        <div class="cta-buttons">
+          <ion-button expand="block" routerLink="/signin" class="cta-btn primary">
+            Créer un compte
+            <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+          </ion-button>
+          <ion-button expand="block" fill="outline" routerLink="/login" class="cta-btn secondary">
+            Se connecter
+          </ion-button>
+        </div>
+        <p class="cta-note">Gratuit - Sans engagement</p>
+      </ion-card-content>
+    </ion-card>
+  </section>
+ 
+  <!-- ===== NOUVEAU FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <!-- Colonne 1 : Logo et description -->
+      <div class="footer-col">
+        <div class="footer-logo">
+          <ion-avatar class="footer-avatar">
             <img src="assets/icon/logo.png" alt="FreelanceHub">
           </ion-avatar>
-          </ion-col>
-          <ion-col size="4">
-          <ion-title>FreelanceHub</ion-title>
-          </ion-col>
-          <ion-col size="3">
-          <ion-button routerLink="/login">connexion</ion-button>
-          </ion-col>
-          <ion-col size="3">
-          <ion-button routerLink="/signin">s'inscrire</ion-button>
-          </ion-col>
-          </ion-row>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content>
-        <div class="example-content">Listen now content</div>
-      </ion-content>
-    </div>
-  </ion-tab>
-  <ion-tab tab="radio">
-    <div id="radio-page" class="ion-page">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Radio</ion-title>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content>
-        <div class="example-content">Radio content</div>
-      </ion-content>
-    </div>
-  </ion-tab>
-  <ion-tab tab="library">
-    <div id="library-page" class="ion-page">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Library</ion-title>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content>
-        <div class="example-content">Library content</div>
-      </ion-content>
-    </div>
-  </ion-tab>
-  <ion-tab tab="search">
-    <div id="search-page" class="ion-page">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Search</ion-title>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content>
-        <div class="example-content">Search content</div>
-      </ion-content>
-    </div>
-  </ion-tab>
+          <span class="footer-brand">FreelanceHub</span>
+        </div>
+        <p class="footer-description">
+          La plateforme qui connecte les meilleurs freelances avec les entreprises innovantes. Rejoignez notre communauté dès aujourd'hui.
+        </p>
+        <div class="footer-social">
+          <a href="#" class="social-link">
+            <ion-icon name="logo-facebook"></ion-icon>
+          </a>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-twitter"></ion-icon>
+          </a>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-linkedin"></ion-icon>
+          </a>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-instagram"></ion-icon>
+          </a>
+        </div>
+      </div>
 
-  <ion-tab-bar slot="bottom">
-    <ion-tab-button tab="home">
-      <ion-icon name="play-circle"></ion-icon>
-      Listen Now
-    </ion-tab-button>
-    <ion-tab-button tab="radio">
-      <ion-icon name="radio"></ion-icon>
-      Radio
-    </ion-tab-button>
-    <ion-tab-button tab="library">
-      <ion-icon name="library"></ion-icon>
-      Library
-    </ion-tab-button>
-    <ion-tab-button tab="search">
-      <ion-icon name="search"></ion-icon>
-      Search
-    </ion-tab-button>
-  </ion-tab-bar>
-</ion-tabs>
+      <!-- Colonne 2 : Liens rapides -->
+      <div class="footer-col">
+        <h4 class="footer-title">Liens rapides</h4>
+        <ul class="footer-links">
+          <li><a routerLink="/">Accueil</a></li>
+          <li><a routerLink="/freelancers">Freelances</a></li>
+          <li><a routerLink="/projects">Projets</a></li>
+          <li><a routerLink="/categories">Catégories</a></li>
+          <li><a routerLink="/about">À propos</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonne 3 : Ressources -->
+      <div class="footer-col">
+        <h4 class="footer-title">Ressources</h4>
+        <ul class="footer-links">
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Guide du freelance</a></li>
+          <li><a href="#">Guide du client</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+
+      <!-- Colonne 4 : Contact -->
+      <div class="footer-col">
+        <h4 class="footer-title">Contact</h4>
+        <ul class="footer-links">
+          <li>
+            <ion-icon name="mail-outline"></ion-icon>
+            <a href="mailto:contact@freelancehub.com">contact@freelancehub.com</a>
+          </li>
+          <li>
+            <ion-icon name="call-outline"></ion-icon>
+            <a href="tel:+33123456789">+33 1 23 45 67 89</a>
+          </li>
+          <li>
+            <ion-icon name="location-outline"></ion-icon>
+            <span>Paris, France</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Barre de copyright -->
+    <div class="footer-bottom">
+      <div class="footer-bottom-content">
+        <p>&copy; 2024 FreelanceHub. Tous droits réservés.</p>
+        <div class="footer-legal">
+          <a href="#">Mentions légales</a>
+          <a href="#">Politique de confidentialité</a>
+          <a href="#">CGU</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</ion-content>
