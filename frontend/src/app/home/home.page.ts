@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -7,6 +9,10 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class HomePage {
+  isAuthenticated = false;
+  isProfileMenuOpen = false;
+  readonly profileAvatar = 'https://i.pravatar.cc/120?img=11';
+
   categories: Array<{ id: number; icon: string; name: string; count: number }> = [
     { id: 1, icon: 'code-slash-outline', name: 'Developpement', count: 420 },
     { id: 2, icon: 'color-palette-outline', name: 'Design', count: 310 },
@@ -107,5 +113,31 @@ export class HomePage {
     },
   ];
 
-  constructor() {}
+  constructor(private auth: AuthService, private router: Router) {}
+
+  async ngOnInit() {
+    await this.auth.init();
+    this.auth.authState().subscribe((isAuthenticated) => {
+      this.isAuthenticated = isAuthenticated;
+    });
+  }
+
+  toggleProfileMenu() {
+    this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
+  closeProfileMenu() {
+    this.isProfileMenuOpen = false;
+  }
+
+  goToProfile() {
+    this.closeProfileMenu();
+    void this.router.navigate(['/freelancer-profile', 1]);
+  }
+
+  async logout() {
+    this.closeProfileMenu();
+    await this.auth.logout();
+    await this.router.navigateByUrl('/login', { replaceUrl: true });
+  }
 }

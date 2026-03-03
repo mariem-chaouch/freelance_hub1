@@ -3,19 +3,42 @@
     <ion-row class="header-row">
       <ion-col size="2" class="logo-col">
         <ion-avatar class="logo-avatar">
-          <img src="assets/icon/logo.png" alt="FreelanceHub">
+          <img src="assets/icon/favicon.png" alt="FreelanceHub">
         </ion-avatar>
       </ion-col>
       <ion-col size="4" class="title-col">
         <ion-title class="app-title">FreelanceHub</ion-title>
       </ion-col>
       <ion-col size="6" class="buttons-col">
+        <ng-container *ngIf="!isAuthenticated; else profileAvatarLink">
         <ion-button fill="clear" routerLink="/login" size="small" class="auth-btn login-btn">
           Connexion
         </ion-button>
         <ion-button fill="solid" routerLink="/signin" size="small" class="auth-btn signup-btn">
           Inscription
         </ion-button>
+        </ng-container>
+        <ng-template #profileAvatarLink>
+          <ion-button fill="clear" (click)="toggleProfileMenu()" class="profile-avatar-btn" aria-label="Ouvrir mon menu profil">
+            <ion-avatar class="profile-avatar-chip">
+              <img [src]="profileAvatar" alt="Mon profil">
+            </ion-avatar>
+          </ion-button>
+          <ion-popover [isOpen]="isProfileMenuOpen" (didDismiss)="closeProfileMenu()">
+            <ng-template>
+              <ion-list class="profile-menu-list">
+                <ion-item button detail="false" (click)="goToProfile()">
+                  <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+                  <ion-label>Profil</ion-label>
+                </ion-item>
+                <ion-item button detail="false" lines="none" (click)="logout()" class="logout-item">
+                  <ion-icon slot="start" name="log-out-outline"></ion-icon>
+                  <ion-label>Deconnexion</ion-label>
+                </ion-item>
+              </ion-list>
+            </ng-template>
+          </ion-popover>
+        </ng-template>
       </ion-col>
     </ion-row>
   </ion-toolbar>
@@ -254,7 +277,7 @@
       <div class="footer-col">
         <div class="footer-logo">
           <ion-avatar class="footer-avatar">
-            <img src="assets/icon/logo.png" alt="FreelanceHub">
+            <img src="assets/icon/favicon.png" alt="FreelanceHub">
           </ion-avatar>
           <span class="footer-brand">FreelanceHub</span>
         </div>

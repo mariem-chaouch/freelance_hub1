@@ -58,7 +58,9 @@ ion-header {
 .buttons-col {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  position: relative;
 }
 
 .auth-btn {
@@ -87,6 +89,45 @@ ion-header {
       --background: var(--primary-blue);
     }
   }
+}
+
+.profile-avatar-btn {
+  --background: transparent;
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  margin: 0;
+}
+
+.profile-avatar-chip {
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(127, 185, 232, 0.35);
+  box-shadow: 0 6px 16px rgba(90, 158, 214, 0.18);
+}
+
+.profile-menu-list {
+  padding: 6px;
+}
+
+.profile-menu-list ion-item {
+  --border-radius: 12px;
+  --padding-start: 10px;
+  --inner-padding-end: 10px;
+  --min-height: 44px;
+  --background-hover: var(--primary-light);
+}
+
+.profile-menu-list ion-icon {
+  color: var(--primary-blue);
+}
+
+.profile-menu-list .logout-item {
+  color: #b42318;
+}
+
+.profile-menu-list .logout-item ion-icon {
+  color: #b42318;
 }
 
 // Hero Section modifiée - alignée à gauche
