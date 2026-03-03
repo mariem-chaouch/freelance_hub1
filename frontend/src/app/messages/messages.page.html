@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar class="top-toolbar">
+    <div class="brand-wrap">
+      <ion-avatar class="brand-avatar">
+        <img src="assets/icon/favicon.png" alt="FreelanceHub">
+      </ion-avatar>
+      <span class="brand-title">FreelanceHub</span>
+    </div>
+    <ion-button fill="clear" slot="end" aria-label="Rechercher">
+      <ion-icon name="search-outline"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="messages-page">
+    <h1>Messages</h1>
+
+    <div class="search-bar">
+      <ion-icon name="search-outline"></ion-icon>
+      <input type="text" placeholder="Rechercher une conversation..." [(ngModel)]="query">
+    </div>
+
+    <div class="conversation-list">
+      <button type="button" class="conversation-item" *ngFor="let conversation of filteredConversations" (click)="openConversation(conversation.id)">
+        <div class="avatar-wrap">
+          <img [src]="conversation.avatar" [alt]="conversation.name">
+          <span class="online-dot" *ngIf="conversation.online"></span>
+        </div>
+
+        <div class="conversation-body">
+          <div class="conversation-main-row">
+            <h3>{{ conversation.name }}</h3>
+            <span class="time">{{ conversation.lastTime }}</span>
+          </div>
+
+          <div class="conversation-sub-row">
+            <p>{{ conversation.lastMessage }}</p>
+            <span class="unread-badge" *ngIf="conversation.unread > 0">{{ conversation.unread }}</span>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="mobile-bottom-nav">
+  <ion-toolbar>
+    <div class="mobile-bottom-nav-inner">
+      <button
+        type="button"
+        class="nav-item"
+        *ngFor="let item of bottomNavItems"
+        [class.active]="isBottomNavItemActive(item)"
+        [routerLink]="item.route"
+      >
+        <ion-icon [name]="item.icon"></ion-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

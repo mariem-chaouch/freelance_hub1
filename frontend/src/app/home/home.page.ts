@@ -18,10 +18,10 @@ export class HomePage {
     route: string;
     activePrefixes: string[];
   }> = [
-    { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/home'] },
-    { label: 'Store', icon: 'bag-handle-outline', route: '/categories', activePrefixes: ['/categories', '/category', '/project', '/projects'] },
+    { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/services'] },
+    { label: 'Store', icon: 'bag-handle-outline', route: '/home', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
-    { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/freelancers', activePrefixes: ['/freelancers'] },
+    { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
     { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
   ];
 

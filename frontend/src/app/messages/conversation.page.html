@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar class="top-toolbar">
+    <div class="top-row">
+      <button type="button" class="back-btn" (click)="goBack()" aria-label="Retour">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+
+      <div class="contact-wrap" *ngIf="conversation as currentConversation">
+        <div class="avatar-wrap">
+          <img [src]="currentConversation.avatar" [alt]="currentConversation.name">
+          <span class="online-dot" *ngIf="currentConversation.online"></span>
+        </div>
+        <div class="contact-meta">
+          <h2>{{ currentConversation.name }}</h2>
+          <span class="status" *ngIf="currentConversation.online">En ligne</span>
+          <span class="status" *ngIf="!currentConversation.online">Hors ligne</span>
+        </div>
+      </div>
+
+      <div class="action-wrap">
+        <ion-button fill="clear">
+          <ion-icon name="call-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear">
+          <ion-icon name="videocam-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear">
+          <ion-icon name="ellipsis-vertical-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="chat-page">
+    <div class="messages-list">
+      <div class="bubble-row" *ngFor="let message of messages" [class.me]="message.from === 'me'">
+        <div class="bubble" [class.me]="message.from === 'me'">
+          <p>{{ message.text }}</p>
+          <span>{{ message.time }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="chat-footer">
+  <ion-toolbar class="composer-toolbar">
+    <div class="composer">
+      <button type="button" class="icon-btn" aria-label="Piece jointe">
+        <ion-icon name="attach-outline"></ion-icon>
+      </button>
+      <input type="text" placeholder="Ecrivez un message..." [(ngModel)]="draft">
+      <button type="button" class="send-btn" aria-label="Envoyer">
+        <ion-icon name="paper-plane-outline"></ion-icon>
+      </button>
+    </div>
+  </ion-toolbar>
+
+  <ion-toolbar class="mobile-bottom-nav">
+    <div class="mobile-bottom-nav-inner">
+      <button
+        type="button"
+        class="nav-item"
+        *ngFor="let item of bottomNavItems"
+        [class.active]="isBottomNavItemActive(item)"
+        [routerLink]="item.route"
+      >
+        <ion-icon [name]="item.icon"></ion-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

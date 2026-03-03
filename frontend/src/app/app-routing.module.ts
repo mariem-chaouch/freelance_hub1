@@ -47,6 +47,11 @@ const routes: Routes = [
       import('./freelancer-profile/freelancer-profile.module').then((m) => m.FreelancerProfilePageModule)
   },
   {
+    path: 'messages',
+    canActivate: [AuthGuard],
+    loadChildren: () => import('./messages/messages.module').then((m) => m.MessagesPageModule),
+  },
+  {
     path: 'projects',
     redirectTo: 'home/gigs',
     pathMatch: 'full'
