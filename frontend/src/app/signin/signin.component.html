@@ -1,22 +1,9 @@
 <div class="auth-screen">
-  <section class="auth-hero">
-    <a class="auth-brand" routerLink="/home">
-      <img src="assets/icon/favicon.png" alt="FreelanceHub" />
-      <span>FreelanceHub</span>
-    </a>
-    <span class="auth-pill">Plateforme #1 pour freelancers</span>
-    <h1>Creez votre presence freelance en quelques minutes.</h1>
-    <p>Ouvrez votre compte, publiez vos services et commencez a travailler avec une interface coherente.</p>
-  </section>
-
   <section class="auth-panel">
     <ion-card class="auth-card">
-      <ion-card-header class="auth-card-header">
-        <ion-card-title>Inscription</ion-card-title>
-        <ion-card-subtitle>Creez votre compte sur FreelanceHub.</ion-card-subtitle>
-      </ion-card-header>
-
       <ion-card-content class="auth-card-content">
+        <h1 class="auth-title">S'inscrire</h1>
+
         <form (ngSubmit)="signup()">
           <div class="field-group">
             <label class="field-label" for="fullName">Nom complet</label>
@@ -54,16 +41,22 @@
           <div class="field-group">
             <p class="field-label">Je suis un</p>
             <ion-radio-group [(ngModel)]="role" name="role" class="role-grid">
-              <div class="role-option">
+              <div class="role-option" [class.is-selected]="role === 'client'">
                 <ion-item lines="none">
                   <ion-radio slot="start" value="client"></ion-radio>
-                  <ion-label>Client</ion-label>
+                  <ion-label>
+                    <span class="role-title">Client</span>
+                    <span class="role-description">Je publie des missions et je recrute des freelances.</span>
+                  </ion-label>
                 </ion-item>
               </div>
-              <div class="role-option">
+              <div class="role-option" [class.is-selected]="role === 'freelancer'">
                 <ion-item lines="none">
                   <ion-radio slot="start" value="freelancer"></ion-radio>
-                  <ion-label>Freelancer</ion-label>
+                  <ion-label>
+                    <span class="role-title">Freelancer</span>
+                    <span class="role-description">Je propose mes services et je travaille sur des projets.</span>
+                  </ion-label>
                 </ion-item>
               </div>
             </ion-radio-group>

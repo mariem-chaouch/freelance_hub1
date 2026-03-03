@@ -1,22 +1,9 @@
 <div class="auth-screen">
-  <section class="auth-hero">
-    <a class="auth-brand" routerLink="/home">
-      <img src="assets/icon/favicon.png" alt="FreelanceHub" />
-      <span>FreelanceHub</span>
-    </a>
-    <span class="auth-pill">Plateforme #1 pour freelancers</span>
-    <h1>Connectez-vous aux meilleurs talents.</h1>
-    <p>Retrouvez vos projets, vos messages et votre activite dans une interface plus nette et plus rapide.</p>
-  </section>
-
   <section class="auth-panel">
     <ion-card class="auth-card">
-      <ion-card-header class="auth-card-header">
-        <ion-card-title>Connexion</ion-card-title>
-        <ion-card-subtitle>Connectez-vous a votre compte FreelanceHub.</ion-card-subtitle>
-      </ion-card-header>
-
       <ion-card-content class="auth-card-content">
+        <h1 class="auth-title">Connexion</h1>
+
         <form (ngSubmit)="login()">
           <div class="field-group">
             <label class="field-label" for="email">Email</label>
