@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
+import { ActivatedRoute, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { FreelancerProfilePage } from './freelancer-profile.page';
+import { FreelancersService } from '../services/freelancers.service';
+import { MessagesService } from '../messages/messages.service';
 
 describe('FreelancerProfilePage', () => {
   let component: FreelancerProfilePage;
@@ -10,6 +14,54 @@ describe('FreelancerProfilePage', () => {
     TestBed.configureTestingModule({
       declarations: [FreelancerProfilePage],
       imports: [IonicModule.forRoot()],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: {
+                get: () => 'test-id',
+              },
+            },
+          },
+        },
+        {
+          provide: FreelancersService,
+          useValue: {
+            getFreelancer: () =>
+              of({
+                freelancer: {
+                  id: 'test-id',
+                  full_name: 'Test Freelancer',
+                  nom: 'Test',
+                  prenom: 'Freelancer',
+                  email: 'test@example.com',
+                  role: 'freelancer',
+                  status: 'active',
+                  bio: '',
+                  skills: [],
+                  cvUrl: '',
+                  portfolioLinks: [],
+                  validationStatus: 'approved',
+                  createdAt: null,
+                  updatedAt: null,
+                },
+              }),
+          },
+        },
+        {
+          provide: MessagesService,
+          useValue: {
+            createConversation: () => of({ conversation: { id: 'conversation-1' } }),
+          },
+        },
+        {
+          provide: Router,
+          useValue: {
+            navigate: () => Promise.resolve(true),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FreelancerProfilePage);

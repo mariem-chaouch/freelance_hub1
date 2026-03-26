@@ -18,6 +18,7 @@ class User(TimestampedDocument):
     meta = {
         "collection": "users",
         "indexes": ["email", "role", "status"],
+        "strict": False,
     }
 
     @property

@@ -72,6 +72,24 @@ ion-content {
   }
 }
 
+.info-state {
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.info-state.loading,
+.info-state.empty {
+  background: var(--bg-soft);
+  color: var(--text-secondary);
+}
+
+.info-state.error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 .conversation-list {
   display: flex;
   flex-direction: column;
@@ -87,6 +105,11 @@ ion-content {
   width: 100%;
   padding: 12px 0;
   text-align: left;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: #f8fafc;
+  }
 }
 
 .avatar-wrap {

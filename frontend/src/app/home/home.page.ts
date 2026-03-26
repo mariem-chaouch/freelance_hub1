@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { FreelancerProfileDto, FreelancersService } from '../services/freelancers.service';
 
 @Component({
   selector: 'app-home',
@@ -22,7 +24,7 @@ export class HomePage {
     { label: 'Store', icon: 'bag-handle-outline', route: '/home', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
-    { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
+    { label: 'Profil', icon: 'person-outline', route: '/freelancers', activePrefixes: ['/freelancer-profile'] },
   ];
 
   categories: Array<{ id: number; icon: string; name: string; count: number }> = [
@@ -32,37 +34,8 @@ export class HomePage {
     { id: 4, icon: 'camera-outline', name: 'Photo & Video', count: 145 },
   ];
 
-  recommendedFreelancers: Array<{
-    id: number;
-    avatar: string;
-    name: string;
-    role: string;
-    online: boolean;
-    rating: number;
-    reviews: number;
-    hourlyRate: string;
-  }> = [
-    {
-      id: 1,
-      avatar: 'https://i.pravatar.cc/150?img=11',
-      name: 'Helena Martin',
-      role: 'Full Stack Developer',
-      online: true,
-      rating: 4.8,
-      reviews: 124,
-      hourlyRate: '50 EUR',
-    },
-    {
-      id: 2,
-      avatar: 'https://i.pravatar.cc/150?img=20',
-      name: 'Omar Ben Ali',
-      role: 'UI/UX Designer',
-      online: false,
-      rating: 4.7,
-      reviews: 96,
-      hourlyRate: '42 EUR',
-    },
-  ];
+  recommendedFreelancers: FreelancerProfileDto[] = [];
+  freelancersLoading = false;
 
   recentProjects: Array<{
     id: number;
@@ -125,13 +98,20 @@ export class HomePage {
     },
   ];
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private freelancersService: FreelancersService,
+  ) {}
 
   async ngOnInit() {
     await this.auth.init();
+    this.updateProfileRoute();
     this.auth.authState().subscribe((isAuthenticated) => {
       this.isAuthenticated = isAuthenticated;
     });
+    this.auth.currentUserState().subscribe(() => this.updateProfileRoute());
+    this.loadFreelancers();
   }
 
   toggleProfileMenu() {
@@ -144,7 +124,7 @@ export class HomePage {
 
   goToProfile() {
     this.closeProfileMenu();
-    void this.router.navigate(['/freelancer-profile', 1]);
+    void this.router.navigateByUrl(this.getProfileRoute());
   }
 
   async logout() {
@@ -155,5 +135,46 @@ export class HomePage {
 
   isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
     return item.activePrefixes.some((prefix) => this.router.url.startsWith(prefix));
+  }
+
+  getFreelancerAvatar(freelancer: FreelancerProfileDto): string {
+    return `https://i.pravatar.cc/150?u=${freelancer.id}`;
+  }
+
+  getFreelancerRoleLabel(freelancer: FreelancerProfileDto): string {
+    return freelancer.skills[0] || 'Freelancer';
+  }
+
+  getFreelancerAvailability(freelancer: FreelancerProfileDto): string {
+    return freelancer.validationStatus === 'approved' ? 'Disponible' : 'Profil en cours';
+  }
+
+  private loadFreelancers(): void {
+    this.freelancersLoading = true;
+
+    this.freelancersService
+      .getFreelancers()
+      .pipe(finalize(() => (this.freelancersLoading = false)))
+      .subscribe({
+        next: ({ freelancers }) => {
+          this.recommendedFreelancers = freelancers.slice(0, 6);
+        },
+        error: () => {
+          this.recommendedFreelancers = [];
+        },
+      });
+  }
+
+  private updateProfileRoute(): void {
+    this.bottomNavItems[this.bottomNavItems.length - 1].route = this.getProfileRoute();
+  }
+
+  private getProfileRoute(): string {
+    const currentUser = this.auth.currentUserSnapshot();
+    if (currentUser?.role === 'freelancer' && currentUser.id) {
+      return `/freelancer-profile/${currentUser.id}`;
+    }
+
+    return '/freelancers';
   }
 }

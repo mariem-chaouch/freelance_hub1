@@ -15,6 +15,20 @@ ion-content {
   --background: var(--bg);
 }
 
+.info-state,
+.empty-panel {
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: #eef2ff;
+  color: #334155;
+  margin-bottom: 14px;
+}
+
+.info-state.error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 ion-toolbar {
   --background: rgba(255, 255, 255, 0.85);
   --border-width: 0;
@@ -100,6 +114,13 @@ ion-toolbar ion-button {
   color: var(--text-muted);
 }
 
+.owner-badge {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .profile-location {
   display: inline-flex;
   align-items: center;
@@ -110,6 +131,8 @@ ion-toolbar ion-button {
   border: 1px solid var(--card-border);
   border-radius: 999px;
   background: #fff;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .badges-container {

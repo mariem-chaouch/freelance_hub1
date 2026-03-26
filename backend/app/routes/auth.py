@@ -1,6 +1,6 @@
 from mongoengine.errors import NotUniqueError, ValidationError
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
+from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, jwt_required
 
 from ..extensions import bcrypt
 from ..models import FreelancerProfile, User
@@ -19,9 +19,8 @@ def split_full_name(full_name: str) -> tuple[str, str]:
     return parts[0], " ".join(parts[1:])
 
 
-def build_auth_identity(user: User) -> dict:
+def build_auth_claims(user: User) -> dict:
     return {
-        "user_id": str(user.id),
         "email": user.email,
         "role": user.role,
         "full_name": user.full_name,
@@ -45,11 +44,11 @@ def serialize_user(user: User) -> dict:
 
 
 def get_current_user_response():
-    identity = get_jwt_identity() or {}
-    user_id = identity.get("user_id")
+    user_id = get_jwt_identity()
+    claims = get_jwt() or {}
 
     if not user_id:
-        return jsonify(user=identity), 200
+        return jsonify(user=claims), 200
 
     try:
         user = User.objects(id=user_id).first()
@@ -57,7 +56,15 @@ def get_current_user_response():
         user = None
 
     if not user:
-        return jsonify(user=identity), 200
+        fallback_user = {
+            "id": user_id,
+            "email": claims.get("email"),
+            "role": claims.get("role"),
+            "full_name": claims.get("full_name"),
+            "nom": claims.get("nom"),
+            "prenom": claims.get("prenom"),
+        }
+        return jsonify(user=fallback_user), 200
 
     return jsonify(user=serialize_user(user)), 200
 
@@ -106,7 +113,7 @@ def signup():
     except Exception:
         return jsonify(message="Authentication service unavailable"), 503
 
-    access_token = create_access_token(identity=build_auth_identity(user))
+    access_token = create_access_token(identity=str(user.id), additional_claims=build_auth_claims(user))
     return jsonify(access_token=access_token, user=serialize_user(user)), 201
 
 
@@ -133,7 +140,7 @@ def login():
     if not user.password or not bcrypt.check_password_hash(user.password, password):
         return jsonify(message="Invalid credentials"), 401
 
-    access_token = create_access_token(identity=build_auth_identity(user))
+    access_token = create_access_token(identity=str(user.id), additional_claims=build_auth_claims(user))
     return jsonify(access_token=access_token, user=serialize_user(user)), 200
 
 

@@ -1,31 +1,62 @@
-export interface ConversationItem {
+export interface ConversationParticipant {
   id: string;
-  name: string;
-  avatar: string;
-  online: boolean;
-  lastMessage: string;
-  lastTime: string;
-  unread: number;
+  email: string;
+  full_name: string;
+  nom: string;
+  prenom: string;
+  role: string;
 }
 
-export interface ChatMessage {
+export interface ConversationSummary {
   id: string;
-  from: 'me' | 'other';
-  text: string;
-  time: string;
+  participants: ConversationParticipant[];
+  counterpart: ConversationParticipant;
+  lastMessage: {
+    senderId: string | null;
+    content: string | null;
+    sentAt: string | null;
+  } | null;
+  offerId: string | null;
+  proposalId: string | null;
+  gigId: string | null;
+  unreadCount: number;
+  createdAt: string | null;
+  updatedAt: string | null;
 }
 
-export const CONVERSATIONS: ConversationItem[] = [
-  {
-    id: '1',
-    name: 'koussay baheroni',
-    avatar: 'https://i.pravatar.cc/120?img=11',
-    online: true,
-    lastMessage: 'Merci ! Je commence le design demain',
-    lastTime: 'Il y a 5 min',
-    unread: 2,
-  },
-  
-];
+export interface MessageItem {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  sender: ConversationParticipant;
+  content: string;
+  type: 'text' | 'file' | 'image';
+  isRead: boolean;
+  isMine: boolean | null;
+  status: 'sent' | 'read' | 'received';
+  sentAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
 
+export interface ConversationListResponse {
+  conversations: ConversationSummary[];
+}
 
+export interface ConversationResponse {
+  conversation: ConversationSummary;
+}
+
+export interface MessageListResponse {
+  messages: MessageItem[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    hasMore: boolean;
+  };
+}
+
+export interface MessageResponse {
+  message: MessageItem;
+}

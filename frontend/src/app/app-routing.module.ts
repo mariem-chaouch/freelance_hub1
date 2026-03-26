@@ -33,12 +33,12 @@ const routes: Routes = [
   },
   {
     path: 'freelancers',
-    redirectTo: 'freelancer-profile/1',
+    redirectTo: 'home',
     pathMatch: 'full'
   },
   {
     path: 'freelancer-profile',
-    redirectTo: 'freelancer-profile/1',
+    redirectTo: 'home',
     pathMatch: 'full'
   },
   {

@@ -7,13 +7,11 @@
 
       <div class="contact-wrap" *ngIf="conversation as currentConversation">
         <div class="avatar-wrap">
-          <img [src]="currentConversation.avatar" [alt]="currentConversation.name">
-          <span class="online-dot" *ngIf="currentConversation.online"></span>
+          <img [src]="getConversationAvatar()" [alt]="getConversationName()">
         </div>
         <div class="contact-meta">
-          <h2>{{ currentConversation.name }}</h2>
-          <span class="status" *ngIf="currentConversation.online">En ligne</span>
-          <span class="status" *ngIf="!currentConversation.online">Hors ligne</span>
+          <h2>{{ getConversationName() }}</h2>
+          <span class="status">{{ getConversationStatus() }}</span>
         </div>
       </div>
 
@@ -34,11 +32,24 @@
 
 <ion-content>
   <div class="chat-page">
+    <div class="status-banner loading" *ngIf="isLoading">Chargement des messages...</div>
+    <div class="status-banner error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+    <div class="status-banner empty" *ngIf="!isLoading && !errorMessage && hasLoadedOnce && !hasMessages">
+      Aucun message pour le moment. Lance la conversation.
+    </div>
+    <div class="load-more-wrap" *ngIf="!isLoading && hasMoreMessages">
+      <button type="button" class="load-more-btn" (click)="loadOlderMessages()" [disabled]="isLoadingMore">
+        {{ isLoadingMore ? 'Chargement...' : 'Charger les anciens messages' }}
+      </button>
+    </div>
     <div class="messages-list">
-      <div class="bubble-row" *ngFor="let message of messages" [class.me]="message.from === 'me'">
-        <div class="bubble" [class.me]="message.from === 'me'">
-          <p>{{ message.text }}</p>
-          <span>{{ message.time }}</span>
+      <div class="bubble-row" *ngFor="let message of messages" [class.me]="message.isMine">
+        <div class="bubble" [class.me]="message.isMine">
+          <p>{{ message.content }}</p>
+          <span>
+            {{ getMessageTime(message) }}
+            <ng-container *ngIf="getMessageStatusLabel(message)"> • {{ getMessageStatusLabel(message) }}</ng-container>
+          </span>
         </div>
       </div>
     </div>
@@ -51,9 +62,9 @@
       <button type="button" class="icon-btn" aria-label="Piece jointe">
         <ion-icon name="attach-outline"></ion-icon>
       </button>
-      <input type="text" placeholder="Ecrivez un message..." [(ngModel)]="draft">
-      <button type="button" class="send-btn" aria-label="Envoyer">
-        <ion-icon name="paper-plane-outline"></ion-icon>
+      <input type="text" placeholder="Ecrivez un message..." [(ngModel)]="draft" (keydown.enter)="sendMessage()">
+      <button type="button" class="send-btn" aria-label="Envoyer" (click)="sendMessage()" [disabled]="isSending || !draft.trim()">
+        <ion-icon [name]="isSending ? 'hourglass-outline' : 'paper-plane-outline'"></ion-icon>
       </button>
     </div>
   </ion-toolbar>

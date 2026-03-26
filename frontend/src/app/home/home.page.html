@@ -129,27 +129,27 @@
         <ion-card class="freelancer-card" button [routerLink]="['/freelancer-profile', freelancer.id]">
           <div class="freelancer-avatar-wrapper">
             <ion-avatar class="freelancer-avatar">
-              <img [src]="freelancer.avatar" [alt]="freelancer.name">
+              <img [src]="getFreelancerAvatar(freelancer)" [alt]="freelancer.full_name">
             </ion-avatar>
-            <div class="status-badge" [class.online]="freelancer.online"></div>
+            <div class="status-badge" [class.online]="freelancer.status === 'active'"></div>
           </div>
           <ion-card-header>
-            <ion-card-title>{{ freelancer.name }}</ion-card-title>
-            <ion-card-subtitle>{{ freelancer.role }}</ion-card-subtitle>
+            <ion-card-title>{{ freelancer.full_name }}</ion-card-title>
+            <ion-card-subtitle>{{ getFreelancerRoleLabel(freelancer) }}</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
             <div class="freelancer-rating">
               <div class="stars">
                 <ion-icon *ngFor="let star of [1,2,3,4,5]" 
-                          [name]="star <= freelancer.rating ? 'star' : 'star-outline'">
+                          [name]="star <= 5 ? 'star' : 'star-outline'">
                 </ion-icon>
               </div>
-              <span class="rating-value">{{ freelancer.rating }}</span>
-              <span class="review-count">({{ freelancer.reviews }})</span>
+              <span class="rating-value">5.0</span>
+              <span class="review-count">(0)</span>
             </div>
             <div class="freelancer-rate">
-              <span class="rate-amount">{{ freelancer.hourlyRate }}</span>
-              <span class="rate-label">/heure</span>
+              <span class="rate-amount">{{ getFreelancerAvailability(freelancer) }}</span>
+              <span class="rate-label"></span>
             </div>
           </ion-card-content>
         </ion-card>
