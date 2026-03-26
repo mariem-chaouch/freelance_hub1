@@ -1,4 +1,5 @@
 import os
+import sys
 from datetime import datetime, timedelta
 
 from flask import Flask, jsonify, request
@@ -30,6 +31,13 @@ MONGO_URI = os.getenv(
 client = MongoClient(MONGO_URI, server_api=ServerApi("1"), serverSelectionTimeoutMS=5000)
 db = client["freelancehub_db"]
 users_collection = db["users"]
+
+
+def _env_flag(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 @app.get("/")
@@ -116,4 +124,16 @@ def me():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=int(os.getenv("PORT", "8000")))
+    debug = _env_flag("FLASK_DEBUG", True)
+    use_reloader = _env_flag("FLASK_USE_RELOADER", debug)
+
+    # Avoid a Windows/Python 3.14 dev-server shutdown bug in Werkzeug's reloader thread.
+    if os.name == "nt" and sys.version_info >= (3, 14):
+        use_reloader = False
+
+    app.run(
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8000")),
+        debug=debug,
+        use_reloader=use_reloader,
+    )
