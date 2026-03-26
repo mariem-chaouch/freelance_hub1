@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CHAT_MESSAGES_BY_CONVERSATION, CONVERSATIONS, ChatMessage, ConversationItem } from './messages.data';
+import {  CONVERSATIONS, ChatMessage, ConversationItem } from './messages.data';
 
 @Component({
   selector: 'app-conversation',
@@ -29,7 +29,7 @@ export class ConversationPage {
   constructor(private route: ActivatedRoute, private router: Router) {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.conversation = CONVERSATIONS.find((item) => item.id === id);
-    this.messages = CHAT_MESSAGES_BY_CONVERSATION[id] ?? [];
+    
   }
 
   goBack(): void {

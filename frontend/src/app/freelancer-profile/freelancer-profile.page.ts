@@ -12,9 +12,9 @@ export class FreelancerProfilePage {
   
   freelancer = {
     id: 1,
-    name: 'Helena Martin',
+    name: 'arwa fessi',
     role: 'Développeuse Full Stack',
-    location: 'Paris, France',
+    location: 'tunis, tunisie',
     rating: 4.8,
     totalReviews: 24,
     completedProjects: 47,
