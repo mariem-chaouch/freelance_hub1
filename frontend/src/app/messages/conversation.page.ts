@@ -29,7 +29,7 @@ export class ConversationPage {
   constructor(private route: ActivatedRoute, private router: Router) {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.conversation = CONVERSATIONS.find((item) => item.id === id);
- 
+    
   }
 
   goBack(): void {

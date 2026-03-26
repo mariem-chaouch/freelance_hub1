@@ -12,9 +12,9 @@ export class FreelancerProfilePage {
   
   freelancer = {
     id: 1,
-    name: 'Arwa Fessi',
+    name: 'arwa fessi',
     role: 'Développeuse Full Stack',
-    location: 'Tunis, Tunisie',
+    location: 'tunis, tunisie',
     rating: 4.8,
     totalReviews: 24,
     completedProjects: 47,

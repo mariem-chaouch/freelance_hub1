@@ -18,7 +18,7 @@ export interface ChatMessage {
 export const CONVERSATIONS: ConversationItem[] = [
   {
     id: '1',
-    name: 'koussay bahrouni',
+    name: 'koussay baheroni',
     avatar: 'https://i.pravatar.cc/120?img=11',
     online: true,
     lastMessage: 'Merci ! Je commence le design demain',
