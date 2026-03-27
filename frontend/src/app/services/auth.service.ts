@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
-import { BehaviorSubject, from, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, from, switchMap, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 interface AuthResponse {
   access_token: string;
@@ -16,7 +17,7 @@ interface SignupPayload {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private API = 'http://localhost:8000';
+  private API = environment.apiUrl.replace(/\/+$/, '');
   private readonly TOKEN_KEY = 'token';
   private readonly auth$ = new BehaviorSubject<boolean>(false);
   private ready = false;
@@ -36,29 +37,72 @@ export class AuthService {
   }
 
   login(email: string, password: string) {
-    return this.http
-      .post<AuthResponse>(`${this.API}/auth/login`, { email, password })
-      .pipe(switchMap((res) => from(this.persistSession(res))));
+    return from(this.init()).pipe(
+      switchMap(() => this.postWithApiFallback<AuthResponse>('/auth/login', { email, password })),
+      switchMap((res) => from(this.persistSession(res)))
+    );
   }
 
   signup(payload: SignupPayload) {
-    return this.http
-      .post<AuthResponse>(`${this.API}/auth/signup`, payload)
-      .pipe(switchMap((res) => from(this.persistSession(res))));
+    return from(this.init()).pipe(
+      switchMap(() => this.postWithApiFallback<AuthResponse>('/auth/signup', payload)),
+      switchMap((res) => from(this.persistSession(res)))
+    );
   }
 
   async logout() {
+    await this.init();
     await this.storage.remove(this.TOKEN_KEY);
     this.auth$.next(false);
   }
 
   async getToken(): Promise<string | null> {
+    await this.init();
     return await this.storage.get(this.TOKEN_KEY);
   }
 
   private async persistSession(res: AuthResponse): Promise<AuthResponse> {
+    await this.init();
     await this.storage.set(this.TOKEN_KEY, res.access_token);
     this.auth$.next(true);
     return res;
+  }
+
+  private postWithApiFallback<T>(path: string, body: unknown): Observable<T> {
+    const tried = new Set<string>();
+    const baseList = [
+      this.API,
+      'http://localhost:8000',
+      'http://127.0.0.1:8000',
+      'http://10.0.2.2:8000',
+    ];
+
+    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
+      baseList.push(`http://${currentHost}:8000`);
+    }
+
+    const endpoints = baseList
+      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
+      .filter((url) => {
+        if (tried.has(url)) return false;
+        tried.add(url);
+        return true;
+      });
+
+    const attempt = (index: number): Observable<T> => {
+      return this.http.post<T>(endpoints[index], body).pipe(
+        catchError((error) => {
+          const isNetworkError = error?.status === 0;
+          const hasNext = index < endpoints.length - 1;
+          if (isNetworkError && hasNext) {
+            return attempt(index + 1);
+          }
+          return throwError(() => error);
+        })
+      );
+    };
+
+    return attempt(0);
   }
 }

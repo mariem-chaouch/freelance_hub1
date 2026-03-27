@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-freelancer-profile',
@@ -10,11 +12,28 @@ export class FreelancerProfilePage {
   // Ajout d'un indicateur pour savoir si c'est le profil du freelancer connecté ou d'un autre
   isOwnProfile = false; // Mettre true pour le profil du freelancer connecté
   
+  // Nombre de notifications non lues
+  unreadNotificationsCount = 3; // À remplacer par la vraie valeur depuis le service
+  
+  // Configuration de la navbar inférieure
+  readonly bottomNavItems: Array<{
+    label: string;
+    icon: string;
+    route: string;
+    activePrefixes: string[];
+  }> = [
+    { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/services'] },
+    { label: 'Store', icon: 'bag-handle-outline', route: '/home', activePrefixes: ['/store'] },
+    { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
+    { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
+    { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
+  ];
+
   freelancer = {
     id: 1,
-    name: 'Helena Martin',
+    name: 'arwa fessi',
     role: 'Développeuse Full Stack',
-    location: 'Paris, France',
+    location: 'tunis, Tunisie',
     rating: 4.8,
     totalReviews: 24,
     completedProjects: 47,
@@ -113,7 +132,7 @@ export class FreelancerProfilePage {
   
   showAllPortfolio = false;
 
-  constructor() { }
+  constructor(private router: Router, private auth: AuthService) { }
 
   togglePortfolio() {
     this.showAllPortfolio = !this.showAllPortfolio;
@@ -170,5 +189,26 @@ export class FreelancerProfilePage {
   reportFreelancer() {
     console.log('Signaler le profil');
     // Implémenter la logique de signalement
+  }
+
+  // Méthode pour vérifier si un item de la navbar est actif
+  isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
+    return item.activePrefixes.some((prefix) => this.router.url.startsWith(prefix));
+  }
+
+  // Méthode pour naviguer
+  navigateTo(route: string) {
+    this.router.navigate([route]);
+  }
+
+  openNotifications() {
+    console.log('Ouvrir les notifications');
+    // À implémenter plus tard
+    // this.router.navigate(['/notifications']);
+  }
+
+  async logout() {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

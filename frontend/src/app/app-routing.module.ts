@@ -64,7 +64,11 @@ const routes: Routes = [
     path: 'about',
     redirectTo: 'home',
     pathMatch: 'full'
-  }
+  },
+  {
+    path: 'store',
+    loadChildren: () => import('./store/store.module').then(m => m.StorePageModule)
+  },
 ];
 
 @NgModule({

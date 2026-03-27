@@ -1,20 +1,23 @@
 <ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Profil</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="shareProfile()">
-        <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
-      </ion-button>
-      <ion-button *ngIf="!isOwnProfile" (click)="saveFreelancer()">
-        <ion-icon slot="icon-only" name="bookmark-outline"></ion-icon>
-      </ion-button>
-      <ion-button *ngIf="isOwnProfile" routerLink="/edit-profile">
-        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
+    <div class="header-container">
+      <!-- Logo et nom de l'application à gauche -->
+      <div class="logo-section" routerLink="/home" style="cursor: pointer;">
+        
+        <ion-title class="app-title">FreelanceHub</ion-title>
+      </div>
+      
+      <!-- Icône de notification et actions à droite -->
+      <div class="actions-section">
+        <ion-button fill="clear" (click)="openNotifications()" class="notification-btn">
+          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+          <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
+        </ion-button>
+        <ion-button fill="clear" (click)="logout()" class="logout-btn">
+          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
@@ -400,3 +403,20 @@
     </ion-fab-list>
   </ion-fab>
 </ion-content>
+
+<ion-footer class="mobile-bottom-nav">
+  <ion-toolbar>
+    <div class="mobile-bottom-nav-inner">
+      <button
+        type="button"
+        class="nav-item"
+        *ngFor="let item of bottomNavItems"
+        [class.active]="isBottomNavItemActive(item)"
+        (click)="navigateTo(item.route)"
+      >
+        <ion-icon [name]="item.icon"></ion-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

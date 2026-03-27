@@ -1306,3 +1306,735 @@ ion-content {
     display: none;
   }
 }
+// Header styles
+ion-header {
+  ion-toolbar {
+    --background: var(--bg-card);
+    --border-width: 0;
+    --min-height: 64px;
+    box-shadow: 0 2px 10px rgba(90, 158, 214, 0.05);
+    padding: 0 16px;
+  }
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  
+  .logo-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .app-title {
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--primary-medium);
+    padding: 0;
+    letter-spacing: -0.3px;
+    margin: 0;
+  }
+}
+
+.actions-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notification-btn {
+  --background: transparent;
+  --color: var(--text-secondary);
+  position: relative;
+  margin: 0;
+  
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.notification-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  --background: #f97316;
+  --color: white;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 4px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+}
+
+.auth-btn {
+  --border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+  text-transform: none;
+  transition: all 0.2s ease;
+  
+  &.login-btn {
+    --color: var(--text-secondary);
+    --background: transparent;
+    
+    &:hover {
+      --color: var(--primary-blue);
+    }
+  }
+  
+  &.signup-btn {
+    --background: var(--primary-pastel);
+    --color: white;
+    --box-shadow: 0 4px 10px rgba(127, 185, 238, 0.2);
+    
+    &:hover {
+      --background: var(--primary-blue);
+    }
+  }
+}
+
+.profile-avatar-btn {
+  --background: transparent;
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  margin: 0;
+}
+
+.profile-avatar-chip {
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(127, 185, 232, 0.35);
+  box-shadow: 0 6px 16px rgba(90, 158, 214, 0.18);
+}
+
+.profile-menu-list {
+  padding: 6px;
+  
+  ion-item {
+    --border-radius: 12px;
+    --padding-start: 10px;
+    --inner-padding-end: 10px;
+    --min-height: 44px;
+    --background-hover: var(--primary-light);
+  }
+  
+  ion-icon {
+    color: var(--primary-blue);
+  }
+  
+  .logout-item {
+    color: #b42318;
+    
+    ion-icon {
+      color: #b42318;
+    }
+  }
+}
+// Optimisations mobiles
+@media (max-width: 768px) {
+  // Header plus compact
+  ion-header {
+    ion-toolbar {
+      --min-height: 56px;
+      padding: 0 12px;
+    }
+  }
+
+  .logo-section .app-title {
+    font-size: 18px;
+  }
+
+  // Hero section optimisée
+  .hero-section {
+    padding: 40px 16px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .hero-subtitle {
+    font-size: 14px;
+  }
+
+  .stats-banner {
+    gap: 24px;
+    padding: 12px 20px;
+    
+    .stat-number {
+      font-size: 20px;
+    }
+    
+    .stat-label {
+      font-size: 10px;
+    }
+  }
+
+  // Sections
+  section {
+    padding: 32px 16px;
+    
+    h2 {
+      font-size: 20px;
+    }
+  }
+
+  .section-header {
+    margin-bottom: 16px;
+  }
+
+  // Catégories en horizontal
+  .categories-scroll {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 4px 0 12px;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .scroll-item {
+      flex: 0 0 140px;
+      scroll-snap-align: start;
+    }
+  }
+
+  .category-card {
+    ion-card-header {
+      padding: 8px 8px 12px;
+    }
+    
+    ion-card-title {
+      font-size: 14px;
+    }
+    
+    ion-card-subtitle {
+      font-size: 11px;
+    }
+    
+    .category-icon {
+      width: 48px;
+      height: 48px;
+      
+      ion-icon {
+        font-size: 24px;
+      }
+    }
+  }
+
+  // Cartes freelancers
+  .freelancer-card {
+    .freelancer-avatar {
+      width: 80px;
+      height: 80px;
+    }
+    
+    ion-card-title {
+      font-size: 16px;
+    }
+    
+    ion-card-subtitle {
+      font-size: 12px;
+    }
+    
+    .rate-amount {
+      font-size: 16px;
+    }
+  }
+
+  // Projets
+  .projects-grid {
+    gap: 12px;
+  }
+
+  .project-card {
+    .project-header h3 {
+      font-size: 16px;
+    }
+    
+    .project-description {
+      font-size: 13px;
+    }
+  }
+
+  // Steps
+  .how-it-works {
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .step-card {
+      padding: 24px 16px;
+      margin: 0;
+      
+      .step-icon-wrapper {
+        width: 56px;
+        height: 56px;
+        
+        .step-icon {
+          font-size: 28px;
+        }
+      }
+      
+      h3 {
+        font-size: 18px;
+      }
+      
+      p {
+        font-size: 13px;
+      }
+    }
+  }
+
+  // Témoignages
+  .testimonials {
+    .testimonial-card {
+      .testimonial-header {
+        gap: 12px;
+        
+        ion-avatar {
+          width: 48px;
+          height: 48px;
+        }
+        
+        h3 {
+          font-size: 16px;
+        }
+        
+        p {
+          font-size: 12px;
+        }
+      }
+      
+      .testimonial-text {
+        font-size: 13px;
+      }
+    }
+  }
+
+  // CTA
+  .cta-section {
+    padding: 32px 16px;
+    
+    .cta-card {
+      h2 {
+        font-size: 24px;
+      }
+      
+      p {
+        font-size: 14px;
+      }
+    }
+    
+    .cta-buttons {
+      max-width: 100%;
+    }
+  }
+
+  // Footer
+  .site-footer {
+    padding: 40px 16px 0;
+  }
+  
+  .footer-content {
+    gap: 32px;
+  }
+  
+  .footer-bottom-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+  
+  .footer-legal {
+    justify-content: center;
+    gap: 16px;
+  }
+}
+
+// Animations de chargement
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Animation au scroll du header
+.hero-section {
+  transition: all 0.3s ease;
+  
+  &.hero-scrolled {
+    padding: 20px 16px;
+  }
+}
+
+// Effet de transition pour les cartes
+.category-card,
+.freelancer-card,
+.project-card,
+.step-card,
+.testimonial-card {
+  animation: fadeInUp 0.4s ease backwards;
+  animation-fill-mode: both;
+  
+  @for $i from 1 through 10 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.05}s;
+    }
+  }
+}
+
+// Amélioration des performances de scroll
+.horizontal-scroll {
+  will-change: scroll-position;
+  
+  .scroll-item {
+    will-change: transform;
+  }
+}
+
+// Optimisation du touch feedback
+button,
+ion-button,
+.nav-item,
+.category-card,
+.freelancer-card,
+.project-card {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  
+  &:active {
+    transform: scale(0.98);
+    transition: transform 0.05s ease;
+  }
+}
+
+// Loading skeleton (à implémenter plus tard)
+.skeleton-loader {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+// Hero Section centrée
+.hero-section {
+  background: linear-gradient(145deg, #f0f9ff 0%, #e5f0fa 100%);
+  padding: 60px 20px;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(90, 158, 214, 0.03) 0%, transparent 60%);
+    animation: gentle-float 40s linear infinite;
+  }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hero-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  
+  @media (min-width: 992px) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 60px;
+  }
+}
+
+.hero-text-col {
+  flex: 1;
+  text-align: center;
+  max-width: 100%;
+  
+  @media (min-width: 992px) {
+    text-align: left;
+    max-width: 55%;
+  }
+}
+
+.hero-text {
+  margin-bottom: 32px;
+  
+  @media (min-width: 992px) {
+    margin-bottom: 40px;
+  }
+}
+
+// Statistiques centrées
+.stats-banner-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  padding: 16px 24px;
+  border-radius: 60px;
+  border: 1px solid rgba(90, 158, 214, 0.2);
+  box-shadow: 0 4px 20px rgba(90, 158, 214, 0.08);
+  margin: 0 auto;
+  width: fit-content;
+  
+  @media (min-width: 768px) {
+    gap: 48px;
+    padding: 20px 32px;
+  }
+  
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .stat-number {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary-blue);
+    line-height: 1.2;
+    
+    @media (min-width: 768px) {
+      font-size: 28px;
+    }
+  }
+  
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    
+    @media (min-width: 768px) {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+  }
+}
+
+// Image centrée
+.hero-image-col-centered {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  
+  @media (min-width: 992px) {
+    width: auto;
+    justify-content: flex-end;
+  }
+}
+
+.hero-single-avatar {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(90, 158, 214, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+  margin: 0 auto;
+  
+  @media (min-width: 768px) {
+    width: 300px;
+    height: 300px;
+  }
+  
+  @media (min-width: 1024px) {
+    width: 360px;
+    height: 360px;
+  }
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px -15px rgba(90, 158, 214, 0.4);
+  }
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  
+  &:hover img {
+    transform: scale(1.05);
+  }
+}
+
+.avatar-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  padding: 16px;
+  color: white;
+  backdrop-filter: blur(2px);
+  
+  .overlay-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    
+    ion-icon {
+      font-size: 20px;
+      color: white;
+      
+      @media (min-width: 768px) {
+        font-size: 24px;
+      }
+    }
+    
+    span {
+      font-size: 14px;
+      font-weight: 500;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      
+      @media (min-width: 768px) {
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+// Responsive mobile - tout centré
+@media (max-width: 991px) {
+  .hero-section {
+    padding: 40px 16px;
+    min-height: auto;
+  }
+  
+  .hero-row {
+    gap: 32px;
+  }
+  
+  .hero-text-col {
+    text-align: center;
+  }
+  
+  .hero-title {
+    font-size: 28px;
+    text-align: center;
+    
+    br {
+      display: none;
+    }
+  }
+  
+  .hero-subtitle {
+    font-size: 14px;
+    text-align: center;
+  }
+  
+  .stats-banner-centered {
+    gap: 24px;
+    padding: 12px 20px;
+    
+    .stat-number {
+      font-size: 18px;
+    }
+    
+    .stat-label {
+      font-size: 9px;
+    }
+  }
+  
+  .hero-single-avatar {
+    width: 220px;
+    height: 220px;
+  }
+  
+  .avatar-overlay {
+    padding: 12px;
+    
+    .overlay-content {
+      ion-icon {
+        font-size: 18px;
+      }
+      
+      span {
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+// Animation
+@keyframes gentle-float {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

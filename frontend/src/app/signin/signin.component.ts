@@ -41,6 +41,14 @@ export class SigninComponent implements OnInit {
       .subscribe({
         next: () => this.router.navigateByUrl('/home', { replaceUrl: true }),
         error: (error) => {
+          if (error?.status === 0 || error?.status === 502 || error?.status === 503 || error?.status === 504) {
+            this.errorMessage = 'Serveur inaccessible. Verifiez le backend (localhost:8000) ou utilisez 10.0.2.2:8000 sur emulateur Android.';
+            return;
+          }
+          if (error?.status === 404) {
+            this.errorMessage = "Route d'authentification introuvable. Verifiez l'URL API ou le proxy.";
+            return;
+          }
           this.errorMessage = error?.error?.message || 'Inscription impossible.';
         },
       });

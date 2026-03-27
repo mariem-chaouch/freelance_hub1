@@ -11,7 +11,10 @@ import { AuthService } from '../services/auth.service';
 export class HomePage {
   isAuthenticated = false;
   isProfileMenuOpen = false;
+  isScrolled = false;
   readonly profileAvatar = 'https://i.pravatar.cc/120?img=11';
+  unreadNotificationsCount = 3;
+
   readonly bottomNavItems: Array<{
     label: string;
     icon: string;
@@ -19,7 +22,7 @@ export class HomePage {
     activePrefixes: string[];
   }> = [
     { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/services'] },
-    { label: 'Store', icon: 'bag-handle-outline', route: '/home', activePrefixes: ['/store'] },
+    { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] }, // ← Route du store
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
     { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
@@ -134,6 +137,11 @@ export class HomePage {
     });
   }
 
+  onScroll(event: any) {
+    const scrollTop = event.detail.scrollTop;
+    this.isScrolled = scrollTop > 50;
+  }
+
   toggleProfileMenu() {
     this.isProfileMenuOpen = !this.isProfileMenuOpen;
   }
@@ -155,5 +163,9 @@ export class HomePage {
 
   isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
     return item.activePrefixes.some((prefix) => this.router.url.startsWith(prefix));
+  }
+
+  openNotifications() {
+    console.log('Ouvrir les notifications');
   }
 }
