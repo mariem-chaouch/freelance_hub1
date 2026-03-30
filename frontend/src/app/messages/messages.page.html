@@ -21,22 +21,27 @@
       <input type="text" placeholder="Rechercher une conversation..." [(ngModel)]="query">
     </div>
 
+    <div class="info-state loading" *ngIf="isLoading">Chargement des conversations...</div>
+    <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+    <div class="info-state empty" *ngIf="!isLoading && !errorMessage && filteredConversations.length === 0">
+      Aucune conversation trouvée.
+    </div>
+
     <div class="conversation-list">
       <button type="button" class="conversation-item" *ngFor="let conversation of filteredConversations" (click)="openConversation(conversation.id)">
         <div class="avatar-wrap">
-          <img [src]="conversation.avatar" [alt]="conversation.name">
-          <span class="online-dot" *ngIf="conversation.online"></span>
+          <img [src]="getConversationAvatar(conversation)" [alt]="getConversationName(conversation)">
         </div>
 
         <div class="conversation-body">
           <div class="conversation-main-row">
-            <h3>{{ conversation.name }}</h3>
-            <span class="time">{{ conversation.lastTime }}</span>
+            <h3>{{ getConversationName(conversation) }}</h3>
+            <span class="time">{{ getConversationTime(conversation) }}</span>
           </div>
 
           <div class="conversation-sub-row">
-            <p>{{ conversation.lastMessage }}</p>
-            <span class="unread-badge" *ngIf="conversation.unread > 0">{{ conversation.unread }}</span>
+            <p>{{ getLastMessagePreview(conversation) }}</p>
+            <span class="unread-badge" *ngIf="getUnreadCount(conversation) > 0">{{ getUnreadCount(conversation) }}</span>
           </div>
         </div>
       </button>

@@ -1,422 +1,206 @@
 <ion-header>
   <ion-toolbar>
-    <div class="header-container">
-      <!-- Logo et nom de l'application à gauche -->
-      <div class="logo-section" routerLink="/home" style="cursor: pointer;">
-        
-        <ion-title class="app-title">FreelanceHub</ion-title>
-      </div>
-      
-      <!-- Icône de notification et actions à droite -->
-      <div class="actions-section">
-        <ion-button fill="clear" (click)="openNotifications()" class="notification-btn">
-          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
-          <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
-        </ion-button>
-        <ion-button fill="clear" (click)="logout()" class="logout-btn">
-          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Profil</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="shareProfile()">
+        <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
+      </ion-button>
+      <ion-button *ngIf="!isOwnProfile" (click)="saveFreelancer()">
+        <ion-icon slot="icon-only" name="bookmark-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Carte Profil Principal -->
-  <ion-card class="profile-card">
-    <ion-card-content>
-      <!-- Photo de profil avec badges -->
-      <div class="profile-image-wrapper">
-        <div class="profile-image-container">
-          <ion-avatar class="profile-avatar">
-            <img src="https://ionicframework.com/docs/img/demos/avatar.svg" alt="Profile">
-          </ion-avatar>
-          <div class="verified-badge" *ngIf="freelancer.badges[0]">
-            <ion-icon name="checkmark"></ion-icon>
-          </div>
-        </div>
-      </div>
+  <div class="info-state" *ngIf="isLoading">Chargement du profil...</div>
+  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
 
-      <!-- Informations principales -->
-      <div class="profile-info">
-        <h1 class="profile-name">{{ freelancer.name }}</h1>
-        <p class="profile-role">{{ freelancer.role }}</p>
-        
-        <div class="profile-location">
-          <ion-icon name="location-outline"></ion-icon>
-          <span>{{ freelancer.location }}</span>
-        </div>
-
-        <!-- Badges -->
-        <div class="badges-container">
-          <ion-chip *ngFor="let badge of freelancer.badges" class="badge-chip">
-            <ion-icon [name]="badge.icon"></ion-icon>
-            <ion-label>{{ badge.name }}</ion-label>
-          </ion-chip>
-        </div>
-
-        <!-- Rating -->
-        <div class="profile-rating">
-          <div class="stars">
-            <ion-icon *ngFor="let star of getRatingStars(5)" 
-                      [name]="star <= freelancer.rating ? 'star' : 'star-outline'">
-            </ion-icon>
-          </div>
-          <span class="rating-value">{{ freelancer.rating }} ({{ freelancer.totalReviews }} avis)</span>
-        </div>
-
-        <!-- Statistiques -->
-        <div class="profile-stats">
-          <div class="stat-item">
-            <span class="stat-value">{{ freelancer.completedProjects }}</span>
-            <span class="stat-label">Projets</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-value">{{ freelancer.yearsExperience }}+</span>
-            <span class="stat-label">Années</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-value">{{ freelancer.clients }}</span>
-            <span class="stat-label">Clients</span>
+  <ng-container *ngIf="!isLoading && freelancer as currentFreelancer">
+    <ion-card class="profile-card">
+      <ion-card-content>
+        <div class="profile-image-wrapper">
+          <div class="profile-image-container">
+            <ion-avatar class="profile-avatar">
+              <img [src]="avatarUrl" [alt]="fullName">
+            </ion-avatar>
+            <div class="verified-badge" *ngIf="currentFreelancer.badges.length">
+              <ion-icon name="checkmark"></ion-icon>
+            </div>
           </div>
         </div>
 
-        <!-- Taux horaire et disponibilité -->
-        <div class="rate-info">
-          <div class="hourly-rate">
-            <ion-icon name="cash-outline"></ion-icon>
-            <span><strong>{{ freelancer.hourlyRate }}</strong>/heure</span>
+        <div class="profile-info">
+          <h1 class="profile-name">{{ fullName }}</h1>
+          <p class="profile-role">{{ primarySkill }}</p>
+          <p class="owner-badge" *ngIf="isOwnProfile">Ceci est votre profil public.</p>
+
+          <div class="profile-location">
+            <ion-icon name="mail-outline"></ion-icon>
+            <span>{{ currentFreelancer.email }}</span>
           </div>
-          <div class="availability" [class.available]="freelancer.availability === 'Disponible immédiatement'">
-            <ion-icon name="time-outline"></ion-icon>
-            <span>{{ freelancer.availability }}</span>
+
+          <div class="badges-container">
+            <ion-chip *ngFor="let badge of currentFreelancer.badges" class="badge-chip">
+              <ion-icon [name]="badge.icon"></ion-icon>
+              <ion-label>{{ badge.name }}</ion-label>
+            </ion-chip>
+          </div>
+
+          <div class="profile-stats">
+            <div class="stat-item">
+              <span class="stat-value">{{ currentFreelancer.skills.length }}</span>
+              <span class="stat-label">Competences</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ currentFreelancer.portfolio.length }}</span>
+              <span class="stat-label">Projets</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ currentFreelancer.joinedLabel }}</span>
+              <span class="stat-label">Inscrit</span>
+            </div>
+          </div>
+
+          <div class="rate-info">
+            <div class="availability" [class.available]="currentFreelancer.validationStatus === 'approved'">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>{{ currentFreelancer.availability }}</span>
+            </div>
           </div>
         </div>
-      </div>
-    </ion-card-content>
-  </ion-card>
+      </ion-card-content>
+    </ion-card>
 
-  <!-- Actions rapides (pour les clients) -->
-  <ion-card class="quick-actions-card" *ngIf="!isOwnProfile">
-    <ion-card-content>
-      <div class="quick-actions">
-        <ion-button expand="block" class="contact-btn primary" (click)="contactFreelancer()">
-          <ion-icon slot="start" name="chatbubble-outline"></ion-icon>
-          Contacter
-        </ion-button>
-        <ion-button expand="block" class="contact-btn secondary" (click)="hireFreelancer()">
-          <ion-icon slot="start" name="briefcase-outline"></ion-icon>
-          Embaucher
-        </ion-button>
-      </div>
-    </ion-card-content>
-  </ion-card>
+    <ion-card class="quick-actions-card" *ngIf="!isOwnProfile">
+      <ion-card-content>
+        <div class="quick-actions">
+          <ion-button expand="block" class="contact-btn primary" (click)="contactFreelancer()">
+            <ion-icon slot="start" name="chatbubble-outline"></ion-icon>
+            {{ isContactLoading ? 'Ouverture...' : 'Contacter' }}
+          </ion-button>
+          <ion-button expand="block" class="contact-btn secondary" (click)="hireFreelancer()">
+            <ion-icon slot="start" name="briefcase-outline"></ion-icon>
+            Proposer un projet
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
 
-  <!-- Onglets de navigation -->
-  <ion-card class="tabs-card">
-    <ion-card-content>
-      <div class="profile-tabs">
-        <button [class.active]="selectedTab === 'portfolio'" (click)="selectedTab = 'portfolio'">
-          Portfolio
-        </button>
-        <button [class.active]="selectedTab === 'about'" (click)="selectedTab = 'about'">
-          À propos
-        </button>
-        <button [class.active]="selectedTab === 'reviews'" (click)="selectedTab = 'reviews'">
-          Avis ({{ freelancer.reviews.length }})
-        </button>
-      </div>
-    </ion-card-content>
-  </ion-card>
+    <ion-card class="tabs-card">
+      <ion-card-content>
+        <div class="profile-tabs">
+          <button [class.active]="selectedTab === 'portfolio'" (click)="selectedTab = 'portfolio'">
+            Portfolio
+          </button>
+          <button [class.active]="selectedTab === 'about'" (click)="selectedTab = 'about'">
+            A propos
+          </button>
+          <button [class.active]="selectedTab === 'reviews'" (click)="selectedTab = 'reviews'">
+            Avis
+          </button>
+        </div>
+      </ion-card-content>
+    </ion-card>
 
-  <!-- Contenu des onglets -->
-
-  <!-- Onglet Portfolio -->
-  <div *ngIf="selectedTab === 'portfolio'">
-    <ion-card class="section-card">
-      <ion-card-header>
-        <div class="section-header">
+    <div *ngIf="selectedTab === 'portfolio'">
+      <ion-card class="section-card">
+        <ion-card-header>
           <ion-card-title>Portfolio</ion-card-title>
-          <ion-button *ngIf="isOwnProfile" fill="clear" size="small" class="add-btn">
-            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-          </ion-button>
-        </div>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="portfolio-grid">
-          <ion-card *ngFor="let item of displayedPortfolio" class="portfolio-item-card" button>
-            <div class="portfolio-image-container">
-              <img [src]="item.image" [alt]="item.title" class="portfolio-image">
-              <div class="portfolio-overlay">
-                <span class="portfolio-title">{{ item.title }}</span>
-                <span class="portfolio-category">{{ item.category }} • {{ item.year }}</span>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="portfolio-grid" *ngIf="hasPortfolio; else emptyPortfolio">
+            <ion-card
+              *ngFor="let item of currentFreelancer.portfolio"
+              class="portfolio-item-card"
+              button
+              (click)="openPortfolioLink(item.url)"
+            >
+              <div class="portfolio-image-container">
+                <img [src]="item.image" [alt]="item.title" class="portfolio-image">
+                <div class="portfolio-overlay">
+                  <span class="portfolio-title">{{ item.title }}</span>
+                  <span class="portfolio-category">{{ item.url }}</span>
+                </div>
               </div>
-            </div>
-          </ion-card>
-        </div>
-        <ion-button *ngIf="hasMorePortfolio" 
-                   expand="block" 
-                   fill="clear" 
-                   class="view-more-btn"
-                   (click)="togglePortfolio()">
-          <span *ngIf="!showAllPortfolio">Voir plus ({{ freelancer.portfolio.length - portfolioLimit }})</span>
-          <span *ngIf="showAllPortfolio">Voir moins</span>
-          <ion-icon slot="end" [name]="showAllPortfolio ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
-        </ion-button>
-      </ion-card-content>
-    </ion-card>
-  </div>
-
-  <!-- Onglet À propos -->
-  <div *ngIf="selectedTab === 'about'">
-    <!-- Bio -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <ion-card-title>À propos</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <p class="bio-text">{{ freelancer.bio }}</p>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Compétences -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <ion-card-title>Compétences</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="skills-container">
-          <ion-chip *ngFor="let skill of freelancer.skills" class="skill-chip">
-            <ion-label>{{ skill }}</ion-label>
-          </ion-chip>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Langues -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <ion-card-title>Langues</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="languages-list">
-          <div *ngFor="let lang of freelancer.languages" class="language-item">
-            <span class="language-name">{{ lang.name }}</span>
-            <span class="language-level">{{ lang.level }}</span>
+            </ion-card>
           </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Expérience -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <div class="section-header">
-          <ion-card-title>Expérience</ion-card-title>
-          <ion-button *ngIf="isOwnProfile" fill="clear" size="small" class="add-btn">
-            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-          </ion-button>
-        </div>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="timeline">
-          <div *ngFor="let exp of freelancer.experience" class="timeline-item">
-            <div class="timeline-dot"></div>
-            <div class="timeline-content">
-              <h3>{{ exp.position }}</h3>
-              <h4>{{ exp.company }}</h4>
-              <p class="timeline-period">{{ exp.period }}</p>
-              <p>{{ exp.description }}</p>
-            </div>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Formation -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <div class="section-header">
-          <ion-card-title>Formation</ion-card-title>
-          <ion-button *ngIf="isOwnProfile" fill="clear" size="small" class="add-btn">
-            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-          </ion-button>
-        </div>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="education-list">
-          <div *ngFor="let edu of freelancer.education" class="education-item">
-            <ion-icon name="school-outline"></ion-icon>
-            <div class="education-details">
-              <h3>{{ edu.degree }}</h3>
-              <p>{{ edu.school }} • {{ edu.year }}</p>
-            </div>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Certifications -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <div class="section-header">
-          <ion-card-title>Certifications</ion-card-title>
-          <ion-button *ngIf="isOwnProfile" fill="clear" size="small" class="add-btn">
-            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-          </ion-button>
-        </div>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="certifications-list">
-          <div *ngFor="let cert of freelancer.certifications" class="certification-item">
-            <ion-icon name="ribbon-outline"></ion-icon>
-            <div class="certification-details">
-              <span class="cert-name">{{ cert.name }}</span>
-              <span class="cert-issuer">{{ cert.issuer }} • {{ cert.year }}</span>
-            </div>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  </div>
-
-  <!-- Onglet Avis -->
-  <div *ngIf="selectedTab === 'reviews'">
-    <!-- Résumé des avis -->
-    <ion-card class="section-card">
-      <ion-card-header>
-        <ion-card-title>Avis clients</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="reviews-summary">
-          <div class="average-rating">
-            <span class="big-rating">{{ getAverageRating() | number:'1.1-1' }}</span>
-            <div class="stars">
-              <ion-icon *ngFor="let star of getRatingStars(5)" 
-                        [name]="star <= getAverageRating() ? 'star' : 'star-outline'">
-              </ion-icon>
-            </div>
-            <span class="total-reviews">{{ freelancer.reviews.length }} avis</span>
-          </div>
-
-          <!-- Distribution des notes -->
-          <div class="rating-distribution">
-            <div *ngFor="let rating of [5,4,3,2,1]" class="distribution-row">
-              <span class="rating-label">{{ rating }} étoiles</span>
-              <div class="progress-bar">
-                <div class="progress-fill" [style.width.%]="getRatingPercentage(rating)"></div>
-              </div>
-              <span class="rating-count">{{ getRatingCount(rating) }}</span>
-            </div>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Liste des avis -->
-    <ion-card class="section-card" *ngFor="let review of freelancer.reviews">
-      <ion-card-content>
-        <div class="review-item">
-          <div class="review-header">
-            <div class="reviewer-info">
-              <ion-avatar class="reviewer-avatar">
-                <img src="https://ionicframework.com/docs/img/demos/avatar.svg" alt="Reviewer">
-              </ion-avatar>
-              <div>
-                <h3>{{ review.client }}</h3>
-                <p class="review-project">{{ review.project }}</p>
-              </div>
-            </div>
-            <div class="review-rating">
-              <div class="stars">
-                <ion-icon *ngFor="let star of getRatingStars(5)" 
-                          [name]="star <= review.rating ? 'star' : 'star-outline'">
-                </ion-icon>
-              </div>
-              <span class="review-date">{{ review.date | date }}</span>
-            </div>
-          </div>
-          <p class="review-comment">"{{ review.comment }}"</p>
-          <div class="review-actions" *ngIf="isOwnProfile">
-            <ion-button fill="clear" size="small" color="medium">
-              <ion-icon slot="start" name="flag-outline"></ion-icon>
-              Signaler
-            </ion-button>
-            <ion-button fill="clear" size="small" color="medium">
-              <ion-icon slot="start" name="chatbubble-outline"></ion-icon>
-              Répondre
-            </ion-button>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Bouton Voir plus d'avis -->
-    <ion-button expand="block" fill="clear" class="view-more-btn" *ngIf="freelancer.reviews.length >= 3">
-      Voir tous les avis
-      <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
-    </ion-button>
-  </div>
-
-  <!-- Section Contact (pour les clients) -->
-  <ion-card class="contact-card" *ngIf="!isOwnProfile && selectedTab !== 'about'">
-    <ion-card-content>
-      <div class="contact-buttons">
-        <ion-button expand="block" class="contact-btn primary" (click)="contactFreelancer()">
-          <ion-icon slot="start" name="chatbubble-outline"></ion-icon>
-          Contacter {{ freelancer.name.split(' ')[0] }}
-        </ion-button>
-        <ion-button expand="block" class="contact-btn secondary" (click)="hireFreelancer()">
-          <ion-icon slot="start" name="briefcase-outline"></ion-icon>
-          Proposer un projet
-        </ion-button>
-        <div class="social-links">
-          <ion-button fill="clear" class="social-btn" *ngIf="freelancer.socialLinks.linkedin">
-            <ion-icon name="logo-linkedin"></ion-icon>
-          </ion-button>
-          <ion-button fill="clear" class="social-btn" *ngIf="freelancer.socialLinks.github">
-            <ion-icon name="logo-github"></ion-icon>
-          </ion-button>
-          <ion-button fill="clear" class="social-btn" *ngIf="freelancer.socialLinks.portfolio">
-            <ion-icon name="globe-outline"></ion-icon>
-          </ion-button>
-        </div>
-      </div>
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Menu d'actions supplémentaires -->
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="isOwnProfile">
-    <ion-fab-button size="small">
-      <ion-icon name="ellipsis-vertical"></ion-icon>
-    </ion-fab-button>
-    <ion-fab-list side="top">
-      <ion-fab-button (click)="shareProfile()">
-        <ion-icon name="share-social-outline"></ion-icon>
-      </ion-fab-button>
-      <ion-fab-button routerLink="/edit-profile">
-        <ion-icon name="create-outline"></ion-icon>
-      </ion-fab-button>
-      <ion-fab-button (click)="reportFreelancer()">
-        <ion-icon name="flag-outline"></ion-icon>
-      </ion-fab-button>
-    </ion-fab-list>
-  </ion-fab>
-</ion-content>
-
-<ion-footer class="mobile-bottom-nav">
-  <ion-toolbar>
-    <div class="mobile-bottom-nav-inner">
-      <button
-        type="button"
-        class="nav-item"
-        *ngFor="let item of bottomNavItems"
-        [class.active]="isBottomNavItemActive(item)"
-        (click)="navigateTo(item.route)"
-      >
-        <ion-icon [name]="item.icon"></ion-icon>
-        <span>{{ item.label }}</span>
-      </button>
+          <ng-template #emptyPortfolio>
+            <div class="empty-panel">Aucun lien de portfolio disponible pour le moment.</div>
+          </ng-template>
+        </ion-card-content>
+      </ion-card>
     </div>
-  </ion-toolbar>
-</ion-footer>
+
+    <div *ngIf="selectedTab === 'about'">
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>A propos</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="bio-text">{{ currentFreelancer.bio || 'Ce freelance n a pas encore ajoute de biographie.' }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Competences</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="skills-container" *ngIf="currentFreelancer.skills.length; else emptySkills">
+            <ion-chip *ngFor="let skill of currentFreelancer.skills" class="skill-chip">
+              <ion-label>{{ skill }}</ion-label>
+            </ion-chip>
+          </div>
+          <ng-template #emptySkills>
+            <div class="empty-panel">Aucune competence renseignee.</div>
+          </ng-template>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Informations</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="languages-list">
+            <div class="language-item">
+              <span class="language-name">Nom</span>
+              <span class="language-level">{{ fullName }}</span>
+            </div>
+            <div class="language-item">
+              <span class="language-name">Email</span>
+              <span class="language-level">{{ currentFreelancer.email }}</span>
+            </div>
+            <div class="language-item">
+              <span class="language-name">Statut</span>
+              <span class="language-level">{{ currentFreelancer.status }}</span>
+            </div>
+            <div class="language-item">
+              <span class="language-name">Validation</span>
+              <span class="language-level">{{ currentFreelancer.validationStatus || 'inconnue' }}</span>
+            </div>
+            <div class="language-item" *ngIf="currentFreelancer.cvUrl">
+              <span class="language-name">CV</span>
+              <span class="language-level">{{ currentFreelancer.cvUrl }}</span>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div *ngIf="selectedTab === 'reviews'">
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Avis clients</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="empty-panel">Les avis n ont pas encore ete branches a la base de donnees.</div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </ng-container>
+</ion-content>

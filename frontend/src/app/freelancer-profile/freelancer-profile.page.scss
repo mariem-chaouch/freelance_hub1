@@ -15,6 +15,20 @@ ion-content {
   --background: var(--bg);
 }
 
+.info-state,
+.empty-panel {
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: #eef2ff;
+  color: #334155;
+  margin-bottom: 14px;
+}
+
+.info-state.error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 ion-toolbar {
   --background: rgba(255, 255, 255, 0.85);
   --border-width: 0;
@@ -100,6 +114,13 @@ ion-toolbar ion-button {
   color: var(--text-muted);
 }
 
+.owner-badge {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .profile-location {
   display: inline-flex;
   align-items: center;
@@ -110,6 +131,8 @@ ion-toolbar ion-button {
   border: 1px solid var(--card-border);
   border-radius: 999px;
   background: #fff;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .badges-container {
@@ -126,29 +149,6 @@ ion-toolbar ion-button {
   border-radius: 999px;
   border: 0;
   font-size: 0.76rem;
-}
-
-.profile-rating {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 14px;
-}
-
-.stars {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.stars ion-icon {
-  color: #f2b807;
-  font-size: 16px;
-}
-
-.rating-value {
-  font-size: 0.85rem;
-  color: var(--text-muted);
 }
 
 .profile-stats {
@@ -185,7 +185,6 @@ ion-toolbar ion-button {
   margin-top: 14px;
 }
 
-.hourly-rate,
 .availability {
   display: flex;
   align-items: center;
@@ -194,12 +193,8 @@ ion-toolbar ion-button {
   min-height: 40px;
   border: 1px dashed var(--card-border);
   border-radius: 12px;
-  color: var(--text-main);
-  font-size: 0.9rem;
-}
-
-.availability {
   color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .availability.available {
@@ -272,16 +267,6 @@ ion-toolbar ion-button {
   color: var(--text-main);
 }
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.add-btn {
-  --color: var(--text-muted);
-}
-
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -327,11 +312,6 @@ ion-toolbar ion-button {
   opacity: 0.92;
 }
 
-.view-more-btn {
-  margin-top: 10px;
-  --color: var(--text-muted);
-}
-
 .bio-text {
   color: var(--text-muted);
   line-height: 1.65;
@@ -350,27 +330,21 @@ ion-toolbar ion-button {
   font-size: 0.8rem;
 }
 
-.languages-list,
-.education-list,
-.certifications-list {
+.languages-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.language-item,
-.education-item,
-.certification-item {
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: #fff;
 }
 
 .language-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
 }
 
 .language-name {
@@ -384,144 +358,7 @@ ion-toolbar ion-button {
   background: #f3f5fb;
   border-radius: 999px;
   padding: 4px 10px;
-}
-
-.education-item,
-.certification-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.timeline {
-  display: grid;
-  gap: 10px;
-}
-
-.timeline-item {
-  border-left: 2px solid #dbe4ff;
-  padding-left: 14px;
-}
-
-.timeline-content h3 {
-  margin: 0;
-  color: var(--text-main);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.timeline-content h4 {
-  margin: 2px 0 4px;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
-.timeline-period {
-  margin: 0 0 6px;
-  font-size: 0.74rem;
-  color: var(--accent);
-}
-
-.timeline-content p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-
-.reviews-summary {
-  display: grid;
-  gap: 14px;
-}
-
-.average-rating {
-  text-align: center;
-}
-
-.big-rating {
-  font-size: 2.25rem;
-  color: var(--text-main);
-  font-weight: 800;
-}
-
-.total-reviews {
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
-.distribution-row {
-  display: grid;
-  grid-template-columns: 68px 1fr 26px;
-  align-items: center;
-  gap: 8px;
-}
-
-.rating-label,
-.rating-count {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
-.progress-bar {
-  height: 7px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: #eef2fb;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #1c6bff 0%, #55a1ff 100%);
-}
-
-.review-item .review-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.reviewer-info {
-  display: flex;
-  gap: 10px;
-}
-
-.reviewer-avatar {
-  width: 36px;
-  height: 36px;
-}
-
-.reviewer-info h3 {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-main);
-}
-
-.review-project,
-.review-date {
-  margin: 2px 0 0;
-  color: var(--text-muted);
-  font-size: 0.72rem;
-}
-
-.review-comment {
-  margin: 10px 0;
-  color: #3e4656;
-  font-size: 0.86rem;
-  line-height: 1.6;
-}
-
-.social-links {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.social-btn {
-  --color: var(--text-muted);
-  --background: #f6f8ff;
-  --border-radius: 10px;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px) {
@@ -533,10 +370,6 @@ ion-toolbar ion-button {
   .profile-stats {
     max-width: 580px;
     margin: 12px auto;
-  }
-
-  .rate-info {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .portfolio-grid {
@@ -560,252 +393,9 @@ ion-toolbar ion-button {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-// Styles pour la navbar inférieure (copiés depuis home.page.scss)
-ion-content {
-  --padding-bottom: 90px;
-}
-
-.mobile-bottom-nav {
-  border-top: 1px solid var(--card-border);
-  background: var(--card-bg);
-
-  ion-toolbar {
-    --background: var(--card-bg);
-    --border-width: 0;
-    --min-height: 70px;
-    padding: 6px 10px 8px;
-  }
-}
-
-.mobile-bottom-nav-inner {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.nav-item {
-  border: 0;
-  background: transparent;
-  padding: 6px 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color 0.2s ease;
-
-  ion-icon {
-    font-size: 22px;
-  }
-
-  span {
-    font-size: 12px;
-    line-height: 1;
-    font-weight: 500;
-  }
-
-  &.active {
-    color: var(--accent);
-    font-weight: 600;
-  }
-}
-
-// Masquer la navbar inférieure sur desktop
-@media (min-width: 992px) {
-  ion-content {
-    --padding-bottom: 0;
-  }
-
-  .mobile-bottom-nav {
-    display: none;
-  }
-}
-// Header styles (ajouter au début du fichier)
-ion-header {
-  ion-toolbar {
-    --background: rgba(255, 255, 255, 0.85);
-    --border-width: 0;
-    --min-height: 64px;
-    backdrop-filter: blur(10px);
-    padding: 0 16px;
-  }
-}
-
-.header-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-}
-
-.logo-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  
-  .logo-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--accent-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .app-title {
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--accent);
-    padding: 0;
-    letter-spacing: -0.3px;
-    margin: 0;
-  }
-}
-
-.actions-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.notification-btn {
-  --background: transparent;
-  --color: var(--text-muted);
-  position: relative;
-  margin: 0;
-  
-  ion-icon {
-    font-size: 24px;
-  }
-}
-
-.notification-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  --background: #f97316;
-  --color: white;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 4px;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 9px;
-}
-
-.action-btn {
-  --background: transparent;
-  --color: var(--text-muted);
-  margin: 0;
-  
-  ion-icon {
-    font-size: 22px;
-  }
-}
-
-.back-btn {
-  --color: var(--text-muted);
-  margin: 0;
-}
-// Header styles (identique à home.page.scss)
-ion-header {
-  ion-toolbar {
-    --background: var(--card-bg);
-    --border-width: 0;
-    --min-height: 64px;
-    box-shadow: 0 2px 10px rgba(90, 158, 214, 0.05);
-    padding: 0 16px;
-  }
-}
-
-.header-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-}
-
-.logo-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  
-  .logo-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--accent-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .app-title {
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--accent);
-    padding: 0;
-    letter-spacing: -0.3px;
-    margin: 0;
-  }
-}
-
-.actions-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.notification-btn {
-  --background: transparent;
-  --color: var(--text-muted);
-  position: relative;
-  margin: 0;
-  
-  ion-icon {
-    font-size: 24px;
-  }
-}
-
-.notification-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  --background: #f97316;
-  --color: white;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 4px;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 9px;
-}
-
-.action-btn {
-  --background: transparent;
-  --color: var(--text-muted);
-  margin: 0;
-  
-  ion-icon {
-    font-size: 22px;
-  }
-}
-
-.back-btn {
-  --color: var(--text-muted);
-  margin: 0;
 }

@@ -1,12 +1,10 @@
 <ion-header>
   <ion-toolbar>
     <div class="header-container">
-      <!-- Logo et nom de l'application à gauche -->
       <div class="logo-section" routerLink="/home" style="cursor: pointer;">
         <ion-title class="app-title">FreelanceHub</ion-title>
       </div>
-      
-      <!-- Icône de notification à droite -->
+
       <div class="actions-section">
         <ng-container *ngIf="!isAuthenticated; else profileAndNotifications">
           <ion-button fill="clear" routerLink="/login" size="small" class="auth-btn login-btn">
@@ -16,16 +14,19 @@
             Inscription
           </ion-button>
         </ng-container>
+
         <ng-template #profileAndNotifications>
           <ion-button fill="clear" (click)="openNotifications()" class="notification-btn">
             <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
             <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
           </ion-button>
-          <div class="actions-section">
-        <ion-button fill="clear" (click)="logout()" class="logout-btn">
-          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-        </ion-button>
-      </div>
+
+          <ion-button fill="clear" (click)="toggleProfileMenu()" class="profile-avatar-btn">
+            <ion-avatar class="profile-avatar-chip">
+              <img [src]="profileAvatar" alt="Profil">
+            </ion-avatar>
+          </ion-button>
+
           <ion-popover [isOpen]="isProfileMenuOpen" (didDismiss)="closeProfileMenu()">
             <ng-template>
               <ion-list class="profile-menu-list">
@@ -35,7 +36,7 @@
                 </ion-item>
                 <ion-item button detail="false" lines="none" (click)="logout()" class="logout-item">
                   <ion-icon slot="start" name="log-out-outline"></ion-icon>
-                  <ion-label>Déconnexion</ion-label>
+                  <ion-label>Deconnexion</ion-label>
                 </ion-item>
               </ion-list>
             </ng-template>
@@ -47,51 +48,49 @@
 </ion-header>
 
 <ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
-  <!-- Section Hero -->
   <div class="hero-section" [class.hero-scrolled]="isScrolled">
     <div class="hero-content">
       <div class="hero-row">
         <div class="hero-text-col">
           <div class="hero-text">
             <h1 class="hero-title">Connectez-vous avec les<br><span class="highlight">meilleurs talents freelance</span></h1>
-            <p class="hero-subtitle">FreelanceHub réunit freelancers et clients avec un store innovant de produits numériques. Trouvez le talent parfait pour votre projet ou vendez vos créations.</p>
+            <p class="hero-subtitle">FreelanceHub reunit freelancers et clients avec un store innovant de produits numeriques. Trouvez le talent parfait pour votre projet ou vendez vos creations.</p>
           </div>
-          
+
           <div class="stats-banner-centered">
-          <div class="stat-item">
-            <span class="stat-number">15k+</span>
-            <span class="stat-label">FREELANCES</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-number">8k+</span>
-            <span class="stat-label">PROJETS</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-number">4.9★</span>
-            <span class="stat-label">NOTE</span>
+            <div class="stat-item">
+              <span class="stat-number">15k+</span>
+              <span class="stat-label">FREELANCES</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">8k+</span>
+              <span class="stat-label">PROJETS</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">4.9&#9733;</span>
+              <span class="stat-label">NOTE</span>
+            </div>
           </div>
         </div>
-        </div>
-        
+
         <div class="hero-image-col-centered">
-        <div class="hero-single-avatar">
-          <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80" alt="Team collaboration" loading="lazy">
-          <div class="avatar-overlay">
-            <div class="overlay-content">
-              <ion-icon name="people-outline"></ion-icon>
-              <span>+15k freelances</span>
+          <div class="hero-single-avatar">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80" alt="Team collaboration" loading="lazy">
+            <div class="avatar-overlay">
+              <div class="overlay-content">
+                <ion-icon name="people-outline"></ion-icon>
+                <span>+15k freelances</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-  <!-- Catégories populaires -->
   <section class="categories-section">
     <div class="section-header">
-      <h2>Catégories <span class="highlight">populaires</span></h2>
+      <h2>Categories <span class="highlight">populaires</span></h2>
       <ion-button fill="clear" size="small" routerLink="/categories" class="view-all-btn">
         Voir tout <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
       </ion-button>
@@ -114,10 +113,9 @@
     </div>
   </section>
 
-  <!-- Freelancers recommandés -->
   <section class="freelancers-section">
     <div class="section-header">
-      <h2>Freelancers <span class="highlight">recommandés</span></h2>
+      <h2>Freelancers <span class="highlight">recommandes</span></h2>
       <ion-button fill="clear" size="small" routerLink="/freelancers" class="view-all-btn">
         Voir tout <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
       </ion-button>
@@ -128,27 +126,25 @@
         <ion-card class="freelancer-card" button [routerLink]="['/freelancer-profile', freelancer.id]">
           <div class="freelancer-avatar-wrapper">
             <ion-avatar class="freelancer-avatar">
-              <img [src]="freelancer.avatar" [alt]="freelancer.name" loading="lazy">
+              <img [src]="getFreelancerAvatar(freelancer)" [alt]="freelancer.full_name" loading="lazy">
             </ion-avatar>
-            <div class="status-badge" [class.online]="freelancer.online"></div>
+            <div class="status-badge" [class.online]="freelancer.status === 'active'"></div>
           </div>
           <ion-card-header>
-            <ion-card-title>{{ freelancer.name }}</ion-card-title>
-            <ion-card-subtitle>{{ freelancer.role }}</ion-card-subtitle>
+            <ion-card-title>{{ freelancer.full_name }}</ion-card-title>
+            <ion-card-subtitle>{{ getFreelancerRoleLabel(freelancer) }}</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
             <div class="freelancer-rating">
               <div class="stars">
-                <ion-icon *ngFor="let star of [1,2,3,4,5]" 
-                          [name]="star <= freelancer.rating ? 'star' : 'star-outline'">
-                </ion-icon>
+                <ion-icon *ngFor="let star of [1,2,3,4,5]" [name]="star <= 5 ? 'star' : 'star-outline'"></ion-icon>
               </div>
-              <span class="rating-value">{{ freelancer.rating }}</span>
-              <span class="review-count">({{ freelancer.reviews }})</span>
+              <span class="rating-value">5.0</span>
+              <span class="review-count">(0)</span>
             </div>
             <div class="freelancer-rate">
-              <span class="rate-amount">{{ freelancer.hourlyRate }}</span>
-              <span class="rate-label">/h</span>
+              <span class="rate-amount">{{ getFreelancerAvailability(freelancer) }}</span>
+              <span class="rate-label"></span>
             </div>
           </ion-card-content>
         </ion-card>
@@ -156,10 +152,9 @@
     </div>
   </section>
 
-  <!-- Projets récents -->
   <section class="projects-section">
     <div class="section-header">
-      <h2>Projets <span class="highlight">récents</span></h2>
+      <h2>Projets <span class="highlight">recents</span></h2>
       <ion-button fill="clear" size="small" routerLink="/projects" class="view-all-btn">
         Voir tout <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
       </ion-button>
@@ -202,9 +197,8 @@
     </div>
   </section>
 
-  <!-- Section Comment ça marche -->
   <section class="how-it-works">
-    <h2>Comment ça <span class="highlight">marche</span> ?</h2>
+    <h2>Comment ca <span class="highlight">marche</span> ?</h2>
     <div class="steps-container">
       <div class="step-card" *ngFor="let step of steps; let i = index" [style.animation-delay]="i * 0.1 + 's'">
         <div class="step-number" [class]="'step-' + (i + 1)">{{ step.number }}</div>
@@ -217,9 +211,8 @@
     </div>
   </section>
 
-  <!-- Témoignages -->
   <section class="testimonials">
-    <h2>Ce qu'ils <span class="highlight">disent</span> de nous</h2>
+    <h2>Ce qu ils <span class="highlight">disent</span> de nous</h2>
     <div class="horizontal-scroll testimonials-scroll">
       <div class="scroll-item" *ngFor="let testimonial of testimonials">
         <ion-card class="testimonial-card">
@@ -235,9 +228,7 @@
             </div>
             <p class="testimonial-text">"{{ testimonial.text }}"</p>
             <div class="testimonial-rating">
-              <ion-icon *ngFor="let star of [1,2,3,4,5]" 
-                        [name]="star <= testimonial.rating ? 'star' : 'star-outline'">
-              </ion-icon>
+              <ion-icon *ngFor="let star of [1,2,3,4,5]" [name]="star <= testimonial.rating ? 'star' : 'star-outline'"></ion-icon>
             </div>
           </ion-card-content>
         </ion-card>
@@ -245,15 +236,14 @@
     </div>
   </section>
 
-  <!-- Appel à l'action -->
   <section class="cta-section">
     <ion-card class="cta-card">
       <ion-card-content>
-        <h2>Prêt à <span class="highlight-light">commencer</span> ?</h2>
-        <p>Rejoignez notre communauté de freelances et clients</p>
+        <h2>Pret a <span class="highlight-light">commencer</span> ?</h2>
+        <p>Rejoignez notre communaute de freelances et clients</p>
         <div class="cta-buttons">
           <ion-button expand="block" routerLink="/signin" class="cta-btn primary">
-            Créer un compte
+            Creer un compte
             <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
           </ion-button>
           <ion-button expand="block" fill="outline" routerLink="/login" class="cta-btn secondary">
@@ -264,8 +254,7 @@
       </ion-card-content>
     </ion-card>
   </section>
- 
-  <!-- Footer -->
+
   <footer class="site-footer">
     <div class="footer-content">
       <div class="footer-col">
@@ -300,7 +289,7 @@
           <li><a routerLink="/">Accueil</a></li>
           <li><a routerLink="/freelancers">Freelances</a></li>
           <li><a routerLink="/projects">Projets</a></li>
-          <li><a routerLink="/categories">Catégories</a></li>
+          <li><a routerLink="/categories">Categories</a></li>
         </ul>
       </div>
 
@@ -331,9 +320,9 @@
 
     <div class="footer-bottom">
       <div class="footer-bottom-content">
-        <p>&copy; 2024 FreelanceHub. Tous droits réservés.</p>
+        <p>&copy; 2024 FreelanceHub. Tous droits reserves.</p>
         <div class="footer-legal">
-          <a href="#">Mentions légales</a>
+          <a href="#">Mentions legales</a>
           <a href="#">CGU</a>
         </div>
       </div>
