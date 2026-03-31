@@ -331,7 +331,7 @@ export class MessagesPage implements OnDestroy {
     { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
-    { label: 'Profil', icon: 'person-outline', route: '/freelancers', activePrefixes: ['/freelancer-profile'] },
+    { label: 'Profil', icon: 'person-outline', route: '/client-profile', activePrefixes: ['/freelancer-profile', '/client-profile'] },
   ];
 
   constructor(
@@ -440,7 +440,7 @@ export class MessagesPage implements OnDestroy {
     this.bottomNavItems[this.bottomNavItems.length - 1].route =
       currentUser?.role === 'freelancer' && currentUser.id
         ? `/freelancer-profile/${currentUser.id}`
-        : '/freelancers';
+        : '/client-profile';
   }
 
   private formatDateLabel(value: string | null): string {

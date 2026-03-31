@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { FreelancerProfilePage } from './freelancer-profile.page';
 import { FreelancersService } from '../services/freelancers.service';
 import { MessagesService } from '../messages/messages.service';
+import { AuthService } from '../services/auth.service';
 
 describe('FreelancerProfilePage', () => {
   let component: FreelancerProfilePage;
@@ -43,8 +44,20 @@ describe('FreelancerProfilePage', () => {
                   cvUrl: '',
                   portfolioLinks: [],
                   validationStatus: 'approved',
+                  reviews: [],
                   createdAt: null,
                   updatedAt: null,
+                },
+              }),
+            createReview: () =>
+              of({
+                review: {
+                  id: 'review-1',
+                  authorName: 'Client',
+                  comment: 'Top',
+                  gig_id: null,
+                  product_id: null,
+                  createdAt: null,
                 },
               }),
           },
@@ -59,6 +72,12 @@ describe('FreelancerProfilePage', () => {
           provide: Router,
           useValue: {
             navigate: () => Promise.resolve(true),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUserSnapshot: () => ({ id: 'client-id', role: 'client' }),
           },
         },
       ],
