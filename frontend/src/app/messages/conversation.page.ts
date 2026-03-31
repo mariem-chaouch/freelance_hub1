@@ -37,7 +37,7 @@ export class ConversationPage implements OnDestroy {
     { label: 'Store', icon: 'bag-handle-outline', route: '/home', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
-    { label: 'Profil', icon: 'person-outline', route: '/freelancers', activePrefixes: ['/freelancer-profile'] },
+    { label: 'Profil', icon: 'person-outline', route: '/client-profile', activePrefixes: ['/freelancer-profile', '/client-profile'] },
   ];
 
   constructor(
@@ -240,6 +240,6 @@ export class ConversationPage implements OnDestroy {
     this.bottomNavItems[this.bottomNavItems.length - 1].route =
       currentUser?.role === 'freelancer' && currentUser.id
         ? `/freelancer-profile/${currentUser.id}`
-        : '/freelancers';
+        : '/client-profile';
   }
 }

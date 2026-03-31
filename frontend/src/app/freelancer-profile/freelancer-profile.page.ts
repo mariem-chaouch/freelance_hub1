@@ -7,9 +7,11 @@ import { FreelancerProfileDto, FreelancersService } from '../services/freelancer
 
 type PortfolioItem = { id: number; title: string; url: string; image: string };
 type BadgeItem = { name: string; icon: string };
+type ReviewItem = { id: string; authorName: string; comment: string; createdAt: string | null };
 
 type FreelancerViewModel = FreelancerProfileDto & {
   portfolio: PortfolioItem[];
+  reviewsData: ReviewItem[];
   badges: BadgeItem[];
   availability: string;
   joinedLabel: string;
@@ -25,7 +27,10 @@ export class FreelancerProfilePage {
   isOwnProfile = false;
   isLoading = false;
   isContactLoading = false;
+  isSubmittingReview = false;
   errorMessage = '';
+  reviewErrorMessage = '';
+  reviewComment = '';
   selectedTab = 'portfolio';
 
   freelancer: FreelancerViewModel | null = null;
@@ -57,6 +62,15 @@ export class FreelancerProfilePage {
 
   get hasPortfolio(): boolean {
     return !!this.freelancer?.portfolio.length;
+  }
+
+  get reviewItems(): ReviewItem[] {
+    return this.freelancer?.reviewsData || [];
+  }
+
+  get canLeaveReview(): boolean {
+    const currentUser = this.authService.currentUserSnapshot();
+    return !!this.freelancer?.id && !this.isOwnProfile && currentUser?.role === 'client';
   }
 
   contactFreelancer(): void {
@@ -103,6 +117,30 @@ export class FreelancerProfilePage {
   saveFreelancer(): void {}
 
   reportFreelancer(): void {}
+
+  submitReview(): void {
+    const freelancerId = this.freelancer?.id;
+    const comment = this.reviewComment.trim();
+    if (!freelancerId || !comment || this.isSubmittingReview || !this.canLeaveReview) {
+      return;
+    }
+
+    this.isSubmittingReview = true;
+    this.reviewErrorMessage = '';
+
+    this.freelancersService
+      .createReview(freelancerId, comment)
+      .pipe(finalize(() => (this.isSubmittingReview = false)))
+      .subscribe({
+        next: () => {
+          this.reviewComment = '';
+          this.loadFreelancer();
+        },
+        error: (error) => {
+          this.reviewErrorMessage = error?.error?.message || "Impossible d'envoyer votre avis.";
+        },
+      });
+  }
 
   openPortfolioLink(url: string): void {
     window.open(url, '_blank', 'noopener');
@@ -156,13 +194,32 @@ export class FreelancerProfilePage {
   }
 
   private toViewModel(freelancer: FreelancerProfileDto): FreelancerViewModel {
+    const gigs = freelancer.gigs || [];
+    const portfolioLinks = freelancer.portfolioLinks || [];
+
     return {
       ...freelancer,
-      portfolio: (freelancer.portfolioLinks || []).map((url, index) => ({
+      portfolio: (
+        gigs.length
+          ? gigs.map((gig) => ({
+              title: gig.title,
+              url: '',
+            }))
+          : portfolioLinks.map((url, index) => ({
+              title: `Projet ${index + 1}`,
+              url,
+            }))
+      ).map((item, index) => ({
         id: index + 1,
-        title: `Projet ${index + 1}`,
-        url,
+        title: item.title,
+        url: item.url,
         image: `https://picsum.photos/600/400?random=${index + 1}`,
+      })),
+      reviewsData: (freelancer.reviews || []).map((review) => ({
+        id: review.id,
+        authorName: review.authorName || 'Client',
+        comment: review.comment,
+        createdAt: review.createdAt,
       })),
       badges: [
         {

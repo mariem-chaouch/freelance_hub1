@@ -56,7 +56,7 @@
               <span class="stat-label">Competences</span>
             </div>
             <div class="stat-item">
-              <span class="stat-value">{{ currentFreelancer.portfolio.length }}</span>
+              <span class="stat-value">{{ currentFreelancer.stats?.projects ?? currentFreelancer.portfolio.length }}</span>
               <span class="stat-label">Projets</span>
             </div>
             <div class="stat-item">
@@ -109,15 +109,15 @@
     <div *ngIf="selectedTab === 'portfolio'">
       <ion-card class="section-card">
         <ion-card-header>
-          <ion-card-title>Portfolio</ion-card-title>
+          <ion-card-title>Projets</ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <div class="portfolio-grid" *ngIf="hasPortfolio; else emptyPortfolio">
             <ion-card
               *ngFor="let item of currentFreelancer.portfolio"
               class="portfolio-item-card"
-              button
-              (click)="openPortfolioLink(item.url)"
+              [button]="!!item.url"
+              (click)="item.url && openPortfolioLink(item.url)"
             >
               <div class="portfolio-image-container">
                 <img [src]="item.image" [alt]="item.title" class="portfolio-image">
@@ -129,7 +129,7 @@
             </ion-card>
           </div>
           <ng-template #emptyPortfolio>
-            <div class="empty-panel">Aucun lien de portfolio disponible pour le moment.</div>
+            <div class="empty-panel">Aucun projet public disponible pour le moment.</div>
           </ng-template>
         </ion-card-content>
       </ion-card>
@@ -198,7 +198,27 @@
           <ion-card-title>Avis clients</ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          <div class="empty-panel">Les avis n ont pas encore ete branches a la base de donnees.</div>
+          <div class="review-form" *ngIf="canLeaveReview">
+            <ion-textarea
+              [(ngModel)]="reviewComment"
+              placeholder="Partagez votre retour sur ce freelance"
+              autoGrow="true"
+            ></ion-textarea>
+            <div class="info-state error" *ngIf="reviewErrorMessage">{{ reviewErrorMessage }}</div>
+            <ion-button expand="block" class="contact-btn primary" (click)="submitReview()">
+              {{ isSubmittingReview ? 'Envoi...' : 'Publier mon avis' }}
+            </ion-button>
+          </div>
+
+          <div class="skills-container" *ngIf="reviewItems.length; else emptyReviews">
+            <div *ngFor="let review of reviewItems" class="review-card">
+              <div class="review-author">{{ review.authorName }}</div>
+              <div class="review-comment">{{ review.comment }}</div>
+            </div>
+          </div>
+          <ng-template #emptyReviews>
+            <div class="empty-panel">Aucun avis client disponible pour le moment.</div>
+          </ng-template>
         </ion-card-content>
       </ion-card>
     </div>

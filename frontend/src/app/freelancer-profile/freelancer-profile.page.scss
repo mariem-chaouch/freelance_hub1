@@ -399,3 +399,39 @@ ion-toolbar ion-button {
     transform: translateY(0);
   }
 }
+
+.review-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.review-form ion-textarea {
+  --background: #f7f7f8;
+  --border-radius: 14px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  border: 1px solid #dfe1e8;
+  border-radius: 14px;
+}
+
+.review-card {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid rgba(16, 17, 20, 0.08);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.review-author {
+  color: #101114;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.review-comment {
+  color: #5c6170;
+  line-height: 1.6;
+}

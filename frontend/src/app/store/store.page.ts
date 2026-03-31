@@ -50,7 +50,7 @@ export class StorePage implements OnInit {
     { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
-    { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
+    { label: 'Profil', icon: 'person-outline', route: '/client-profile', activePrefixes: ['/freelancer-profile', '/client-profile'] },
   ];
 
   constructor(
@@ -60,7 +60,10 @@ export class StorePage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadProducts();
+    void this.auth.init().then(() => {
+      this.updateProfileRoute();
+      this.loadProducts();
+    });
   }
 
   loadProducts() {
@@ -94,6 +97,14 @@ export class StorePage implements OnInit {
         this.isFetchingProducts = false;
       },
     });
+  }
+
+  private updateProfileRoute(): void {
+    const currentUser = this.auth.currentUserSnapshot();
+    this.bottomNavItems[this.bottomNavItems.length - 1].route =
+      currentUser?.role === 'freelancer' && currentUser.id
+        ? `/freelancer-profile/${currentUser.id}`
+        : '/client-profile';
   }
 
   private mapProduct(product: StoreProductDto): Product {
