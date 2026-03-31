@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { ProductsService, StoreProductDto } from '../services/products.service';
 
 @Component({
   selector: 'app-store',
@@ -8,44 +9,35 @@ import { AuthService } from '../services/auth.service';
   styleUrls: ['./store.page.scss'],
   standalone: false,
 })
-export class StorePage {
+export class StorePage implements OnInit {
   isScrolled = false;
   showFilters = false;
-  isLoading = false;
-  totalProducts = 156;
-  totalFreelancers = 89;
-  
+  isFetchingProducts = false;
+  isLoadingMore = false;
+  loadError = '';
+  totalProducts = 0;
+  totalFreelancers = 0;
+
   selectedCategory = '';
   selectedPriceRange = '';
   sortBy = 'recent';
   selectedQuickCategory = 'all';
   searchQuery = '';
-  
-  // Pour les dropdowns modernes
+
   showCategoryDropdown = false;
   showPriceDropdown = false;
   showSortDropdown = false;
-  
+
   products: Product[] = [];
   filteredProducts: Product[] = [];
   displayedProducts: Product[] = [];
   productsLimit = 9;
-  hasMoreProducts = true;
+  hasMoreProducts = false;
 
-  categories: Category[] = [
-    { id: 1, name: 'Starter Kits', count: 45, icon: 'rocket-outline' },
-    { id: 2, name: 'Modèles IA', count: 32, icon: 'brain-outline' },
-    { id: 3, name: 'Code Source', count: 56, icon: 'code-slash-outline' },
-    { id: 4, name: 'Templates', count: 38, icon: 'document-text-outline' },
-    { id: 5, name: 'Plugins', count: 24, icon: 'extension-puzzle-outline' }
-  ];
+  categories: Category[] = [];
 
-  quickCategories = [
+  quickCategories: QuickCategory[] = [
     { id: 'all', name: 'Tous', icon: 'apps-outline' },
-    { id: 'starter', name: 'Starter Kits', icon: 'rocket-outline' },
-    { id: 'ai', name: 'Modèles IA', icon: 'brain-outline' },
-    { id: 'code', name: 'Code Source', icon: 'code-slash-outline' },
-    { id: 'templates', name: 'Templates', icon: 'document-text-outline' }
   ];
 
   readonly bottomNavItems: Array<{
@@ -61,206 +53,108 @@ export class StorePage {
     { label: 'Profil', icon: 'person-outline', route: '/freelancer-profile/1', activePrefixes: ['/freelancer-profile'] },
   ];
 
-  constructor(private router: Router, private auth: AuthService) {
+  constructor(
+    private router: Router,
+    private auth: AuthService,
+    private productsService: ProductsService
+  ) {}
+
+  ngOnInit(): void {
     this.loadProducts();
   }
 
   loadProducts() {
-    // Simuler des données produits
-    this.products = [
-      {
-        id: 1,
-        title: 'Starter Kit React + Node.js',
-        description: 'Un kit complet pour démarrer vos projets full-stack avec authentification, API REST et base de données.',
-        price: 49,
-        category: 'Starter Kits',
-        tags: ['React', 'Node.js', 'MongoDB', 'JWT'],
-        rating: 4.8,
-        reviewsCount: 124,
-        sellerId: 1,
-        sellerName: 'Helena Martin',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=11',
-        image: 'https://picsum.photos/400/300?random=1',
-        isNew: true,
-        isPopular: false,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
+    this.isFetchingProducts = true;
+    this.loadError = '';
+
+    this.productsService.getProducts().subscribe({
+      next: ({ products }) => {
+        this.products = products.map((product) => this.mapProduct(product));
+        this.totalProducts = this.products.length;
+        this.totalFreelancers = new Set(
+          this.products.map((product) => product.sellerId).filter((sellerId) => !!sellerId)
+        ).size;
+        this.syncCategories();
+        this.applyFilters();
       },
-      {
-        id: 2,
-        title: 'Modèle IA - Assistant ChatGPT',
-        description: 'Un modèle d\'IA conversationnelle personnalisable pour votre entreprise.',
-        price: 89,
-        category: 'Modèles IA',
-        tags: ['IA', 'ChatGPT', 'NLP', 'Python'],
-        rating: 4.9,
-        reviewsCount: 87,
-        sellerId: 2,
-        sellerName: 'Omar Ben Ali',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=20',
-        image: 'https://picsum.photos/400/300?random=2',
-        isNew: true,
-        isPopular: true,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
+      error: (error) => {
+        console.error('Failed to load store products:', error);
+        this.products = [];
+        this.filteredProducts = [];
+        this.displayedProducts = [];
+        this.categories = [];
+        this.quickCategories = [{ id: 'all', name: 'Tous', icon: 'apps-outline' }];
+        this.hasMoreProducts = false;
+        this.totalProducts = 0;
+        this.totalFreelancers = 0;
+        this.loadError = 'Impossible de charger les produits pour le moment.';
+        this.isFetchingProducts = false;
       },
-      {
-        id: 3,
-        title: 'Template E-commerce complet',
-        description: 'Template HTML/CSS moderne pour boutique en ligne avec panier et checkout.',
-        price: 29,
-        category: 'Templates',
-        tags: ['HTML5', 'CSS3', 'JavaScript', 'Responsive'],
-        rating: 4.7,
-        reviewsCount: 203,
-        sellerId: 3,
-        sellerName: 'Sophie Laurent',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=32',
-        image: 'https://picsum.photos/400/300?random=3',
-        isNew: false,
-        isPopular: true,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
+      complete: () => {
+        this.isFetchingProducts = false;
       },
-      {
-        id: 4,
-        title: 'API REST pour CRM',
-        description: 'API REST complète pour système de gestion de relation client.',
-        price: 59,
-        category: 'Code Source',
-        tags: ['Node.js', 'Express', 'PostgreSQL', 'REST API'],
-        rating: 4.6,
-        reviewsCount: 45,
-        sellerId: 4,
-        sellerName: 'Karim Tazi',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=45',
-        image: 'https://picsum.photos/400/300?random=4',
-        isNew: false,
-        isPopular: false,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: 5,
-        title: 'Plugin WordPress SEO',
-        description: 'Plugin d\'optimisation SEO pour WordPress avec analyse de contenu.',
-        price: 39,
-        category: 'Plugins',
-        tags: ['WordPress', 'PHP', 'SEO', 'Plugin'],
-        rating: 4.8,
-        reviewsCount: 167,
-        sellerId: 5,
-        sellerName: 'Nadia Rami',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=52',
-        image: 'https://picsum.photos/400/300?random=5',
-        isNew: true,
-        isPopular: false,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: 6,
-        title: 'Starter Kit Ionic + Firebase',
-        description: 'Application mobile complète avec authentification et base de données temps réel.',
-        price: 69,
-        category: 'Starter Kits',
-        tags: ['Ionic', 'Angular', 'Firebase', 'Mobile'],
-        rating: 4.9,
-        reviewsCount: 98,
-        sellerId: 1,
-        sellerName: 'Helena Martin',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=11',
-        image: 'https://picsum.photos/400/300?random=6',
-        isNew: true,
-        isPopular: true,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: 7,
-        title: 'Dashboard Admin Angular',
-        description: 'Dashboard administratif complet avec graphiques et tables de données.',
-        price: 79,
-        category: 'Templates',
-        tags: ['Angular', 'Material', 'Chart.js', 'Admin'],
-        rating: 4.7,
-        reviewsCount: 156,
-        sellerId: 1,
-        sellerName: 'Helena Martin',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=11',
-        image: 'https://picsum.photos/400/300?random=7',
-        isNew: false,
-        isPopular: false,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: 8,
-        title: 'Modèle IA - Classification d\'images',
-        description: 'Modèle de deep learning pour la classification d\'images avec TensorFlow.',
-        price: 99,
-        category: 'Modèles IA',
-        tags: ['TensorFlow', 'Python', 'CNN', 'Deep Learning'],
-        rating: 4.9,
-        reviewsCount: 67,
-        sellerId: 2,
-        sellerName: 'Omar Ben Ali',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=20',
-        image: 'https://picsum.photos/400/300?random=8',
-        isNew: true,
-        isPopular: false,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: 9,
-        title: 'Boilerplate Next.js + TypeScript',
-        description: 'Boilerplate prêt à l\'emploi avec Next.js, TypeScript et Tailwind CSS.',
-        price: 45,
-        category: 'Starter Kits',
-        tags: ['Next.js', 'TypeScript', 'Tailwind', 'React'],
-        rating: 4.8,
-        reviewsCount: 112,
-        sellerId: 3,
-        sellerName: 'Sophie Laurent',
-        sellerAvatar: 'https://i.pravatar.cc/150?img=32',
-        image: 'https://picsum.photos/400/300?random=9',
-        isNew: true,
-        isPopular: false,
-        isWishlisted: false,
-        status: 'published',
-        downloadUrl: '',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }
+    });
+  }
+
+  private mapProduct(product: StoreProductDto): Product {
+    return {
+      id: product.id,
+      title: product.title,
+      description: product.description,
+      price: Number(product.price) || 0,
+      category: product.category || product.categories?.[0] || 'Autres',
+      tags: product.tags || [],
+      rating: Number(product.rating) || 0,
+      reviewsCount: Number(product.reviewsCount) || 0,
+      sellerId: product.sellerId,
+      sellerName: product.sellerName || 'Freelancer inconnu',
+      sellerAvatar: product.sellerAvatar || `https://i.pravatar.cc/150?u=seller-${product.sellerId || product.id}`,
+      image: product.image || `https://picsum.photos/seed/product-${product.id}/640/480`,
+      isNew: !!product.isNew,
+      isPopular: !!product.isPopular,
+      isWishlisted: false,
+      status: product.status || 'approved',
+      downloadUrl: product.downloadUrl || '',
+      createdAt: product.createdAt ? new Date(product.createdAt) : new Date(0),
+      updatedAt: product.updatedAt ? new Date(product.updatedAt) : new Date(0),
+    };
+  }
+
+  private syncCategories() {
+    const counts = new Map<string, number>();
+
+    for (const product of this.products) {
+      const categoryName = product.category || 'Autres';
+      counts.set(categoryName, (counts.get(categoryName) || 0) + 1);
+    }
+
+    const sortedCategories = [...counts.entries()].sort(
+      (left, right) => right[1] - left[1] || left[0].localeCompare(right[0])
+    );
+
+    this.categories = sortedCategories.map(([name, count], index) => ({
+      id: index + 1,
+      name,
+      count,
+      icon: this.getCategoryIcon(name),
+    }));
+
+    this.quickCategories = [
+      { id: 'all', name: 'Tous', icon: 'apps-outline' },
+      ...sortedCategories.slice(0, 4).map(([name]) => ({
+        id: name,
+        name,
+        icon: this.getCategoryIcon(name),
+      })),
     ];
-    
-    this.filteredProducts = [...this.products];
-    this.updateDisplayedProducts();
+
+    if (this.selectedCategory && !counts.has(this.selectedCategory)) {
+      this.selectedCategory = '';
+    }
+
+    if (this.selectedQuickCategory !== 'all' && !counts.has(this.selectedQuickCategory)) {
+      this.selectedQuickCategory = 'all';
+    }
   }
 
   updateDisplayedProducts() {
@@ -269,50 +163,41 @@ export class StorePage {
   }
 
   onSearch(event: any) {
-    this.searchQuery = event.detail.value;
+    this.searchQuery = event.detail.value || '';
     this.applyFilters();
   }
 
   applyFilters() {
     let filtered = [...this.products];
-    
-    // Filtre par recherche
+
     if (this.searchQuery) {
       const query = this.searchQuery.toLowerCase();
-      filtered = filtered.filter(p => 
-        p.title.toLowerCase().includes(query) || 
-        p.description.toLowerCase().includes(query) ||
-        p.tags.some(tag => tag.toLowerCase().includes(query))
+      filtered = filtered.filter((product) =>
+        product.title.toLowerCase().includes(query) ||
+        product.description.toLowerCase().includes(query) ||
+        product.tags.some((tag) => tag.toLowerCase().includes(query))
       );
     }
-    
-    // Filtre par catégorie
+
     if (this.selectedCategory) {
-      filtered = filtered.filter(p => p.category === this.selectedCategory);
+      filtered = filtered.filter((product) => product.category === this.selectedCategory);
     }
-    
-    // Filtre par catégorie rapide
+
     if (this.selectedQuickCategory !== 'all' && !this.selectedCategory) {
-      const categoryMap: Record<string, string> = {
-        'starter': 'Starter Kits',
-        'ai': 'Modèles IA',
-        'code': 'Code Source',
-        'templates': 'Templates'
-      };
-      filtered = filtered.filter(p => p.category === categoryMap[this.selectedQuickCategory]);
+      filtered = filtered.filter((product) => product.category === this.selectedQuickCategory);
     }
-    
-    // Filtre par prix
+
     if (this.selectedPriceRange) {
-      const [min, max] = this.selectedPriceRange.split('-');
-      if (max === '100+') {
-        filtered = filtered.filter(p => p.price >= 100);
+      if (this.selectedPriceRange === '100+') {
+        filtered = filtered.filter((product) => product.price >= 100);
       } else {
-        filtered = filtered.filter(p => p.price >= parseInt(min) && p.price <= parseInt(max));
+        const [min, max] = this.selectedPriceRange.split('-');
+        filtered = filtered.filter(
+          (product) => product.price >= parseInt(min, 10) && product.price <= parseInt(max, 10)
+        );
       }
     }
-    
-    // Tri
+
     switch (this.sortBy) {
       case 'price-asc':
         filtered.sort((a, b) => a.price - b.price);
@@ -325,10 +210,10 @@ export class StorePage {
         break;
       case 'recent':
       default:
-        filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        filtered.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
         break;
     }
-    
+
     this.filteredProducts = filtered;
     this.productsLimit = 9;
     this.updateDisplayedProducts();
@@ -340,6 +225,7 @@ export class StorePage {
     this.sortBy = 'recent';
     this.selectedQuickCategory = 'all';
     this.searchQuery = '';
+    this.closeDropdowns();
     this.applyFilters();
   }
 
@@ -355,7 +241,6 @@ export class StorePage {
     this.applyFilters();
   }
 
-  // Méthodes pour les dropdowns modernes
   toggleCategoryDropdown() {
     this.showCategoryDropdown = !this.showCategoryDropdown;
     this.showPriceDropdown = false;
@@ -395,20 +280,20 @@ export class StorePage {
   getPriceLabel(): string {
     const labels: Record<string, string> = {
       '': 'Tous les prix',
-      '0-20': 'Moins de 20€',
-      '20-50': '20€ - 50€',
-      '50-100': '50€ - 100€',
-      '100+': '100€ et plus'
+      '0-20': 'Moins de 20 EUR',
+      '20-50': '20 EUR - 50 EUR',
+      '50-100': '50 EUR - 100 EUR',
+      '100+': '100 EUR et plus',
     };
     return labels[this.selectedPriceRange] || 'Tous les prix';
   }
 
   getSortLabel(): string {
     const labels: Record<string, string> = {
-      'recent': 'Plus récents',
+      recent: 'Plus recents',
       'price-asc': 'Prix croissant',
-      'price-desc': 'Prix décroissant',
-      'popular': 'Les plus populaires'
+      'price-desc': 'Prix decroissant',
+      popular: 'Les plus populaires',
     };
     return labels[this.sortBy] || 'Trier par';
   }
@@ -420,11 +305,11 @@ export class StorePage {
   }
 
   loadMore() {
-    this.isLoading = true;
+    this.isLoadingMore = true;
     setTimeout(() => {
       this.productsLimit += 6;
       this.updateDisplayedProducts();
-      this.isLoading = false;
+      this.isLoadingMore = false;
     }, 500);
   }
 
@@ -435,7 +320,6 @@ export class StorePage {
 
   purchaseProduct(product: Product) {
     console.log('Purchase product:', product.id);
-    // Rediriger vers la page de paiement
     this.router.navigate(['/checkout', product.id]);
   }
 
@@ -446,10 +330,14 @@ export class StorePage {
   getCategoryIcon(category: string): string {
     const icons: Record<string, string> = {
       'Starter Kits': 'rocket-outline',
-      'Modèles IA': 'brain-outline',
+      'Modeles IA': 'brain-outline',
       'Code Source': 'code-slash-outline',
-      'Templates': 'document-text-outline',
-      'Plugins': 'extension-puzzle-outline'
+      Templates: 'document-text-outline',
+      Plugins: 'extension-puzzle-outline',
+      'Developpement Web': 'globe-outline',
+      'Developpement Mobile': 'phone-portrait-outline',
+      'Design UI/UX': 'color-palette-outline',
+      Autres: 'cube-outline',
     };
     return icons[category] || 'cube-outline';
   }
@@ -468,9 +356,8 @@ export class StorePage {
   }
 }
 
-// Interfaces
 interface Product {
-  id: number;
+  id: string;
   title: string;
   description: string;
   price: number;
@@ -478,7 +365,7 @@ interface Product {
   tags: string[];
   rating: number;
   reviewsCount: number;
-  sellerId: number;
+  sellerId: string;
   sellerName: string;
   sellerAvatar: string;
   image: string;
@@ -495,5 +382,11 @@ interface Category {
   id: number;
   name: string;
   count: number;
+  icon: string;
+}
+
+interface QuickCategory {
+  id: string;
+  name: string;
   icon: string;
 }

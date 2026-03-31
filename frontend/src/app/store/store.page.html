@@ -1,12 +1,10 @@
 <ion-header>
   <ion-toolbar>
     <div class="header-container">
-      <!-- Logo et nom de l'application à gauche -->
       <div class="logo-section" routerLink="/home" style="cursor: pointer;">
         <ion-title class="app-title">FreelanceHub</ion-title>
       </div>
-      
-      <!-- Icône de déconnexion à droite -->
+
       <div class="actions-section">
         <ion-button fill="clear" (click)="logout()" class="logout-btn">
           <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
@@ -17,8 +15,6 @@
 </ion-header>
 
 <ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
-
-  <!-- Filtres et catégories -->
   <div class="filters-section">
     <div class="filters-header">
       <h2>Explorer les <span class="highlight">produits</span></h2>
@@ -31,10 +27,9 @@
       </div>
     </div>
 
-    <!-- Barre de recherche -->
     <div class="search-bar">
-      <ion-searchbar 
-        placeholder="Rechercher un produit..." 
+      <ion-searchbar
+        placeholder="Rechercher un produit..."
         (ionInput)="onSearch($event)"
         animated
         showCancelButton="focus"
@@ -43,21 +38,20 @@
       </ion-searchbar>
     </div>
 
-    <!-- Filtres déroulants modernes -->
     <div class="filters-dropdown" *ngIf="showFilters">
       <div class="filter-group">
         <div class="filter-label-modern">
           <ion-icon name="grid-outline"></ion-icon>
-          <span>Catégorie</span>
+          <span>Categorie</span>
         </div>
         <div class="custom-select-modern" (click)="toggleCategoryDropdown()">
           <div class="select-trigger">
-            <span class="select-value">{{ selectedCategory || 'Toutes les catégories' }}</span>
+            <span class="select-value">{{ selectedCategory || 'Toutes les categories' }}</span>
             <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showCategoryDropdown"></ion-icon>
           </div>
           <div class="select-dropdown" *ngIf="showCategoryDropdown">
             <div class="dropdown-option" (click)="selectCategory('')">
-              <span>Toutes les catégories</span>
+              <span>Toutes les categories</span>
             </div>
             <div class="dropdown-option" *ngFor="let cat of categories" (click)="selectCategory(cat.name)">
               <div class="option-icon">
@@ -69,7 +63,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="filter-group">
         <div class="filter-label-modern">
           <ion-icon name="cash-outline"></ion-icon>
@@ -85,16 +79,16 @@
               <span>Tous les prix</span>
             </div>
             <div class="dropdown-option" (click)="selectPriceRange('0-20')">
-              <span>Moins de 20€</span>
+              <span>Moins de 20 EUR</span>
             </div>
             <div class="dropdown-option" (click)="selectPriceRange('20-50')">
-              <span>20€ - 50€</span>
+              <span>20 EUR - 50 EUR</span>
             </div>
             <div class="dropdown-option" (click)="selectPriceRange('50-100')">
-              <span>50€ - 100€</span>
+              <span>50 EUR - 100 EUR</span>
             </div>
             <div class="dropdown-option" (click)="selectPriceRange('100+')">
-              <span>100€ et plus</span>
+              <span>100 EUR et plus</span>
             </div>
           </div>
         </div>
@@ -113,7 +107,7 @@
           <div class="select-dropdown" *ngIf="showSortDropdown">
             <div class="dropdown-option" (click)="selectSort('recent')">
               <ion-icon name="time-outline"></ion-icon>
-              <span>Plus récents</span>
+              <span>Plus recents</span>
             </div>
             <div class="dropdown-option" (click)="selectSort('price-asc')">
               <ion-icon name="arrow-up-outline"></ion-icon>
@@ -121,7 +115,7 @@
             </div>
             <div class="dropdown-option" (click)="selectSort('price-desc')">
               <ion-icon name="arrow-down-outline"></ion-icon>
-              <span>Prix décroissant</span>
+              <span>Prix decroissant</span>
             </div>
             <div class="dropdown-option" (click)="selectSort('popular')">
               <ion-icon name="trending-up-outline"></ion-icon>
@@ -132,10 +126,9 @@
       </div>
     </div>
 
-    <!-- Catégories rapides -->
     <div class="quick-categories">
-      <button 
-        *ngFor="let cat of quickCategories" 
+      <button
+        *ngFor="let cat of quickCategories"
         class="category-chip"
         [class.active]="selectedQuickCategory === cat.id"
         (click)="selectQuickCategory(cat.id)">
@@ -145,9 +138,21 @@
     </div>
   </div>
 
-  <!-- Grille des produits (inchangée) -->
-  <div class="products-grid">
-    <div class="product-card" *ngFor="let product of filteredProducts" (click)="viewProductDetails(product)">
+  <div class="empty-state" *ngIf="isFetchingProducts">
+    <ion-spinner name="dots"></ion-spinner>
+    <h3>Chargement des produits</h3>
+    <p>Nous recuperons les produits depuis votre base de donnees.</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!isFetchingProducts && loadError">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <h3>Chargement impossible</h3>
+    <p>{{ loadError }}</p>
+    <ion-button fill="clear" (click)="loadProducts()">Reessayer</ion-button>
+  </div>
+
+  <div class="products-grid" *ngIf="!isFetchingProducts && !loadError && displayedProducts.length > 0">
+    <div class="product-card" *ngFor="let product of displayedProducts" (click)="viewProductDetails(product)">
       <div class="product-image">
         <img [src]="product.image" [alt]="product.title" loading="lazy">
         <div class="product-badge" *ngIf="product.isNew">Nouveau</div>
@@ -165,7 +170,7 @@
         </div>
         <div class="product-footer">
           <div class="product-price">
-            <span class="price-amount">{{ product.price }}€</span>
+            <span class="price-amount">{{ product.price }} EUR</span>
             <span class="price-unit">HT</span>
           </div>
           <div class="product-seller">
@@ -177,8 +182,7 @@
         </div>
         <div class="product-rating">
           <div class="stars">
-            <ion-icon *ngFor="let star of [1,2,3,4,5]" 
-                      [name]="star <= product.rating ? 'star' : 'star-outline'">
+            <ion-icon *ngFor="let star of [1,2,3,4,5]" [name]="star <= product.rating ? 'star' : 'star-outline'">
             </ion-icon>
           </div>
           <span class="rating-count">({{ product.reviewsCount }} avis)</span>
@@ -196,18 +200,17 @@
     </div>
   </div>
 
-  <!-- État vide et load more (inchangés) -->
-  <div class="empty-state" *ngIf="filteredProducts.length === 0">
+  <div class="empty-state" *ngIf="!isFetchingProducts && !loadError && filteredProducts.length === 0">
     <ion-icon name="search-outline"></ion-icon>
-    <h3>Aucun produit trouvé</h3>
-    <p>Essayez de modifier vos filtres ou recherchez autre chose</p>
-    <ion-button fill="clear" (click)="resetFilters()">Réinitialiser les filtres</ion-button>
+    <h3>Aucun produit trouve</h3>
+    <p>Essayez de modifier vos filtres ou recherchez autre chose.</p>
+    <ion-button fill="clear" (click)="resetFilters()">Reinitialiser les filtres</ion-button>
   </div>
 
-  <div class="load-more" *ngIf="hasMoreProducts">
-    <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoading">
-      <ion-spinner *ngIf="isLoading" name="dots"></ion-spinner>
-      <span *ngIf="!isLoading">Voir plus de produits</span>
+  <div class="load-more" *ngIf="!isFetchingProducts && !loadError && hasMoreProducts">
+    <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoadingMore">
+      <ion-spinner *ngIf="isLoadingMore" name="dots"></ion-spinner>
+      <span *ngIf="!isLoadingMore">Voir plus de produits</span>
     </ion-button>
   </div>
 </ion-content>
@@ -220,8 +223,7 @@
         class="nav-item"
         *ngFor="let item of bottomNavItems"
         [class.active]="isBottomNavItemActive(item)"
-        [routerLink]="item.route"
-      >
+        [routerLink]="item.route">
         <ion-icon [name]="item.icon"></ion-icon>
         <span>{{ item.label }}</span>
       </button>
