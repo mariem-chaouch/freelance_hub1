@@ -1,0 +1,72 @@
+from flask import Blueprint, jsonify
+
+from ..models import Category, Gig, Offer, Product, Proposal, User
+
+
+discovery_bp = Blueprint("discovery", __name__, url_prefix="/discover")
+
+
+def _serialize_category(category: Category) -> dict:
+    gigs_count = Gig.objects(category_ids=category).count()
+    products_count = Product.objects(category_ids=category).count()
+
+    return {
+        "id": str(category.id),
+        "name": category.name,
+        "description": category.description or "",
+        "count": gigs_count + products_count,
+    }
+
+
+def _serialize_offer(offer: Offer) -> dict:
+    client = offer.client_id if isinstance(offer.client_id, User) else None
+    proposals_count = Proposal.objects(offer_id=offer).count()
+
+    return {
+        "id": str(offer.id),
+        "title": offer.title,
+        "description": offer.description,
+        "budget": offer.budget,
+        "status": offer.status,
+        "deadline": offer.deadline.isoformat() if offer.deadline else None,
+        "clientName": client.full_name if client else "Client",
+        "createdAt": offer.createdAt.isoformat() if offer.createdAt else None,
+        "proposalsCount": proposals_count,
+    }
+
+
+def _serialize_proposal(proposal: Proposal) -> dict:
+    freelancer = proposal.freelancer_id if isinstance(proposal.freelancer_id, User) else None
+    offer = proposal.offer_id if isinstance(proposal.offer_id, Offer) else None
+
+    return {
+        "id": str(proposal.id),
+        "amount": proposal.amount,
+        "message": proposal.message,
+        "status": proposal.status,
+        "createdAt": proposal.createdAt.isoformat() if proposal.createdAt else None,
+        "freelancerName": freelancer.full_name if freelancer else "Freelancer",
+        "offerTitle": offer.title if offer else "Offre",
+    }
+
+
+@discovery_bp.get("/home-data")
+def home_data():
+    categories = [
+        _serialize_category(category)
+        for category in Category.objects.order_by("name")
+    ]
+    offers = [
+        _serialize_offer(offer)
+        for offer in Offer.objects.order_by("-createdAt")[:6]
+    ]
+    proposals = [
+        _serialize_proposal(proposal)
+        for proposal in Proposal.objects.order_by("-createdAt")[:6]
+    ]
+
+    return jsonify(
+        categories=categories,
+        offers=offers,
+        proposals=proposals,
+    ), 200
