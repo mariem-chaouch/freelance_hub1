@@ -1,9 +1,10 @@
 :host {
-  --auth-surface: #f4f4f5;
-  --auth-border: #d8d8de;
-  --auth-text: #101114;
-  --auth-muted: #70737c;
-  --auth-accent: #3f7cff;
+  --auth-surface: #f5fbff;
+  --auth-border: #d7e7f4;
+  --auth-text: #2c3e50;
+  --auth-muted: #6c7c8c;
+  --auth-accent: #5a9ed6;
+  --auth-accent-strong: #4a7db5;
   display: block;
   min-height: 100vh;
 }
@@ -13,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--auth-surface);
+  background: linear-gradient(145deg, #f0f9ff 0%, #e7f2fb 100%);
 }
 
 .auth-panel {
@@ -27,7 +28,7 @@
   margin: 0 auto;
   border: 1px solid var(--auth-border);
   border-radius: 22px;
-  box-shadow: 0 20px 50px rgba(15, 16, 20, 0.08);
+  box-shadow: 0 20px 50px rgba(90, 158, 214, 0.12);
   background: #ffffff;
 }
 
@@ -52,12 +53,12 @@
   display: block;
   margin-bottom: 8px;
   color: var(--auth-text);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.94rem;
+  font-weight: 700;
 }
 
 ion-input {
-  --background: #f7f7f8;
+  --background: #f7fbff;
   --border-radius: 14px;
   --padding-start: 14px;
   --padding-end: 14px;
@@ -67,83 +68,58 @@ ion-input {
   --highlight-color: transparent;
   --highlight-height: 0;
   --box-shadow: none;
-  border: 1px solid #dfe1e8;
+  border: 1px solid var(--auth-border);
   border-radius: 14px;
   color: var(--auth-text);
 }
 
+ion-input.ion-focused,
+ion-input:focus-within {
+  border-color: rgba(90, 158, 214, 0.5);
+  box-shadow: 0 0 0 3px rgba(127, 185, 232, 0.12);
+  --background: #ffffff;
+}
+
 .role-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
 }
 
-.role-option {
-  border: 1px solid #dfe1e8;
-  border-radius: 14px;
-  background: #f7f7f8;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+.role-inline-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--auth-text);
+  cursor: pointer;
+  user-select: none;
 }
 
-.role-option:hover {
-  border-color: rgba(63, 124, 255, 0.45);
-  transform: translateY(-1px);
+.role-inline-option + .role-inline-option {
+  margin-left: 30px;
 }
 
-.role-option ion-item {
-  --background: transparent;
-  --padding-start: 12px;
-  --inner-padding-end: 12px;
-  --inner-padding-top: 10px;
-  --inner-padding-bottom: 10px;
-  align-items: flex-start;
-  min-height: 92px;
-}
-
-.role-option ion-radio {
-  --color: #8d93a1;
+.role-inline-option ion-radio {
+  --color: #9aa8b4;
   --color-checked: var(--auth-accent);
   --border-width: 2px;
 }
 
-.role-option ion-label {
-  display: flex !important;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--auth-text);
-  font-weight: 600;
-  margin: 0;
-}
-
 .role-title {
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
-.role-description {
-  color: var(--auth-muted);
-  font-size: 0.84rem;
-  font-weight: 500;
-  line-height: 1.45;
-}
-
-.role-option.is-selected {
-  border-color: var(--auth-accent);
-  background: rgba(63, 124, 255, 0.08);
-  box-shadow: 0 0 0 3px rgba(63, 124, 255, 0.12);
-}
-
-@media (max-width: 640px) {
-  .role-grid {
-    grid-template-columns: 1fr;
-  }
+.role-inline-option.is-selected .role-title {
+  color: var(--auth-accent-strong);
 }
 
 .submit-btn {
   margin-top: 8px;
-  --background: #000000;
-  --background-activated: #000000;
-  --background-hover: #121212;
+  --background: var(--auth-accent);
+  --background-activated: var(--auth-accent-strong);
+  --background-hover: var(--auth-accent-strong);
   --border-radius: 14px;
   --box-shadow: none;
   --color: #ffffff;
@@ -159,7 +135,7 @@ ion-input {
 }
 
 .auth-switch a {
-  color: var(--auth-accent);
+  color: var(--auth-accent-strong);
   text-decoration: none;
   font-weight: 600;
 }
@@ -167,6 +143,12 @@ ion-input {
 .auth-error {
   display: block;
   margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  .role-inline-option + .role-inline-option {
+    margin-left: 24px;
+  }
 }
 
 @media (min-width: 900px) {

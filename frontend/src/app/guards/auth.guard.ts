@@ -11,7 +11,7 @@ export class AuthGuard implements CanActivate {
     await this.auth.init();
     const isAuth = await firstValueFrom(this.auth.authState());
     if (!isAuth) {
-      this.router.navigateByUrl('/login');
+      this.router.navigateByUrl('/', { replaceUrl: true });
       return false;
     }
     return true;

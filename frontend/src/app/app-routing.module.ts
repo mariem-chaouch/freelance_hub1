@@ -7,7 +7,11 @@ import { AuthGuard } from './guards/auth.guard';
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'login',
+    loadChildren: () => import('./welcome/welcome.module').then((m) => m.WelcomePageModule)
+  },
+  {
+    path: 'welcome',
+    redirectTo: '',
     pathMatch: 'full'
   },
   {
@@ -68,6 +72,10 @@ const routes: Routes = [
   {
     path: 'store',
     loadChildren: () => import('./store/store.module').then(m => m.StorePageModule)
+  },
+  {
+    path: '**',
+    redirectTo: '',
   },
 ];
 

@@ -2,7 +2,12 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
-import { FreelancerProfileDto, FreelancersService } from '../services/freelancers.service';
+import {
+  HomeCategoryDto,
+  HomeDataService,
+  HomeOfferDto,
+  HomeProposalDto,
+} from '../services/home-data.service';
 
 @Component({
   selector: 'app-home',
@@ -14,6 +19,8 @@ export class HomePage {
   isAuthenticated = false;
   isProfileMenuOpen = false;
   isScrolled = false;
+  isLoading = false;
+  errorMessage = '';
   readonly profileAvatar = 'https://i.pravatar.cc/120?img=11';
   unreadNotificationsCount = 3;
 
@@ -30,81 +37,14 @@ export class HomePage {
     { label: 'Profil', icon: 'person-outline', route: '/freelancers', activePrefixes: ['/freelancer-profile'] },
   ];
 
-  categories: Array<{ id: number; icon: string; name: string; count: number }> = [
-    { id: 1, icon: 'code-slash-outline', name: 'Developpement', count: 420 },
-    { id: 2, icon: 'color-palette-outline', name: 'Design', count: 310 },
-    { id: 3, icon: 'megaphone-outline', name: 'Marketing', count: 260 },
-    { id: 4, icon: 'camera-outline', name: 'Photo & Video', count: 145 },
-  ];
-
-  recommendedFreelancers: FreelancerProfileDto[] = [];
-  freelancersLoading = false;
-
-  recentProjects: Array<{
-    id: number;
-    title: string;
-    category: string;
-    budgetType: 'fixed' | 'hourly';
-    budget: string;
-    description: string;
-    date: string;
-    proposals: number;
-    clientAvatar: string;
-    client: string;
-  }> = [
-    {
-      id: 1,
-      title: 'Creation application Ionic',
-      category: 'Developpement Mobile',
-      budgetType: 'fixed',
-      budget: '1200 EUR',
-      description: 'Application mobile pour gestion de rendez-vous avec espace client.',
-      date: 'Aujourd hui',
-      proposals: 14,
-      clientAvatar: 'https://i.pravatar.cc/100?img=32',
-      client: 'Sophie L.',
-    },
-    {
-      id: 2,
-      title: 'Refonte landing page SaaS',
-      category: 'Design',
-      budgetType: 'hourly',
-      budget: '35 EUR/h',
-      description: 'Ameliorer UX et conversions sur landing page B2B.',
-      date: 'Hier',
-      proposals: 9,
-      clientAvatar: 'https://i.pravatar.cc/100?img=45',
-      client: 'Karim T.',
-    },
-  ];
-
-  steps: Array<{ number: number; icon: string; title: string; description: string }> = [
-    { number: 1, icon: 'search-outline', title: 'Publiez votre besoin', description: 'Decrivez votre projet en quelques lignes.' },
-    { number: 2, icon: 'people-outline', title: 'Comparez les profils', description: 'Consultez les portfolios et avis clients.' },
-    { number: 3, icon: 'checkmark-done-outline', title: 'Collaborez', description: 'Choisissez le bon freelance et lancez le projet.' },
-  ];
-
-  testimonials: Array<{ avatar: string; name: string; role: string; text: string; rating: number }> = [
-    {
-      avatar: 'https://i.pravatar.cc/100?img=52',
-      name: 'Nadia R.',
-      role: 'Fondatrice startup',
-      text: 'Plateforme tres simple. J ai trouve un developpeur en 24h.',
-      rating: 5,
-    },
-    {
-      avatar: 'https://i.pravatar.cc/100?img=61',
-      name: 'Mehdi K.',
-      role: 'Product Manager',
-      text: 'Le matching est pertinent et les profils sont bien qualifies.',
-      rating: 4,
-    },
-  ];
+  categories: HomeCategoryDto[] = [];
+  offers: HomeOfferDto[] = [];
+  proposals: HomeProposalDto[] = [];
 
   constructor(
     private auth: AuthService,
     private router: Router,
-    private freelancersService: FreelancersService,
+    private homeDataService: HomeDataService,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -114,7 +54,7 @@ export class HomePage {
       this.isAuthenticated = isAuthenticated;
     });
     this.auth.currentUserState().subscribe(() => this.updateProfileRoute());
-    this.loadFreelancers();
+    this.loadHomeData();
   }
 
   onScroll(event: any): void {
@@ -147,30 +87,73 @@ export class HomePage {
 
   openNotifications(): void {}
 
-  getFreelancerAvatar(freelancer: FreelancerProfileDto): string {
-    return `https://i.pravatar.cc/150?u=${freelancer.id}`;
+  retryLoad(): void {
+    this.loadHomeData();
   }
 
-  getFreelancerRoleLabel(freelancer: FreelancerProfileDto): string {
-    return freelancer.skills[0] || 'Freelancer';
+  getCategoryIcon(categoryName: string): string {
+    const normalized = categoryName.toLowerCase();
+
+    if (normalized.includes('web')) return 'globe-outline';
+    if (normalized.includes('mobile')) return 'phone-portrait-outline';
+    if (normalized.includes('design')) return 'color-palette-outline';
+    if (normalized.includes('marketing')) return 'megaphone-outline';
+    if (normalized.includes('photo') || normalized.includes('video')) return 'camera-outline';
+
+    return 'layers-outline';
   }
 
-  getFreelancerAvailability(freelancer: FreelancerProfileDto): string {
-    return freelancer.validationStatus === 'approved' ? 'Disponible' : 'Profil en cours';
+  getOfferStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      open: 'Ouverte',
+      closed: 'Fermee',
+      draft: 'Brouillon',
+    };
+
+    return labels[status] || status;
   }
 
-  private loadFreelancers(): void {
-    this.freelancersLoading = true;
+  getProposalStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      en_attente: 'En attente',
+      acceptee: 'Acceptee',
+      refusee: 'Refusee',
+    };
 
-    this.freelancersService
-      .getFreelancers()
-      .pipe(finalize(() => (this.freelancersLoading = false)))
+    return labels[status] || status;
+  }
+
+  getHeroMetricValue(type: 'categories' | 'offers' | 'proposals'): string {
+    if (type === 'categories') return `${this.categories.length}`;
+    if (type === 'offers') return `${this.offers.length}`;
+    return `${this.proposals.length}`;
+  }
+
+  getHeroMetricLabel(type: 'categories' | 'offers' | 'proposals'): string {
+    if (type === 'categories') return 'CATEGORIES';
+    if (type === 'offers') return 'OFFERS';
+    return 'PROPOSALS';
+  }
+
+  private loadHomeData(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.homeDataService
+      .getHomeData()
+      .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
-        next: ({ freelancers }) => {
-          this.recommendedFreelancers = freelancers.slice(0, 6);
+        next: ({ categories, offers, proposals }) => {
+          this.categories = categories;
+          this.offers = offers;
+          this.proposals = proposals;
         },
-        error: () => {
-          this.recommendedFreelancers = [];
+        error: (error) => {
+          console.error('Failed to load home data:', error);
+          this.categories = [];
+          this.offers = [];
+          this.proposals = [];
+          this.errorMessage = 'Impossible de charger les donnees de la page d accueil.';
         },
       });
   }

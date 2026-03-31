@@ -41,24 +41,14 @@
           <div class="field-group">
             <p class="field-label">Je suis un</p>
             <ion-radio-group [(ngModel)]="role" name="role" class="role-grid">
-              <div class="role-option" [class.is-selected]="role === 'client'">
-                <ion-item lines="none">
-                  <ion-radio slot="start" value="client"></ion-radio>
-                  <ion-label>
-                    <span class="role-title">Client</span>
-                    <span class="role-description">Je publie des missions et je recrute des freelances.</span>
-                  </ion-label>
-                </ion-item>
-              </div>
-              <div class="role-option" [class.is-selected]="role === 'freelancer'">
-                <ion-item lines="none">
-                  <ion-radio slot="start" value="freelancer"></ion-radio>
-                  <ion-label>
-                    <span class="role-title">Freelancer</span>
-                    <span class="role-description">Je propose mes services et je travaille sur des projets.</span>
-                  </ion-label>
-                </ion-item>
-              </div>
+              <label class="role-inline-option" [class.is-selected]="role === 'client'">
+                <ion-radio value="client"></ion-radio>
+                <span class="role-title">Client</span>
+              </label>
+              <label class="role-inline-option" [class.is-selected]="role === 'freelancer'">
+                <ion-radio value="freelancer"></ion-radio>
+                <span class="role-title">Freelancer</span>
+              </label>
             </ion-radio-group>
           </div>
 
