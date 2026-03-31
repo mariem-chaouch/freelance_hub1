@@ -4,6 +4,7 @@ from mongoengine import (
     BooleanField,
     CASCADE,
     DateTimeField,
+    IntField,
     ReferenceField,
     StringField,
 )
@@ -22,6 +23,10 @@ class Message(TimestampedDocument):
     sender_id = ReferenceField(User, required=True, reverse_delete_rule=CASCADE)
     content = StringField(required=True)
     type = StringField(choices=["text", "file", "image"], default="text")
+    attachmentName = StringField()
+    attachmentUrl = StringField()
+    mimeType = StringField()
+    fileSize = IntField()
     isRead = BooleanField(default=False)
     sentAt = DateTimeField(default=datetime.utcnow)
     createdAt = DateTimeField(default=datetime.utcnow)

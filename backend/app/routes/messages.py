@@ -1,11 +1,33 @@
+import os
+import uuid
+from datetime import timezone
+from pathlib import Path
+
 from mongoengine.errors import ValidationError
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, send_from_directory, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required
+from werkzeug.utils import secure_filename
 
 from ..models import Conversation, LastMessage, Message, User
 
 
 messages_bp = Blueprint("messages", __name__, url_prefix="/messages")
+
+
+def _serialize_datetime(value) -> str | None:
+    if not value:
+        return None
+
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _build_attachment_url(filename: str | None) -> str | None:
+    if not filename:
+        return None
+    return url_for("messages.get_uploaded_message_file", filename=filename, _external=True)
 
 
 def _serialize_user(user: User) -> dict:
@@ -26,7 +48,7 @@ def _serialize_last_message(last_message: LastMessage | None) -> dict | None:
     return {
         "senderId": str(last_message.sender_id.id) if last_message.sender_id else None,
         "content": last_message.content,
-        "sentAt": last_message.sentAt.isoformat() if last_message.sentAt else None,
+        "sentAt": _serialize_datetime(last_message.sentAt),
     }
 
 
@@ -51,8 +73,8 @@ def _serialize_conversation(conversation: Conversation, current_user: User) -> d
         "proposalId": str(conversation.proposal_id.id) if conversation.proposal_id else None,
         "gigId": str(conversation.gig_id.id) if conversation.gig_id else None,
         "unreadCount": unread_count,
-        "createdAt": conversation.createdAt.isoformat() if conversation.createdAt else None,
-        "updatedAt": conversation.updatedAt.isoformat() if conversation.updatedAt else None,
+        "createdAt": _serialize_datetime(conversation.createdAt),
+        "updatedAt": _serialize_datetime(conversation.updatedAt),
     }
 
 
@@ -72,9 +94,13 @@ def _serialize_message(message: Message, current_user: User | None = None) -> di
         "isRead": message.isRead,
         "isMine": is_mine,
         "status": status,
-        "sentAt": message.sentAt.isoformat() if message.sentAt else None,
-        "createdAt": message.createdAt.isoformat() if message.createdAt else None,
-        "updatedAt": message.updatedAt.isoformat() if message.updatedAt else None,
+        "sentAt": _serialize_datetime(message.sentAt),
+        "createdAt": _serialize_datetime(message.createdAt),
+        "updatedAt": _serialize_datetime(message.updatedAt),
+        "attachmentName": message.attachmentName,
+        "attachmentUrl": message.attachmentUrl,
+        "mimeType": message.mimeType,
+        "fileSize": message.fileSize,
     }
 
 
@@ -105,6 +131,22 @@ def _mark_conversation_messages_as_read(conversation: Conversation, current_user
     ).update(set__isRead=True)
 
 
+def _save_uploaded_file(uploaded_file) -> tuple[str, str]:
+    original_name = secure_filename(uploaded_file.filename or "attachment")
+    extension = Path(original_name).suffix
+    generated_name = f"{uuid.uuid4().hex}{extension}"
+    upload_dir = Path(current_app.config["MESSAGE_UPLOAD_FOLDER"])
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    target_path = upload_dir / generated_name
+    uploaded_file.save(target_path)
+    return original_name, generated_name
+
+
+@messages_bp.get("/uploads/<path:filename>")
+def get_uploaded_message_file(filename: str):
+    return send_from_directory(current_app.config["MESSAGE_UPLOAD_FOLDER"], filename, as_attachment=False)
+
+
 @messages_bp.get("/conversations")
 @jwt_required()
 def list_conversations():
@@ -112,7 +154,15 @@ def list_conversations():
     if not current_user:
         return jsonify(message="User not found"), 404
 
-    conversations = Conversation.objects(participants=current_user).order_by("-updatedAt")
+    conversations = list(Conversation.objects(participants=current_user))
+    conversations.sort(
+        key=lambda item: (
+            item.lastMessage.sentAt
+            if item.lastMessage and item.lastMessage.sentAt
+            else item.updatedAt or item.createdAt
+        ),
+        reverse=True,
+    )
     return jsonify(conversations=[_serialize_conversation(item, current_user) for item in conversations]), 200
 
 
@@ -228,20 +278,49 @@ def send_message(conversation_id: str):
     if not conversation:
         return jsonify(message="Conversation not found"), 404
 
-    data = request.get_json() or {}
+    is_multipart = request.content_type and request.content_type.startswith("multipart/form-data")
+    data = request.form if is_multipart else (request.get_json() or {})
     content = (data.get("content") or "").strip()
     message_type = (data.get("type") or "text").strip().lower()
+    uploaded_file = request.files.get("file") if is_multipart else None
 
-    if not content:
-        return jsonify(message="content is required"), 400
+    if not content and not uploaded_file:
+        return jsonify(message="content or file is required"), 400
     if message_type not in {"text", "file", "image"}:
         return jsonify(message="Invalid message type"), 400
+    if uploaded_file and not uploaded_file.filename:
+        return jsonify(message="Invalid file"), 400
+
+    attachment_name = None
+    attachment_url = None
+    mime_type = None
+    file_size = None
+
+    if uploaded_file:
+        attachment_name, stored_filename = _save_uploaded_file(uploaded_file)
+        attachment_url = _build_attachment_url(stored_filename)
+        mime_type = uploaded_file.mimetype or "application/octet-stream"
+        file_size = uploaded_file.content_length
+        if file_size is None:
+            temp_stream = uploaded_file.stream
+            current_position = temp_stream.tell()
+            temp_stream.seek(0, os.SEEK_END)
+            file_size = temp_stream.tell()
+            temp_stream.seek(current_position)
+        if message_type == "text":
+            message_type = "image" if mime_type.startswith("image/") else "file"
+        if not content:
+            content = attachment_name
 
     message = Message(
         conversation_id=conversation,
         sender_id=current_user,
         content=content,
         type=message_type,
+        attachmentName=attachment_name,
+        attachmentUrl=attachment_url,
+        mimeType=mime_type,
+        fileSize=file_size,
     ).save()
 
     conversation.lastMessage = LastMessage(

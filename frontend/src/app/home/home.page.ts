@@ -145,6 +145,10 @@ export class HomePage {
     return item.activePrefixes.some((prefix) => this.router.url.startsWith(prefix));
   }
 
+  navigateTo(route: string): void {
+    void this.router.navigateByUrl(route);
+  }
+
   openNotifications(): void {}
 
   getFreelancerAvatar(freelancer: FreelancerProfileDto): string {

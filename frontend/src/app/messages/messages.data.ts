@@ -31,6 +31,10 @@ export interface MessageItem {
   sender: ConversationParticipant;
   content: string;
   type: 'text' | 'file' | 'image';
+  attachmentName?: string | null;
+  attachmentUrl?: string | null;
+  mimeType?: string | null;
+  fileSize?: number | null;
   isRead: boolean;
   isMine: boolean | null;
   status: 'sent' | 'read' | 'received';

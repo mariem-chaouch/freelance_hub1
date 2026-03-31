@@ -63,6 +63,10 @@ export class StorePage implements OnInit {
     this.loadProducts();
   }
 
+  navigateTo(route: string): void {
+    void this.router.navigateByUrl(route);
+  }
+
   loadProducts() {
     this.isFetchingProducts = true;
     this.loadError = '';

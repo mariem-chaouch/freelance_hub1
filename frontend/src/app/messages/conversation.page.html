@@ -14,18 +14,6 @@
           <span class="status">{{ getConversationStatus() }}</span>
         </div>
       </div>
-
-      <div class="action-wrap">
-        <ion-button fill="clear">
-          <ion-icon name="call-outline"></ion-icon>
-        </ion-button>
-        <ion-button fill="clear">
-          <ion-icon name="videocam-outline"></ion-icon>
-        </ion-button>
-        <ion-button fill="clear">
-          <ion-icon name="ellipsis-vertical-outline"></ion-icon>
-        </ion-button>
-      </div>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -45,11 +33,24 @@
     <div class="messages-list">
       <div class="bubble-row" *ngFor="let message of messages" [class.me]="message.isMine">
         <div class="bubble" [class.me]="message.isMine">
-          <p>{{ message.content }}</p>
-          <span>
-            {{ getMessageTime(message) }}
-            <ng-container *ngIf="getMessageStatusLabel(message)"> • {{ getMessageStatusLabel(message) }}</ng-container>
-          </span>
+          <img
+            *ngIf="isImageMessage(message)"
+            class="attachment-image"
+            [src]="message.attachmentUrl"
+            [alt]="getAttachmentLabel(message)"
+          >
+          <a
+            *ngIf="hasAttachment(message) && !isImageMessage(message)"
+            class="attachment-link"
+            [href]="message.attachmentUrl || '#'"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ion-icon name="document-attach-outline"></ion-icon>
+            <span>{{ getAttachmentLabel(message) }}</span>
+          </a>
+          <p *ngIf="shouldShowMessageText(message)">{{ message.content }}</p>
+          <span>{{ getMessageTime(message) }}<ng-container *ngIf="getMessageStatusLabel(message)"> · {{ getMessageStatusLabel(message) }}</ng-container></span>
         </div>
       </div>
     </div>
@@ -59,12 +60,27 @@
 <ion-footer class="chat-footer">
   <ion-toolbar class="composer-toolbar">
     <div class="composer">
-      <button type="button" class="icon-btn" aria-label="Piece jointe">
+      <input #fileInput type="file" hidden (change)="onFileSelected($event)">
+      <button type="button" class="icon-btn" aria-label="Piece jointe" (click)="openFilePicker()">
         <ion-icon name="attach-outline"></ion-icon>
       </button>
-      <input type="text" placeholder="Ecrivez un message..." [(ngModel)]="draft" (keydown.enter)="sendMessage()">
-      <button type="button" class="send-btn" aria-label="Envoyer" (click)="sendMessage()" [disabled]="isSending || !draft.trim()">
-        <ion-icon [name]="isSending ? 'hourglass-outline' : 'paper-plane-outline'"></ion-icon>
+      <div class="composer-main">
+        <div class="selected-file" *ngIf="selectedFile">
+          <span>{{ getSelectedFileLabel() }}</span>
+          <button type="button" class="clear-file-btn" aria-label="Retirer le fichier" (click)="clearSelectedFile()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <input type="text" placeholder="Aa" [(ngModel)]="draft" (keydown.enter)="sendMessage()">
+      </div>
+      <button
+        type="button"
+        class="send-btn"
+        aria-label="Envoyer"
+        (click)="sendMessage()"
+        [disabled]="isSending || (!draft.trim() && !selectedFile)"
+      >
+        <ion-icon [name]="isSending ? 'hourglass-outline' : 'paper-plane'"></ion-icon>
       </button>
     </div>
   </ion-toolbar>
@@ -76,7 +92,7 @@
         class="nav-item"
         *ngFor="let item of bottomNavItems"
         [class.active]="isBottomNavItemActive(item)"
-        [routerLink]="item.route"
+        (click)="navigateTo(item.route)"
       >
         <ion-icon [name]="item.icon"></ion-icon>
         <span>{{ item.label }}</span>

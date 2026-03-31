@@ -1,51 +1,60 @@
 <ion-header>
   <ion-toolbar class="top-toolbar">
-    <div class="brand-wrap">
-      <ion-avatar class="brand-avatar">
-        <img src="assets/icon/favicon.png" alt="FreelanceHub">
-      </ion-avatar>
-      <span class="brand-title">FreelanceHub</span>
+    <div class="messages-header">
+      <div class="messages-header-main" routerLink="/home">
+        <ion-avatar class="messages-header-avatar">
+          <img src="assets/icon/favicon.png" alt="FreelanceHub">
+        </ion-avatar>
+        <div class="messages-header-copy">
+          <span class="messages-header-title">Messages</span>
+          <span class="messages-header-subtitle">{{ filteredConversations.length }} discussion(s)</span>
+        </div>
+      </div>
+
+      <div class="messages-header-badge">Inbox</div>
     </div>
-    <ion-button fill="clear" slot="end" aria-label="Rechercher">
-      <ion-icon name="search-outline"></ion-icon>
-    </ion-button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="messages-page">
-    <h1>Messages</h1>
+    <section class="messages-panel">
+      <div class="search-bar">
+        <ion-icon name="search-outline"></ion-icon>
+        <input type="text" placeholder="Rechercher une conversation..." [(ngModel)]="query">
+      </div>
 
-    <div class="search-bar">
-      <ion-icon name="search-outline"></ion-icon>
-      <input type="text" placeholder="Rechercher une conversation..." [(ngModel)]="query">
-    </div>
+      <div class="info-state loading" *ngIf="isLoading">Chargement des conversations...</div>
+      <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+      <div class="info-state empty" *ngIf="!isLoading && !errorMessage && filteredConversations.length === 0">
+        Aucune conversation trouvee.
+      </div>
 
-    <div class="info-state loading" *ngIf="isLoading">Chargement des conversations...</div>
-    <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
-    <div class="info-state empty" *ngIf="!isLoading && !errorMessage && filteredConversations.length === 0">
-      Aucune conversation trouvée.
-    </div>
-
-    <div class="conversation-list">
-      <button type="button" class="conversation-item" *ngFor="let conversation of filteredConversations" (click)="openConversation(conversation.id)">
-        <div class="avatar-wrap">
-          <img [src]="getConversationAvatar(conversation)" [alt]="getConversationName(conversation)">
-        </div>
-
-        <div class="conversation-body">
-          <div class="conversation-main-row">
-            <h3>{{ getConversationName(conversation) }}</h3>
-            <span class="time">{{ getConversationTime(conversation) }}</span>
+      <div class="conversation-list" *ngIf="!isLoading && !errorMessage && filteredConversations.length > 0">
+        <button
+          type="button"
+          class="conversation-item"
+          *ngFor="let conversation of filteredConversations"
+          (click)="openConversation(conversation.id)"
+        >
+          <div class="avatar-wrap">
+            <img [src]="getConversationAvatar(conversation)" [alt]="getConversationName(conversation)">
           </div>
 
-          <div class="conversation-sub-row">
-            <p>{{ getLastMessagePreview(conversation) }}</p>
-            <span class="unread-badge" *ngIf="getUnreadCount(conversation) > 0">{{ getUnreadCount(conversation) }}</span>
+          <div class="conversation-body">
+            <div class="conversation-main-row">
+              <h3>{{ getConversationName(conversation) }}</h3>
+              <span class="time">{{ getConversationTime(conversation) }}</span>
+            </div>
+
+            <div class="conversation-sub-row">
+              <p>{{ getLastMessagePreview(conversation) }}</p>
+              <span class="unread-badge" *ngIf="getUnreadCount(conversation) > 0">{{ getUnreadCount(conversation) }}</span>
+            </div>
           </div>
-        </div>
-      </button>
-    </div>
+        </button>
+      </div>
+    </section>
   </div>
 </ion-content>
 
@@ -57,7 +66,7 @@
         class="nav-item"
         *ngFor="let item of bottomNavItems"
         [class.active]="isBottomNavItemActive(item)"
-        [routerLink]="item.route"
+        (click)="navigateTo(item.route)"
       >
         <ion-icon [name]="item.icon"></ion-icon>
         <span>{{ item.label }}</span>

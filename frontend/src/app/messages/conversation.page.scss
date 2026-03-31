@@ -1,57 +1,58 @@
 :host {
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-light: #64748b;
-  --border-light: #e2e8f0;
-  --bg-chat: #f8fafc;
-  --bubble-in: #ffffff;
-  --bubble-out: linear-gradient(130deg, #a21caf, #7c3aed);
-  --accent: #8b2cf5;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-light: #9ca3af;
+  --border-light: #e5e7eb;
+  --bg-chat: #ffffff;
+  --bubble-in: #f3f4f6;
+  --bubble-out: #0a7cff;
+  --accent: #0a7cff;
 }
 
 ion-header ion-toolbar.top-toolbar {
   --background: #ffffff;
   --border-width: 0;
   border-bottom: 1px solid var(--border-light);
-  min-height: 66px;
+  min-height: 64px;
+  padding: 0 14px;
 }
 
-.top-row {
+.messages-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 10px 0;
+}
+
+.messages-header-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .back-btn {
   border: 0;
   background: transparent;
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #334155;
+  color: #374151;
 
   ion-icon {
-    font-size: 22px;
+    font-size: 20px;
   }
 }
 
-.contact-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-}
-
-.avatar-wrap {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  position: relative;
+.messages-header-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
 
   img {
     width: 100%;
@@ -59,62 +60,65 @@ ion-header ion-toolbar.top-toolbar {
     border-radius: 50%;
     object-fit: cover;
   }
-
-  .online-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #22c55e;
-    border: 2px solid #ffffff;
-    position: absolute;
-    right: 0;
-    bottom: 1px;
-  }
 }
 
-.contact-meta {
-  min-width: 0;
-
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    color: var(--text-primary);
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .status {
-    font-size: 13px;
-    color: #16a34a;
-  }
-}
-
-.action-wrap {
+.messages-header-copy {
   display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.messages-header-title {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text-primary);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.messages-header-subtitle {
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.messages-header-badge {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 ion-content {
   --background: var(--bg-chat);
-  --padding-bottom: 140px;
+  --padding-bottom: 86px;
 }
 
 .chat-page {
-  padding: 12px;
+  padding: 10px 12px 0;
 }
 
 .status-banner {
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 12px;
+  padding: 10px 12px;
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: 13px;
+  border: 0;
 }
 
 .status-banner.loading,
 .status-banner.empty {
-  background: #eef2ff;
+  background: #f3f4f6;
   color: var(--text-secondary);
 }
 
@@ -126,7 +130,7 @@ ion-content {
 .messages-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-height: calc(100vh - 260px);
 }
 
@@ -139,11 +143,11 @@ ion-content {
 .load-more-btn {
   border: 0;
   border-radius: 999px;
-  padding: 10px 14px;
-  background: #e2e8f0;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 8px 12px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
 
   &:disabled {
     opacity: 0.7;
@@ -160,11 +164,12 @@ ion-content {
 }
 
 .bubble {
-  max-width: 78%;
+  max-width: 76%;
   background: var(--bubble-in);
-  border-radius: 14px;
-  padding: 10px 12px 8px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  border: 0;
+  border-radius: 18px;
+  padding: 10px 12px 7px;
+  box-shadow: none;
 
   p {
     margin: 0 0 4px;
@@ -180,6 +185,30 @@ ion-content {
   }
 }
 
+.attachment-image {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  object-fit: cover;
+}
+
+.attachment-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .bubble.me {
   background: var(--bubble-out);
 
@@ -187,49 +216,86 @@ ion-content {
   span {
     color: #ffffff;
   }
+
+  .attachment-link {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
 }
 
 .chat-footer {
-  border-top: 1px solid var(--border-light);
   background: #ffffff;
 }
 
 ion-toolbar.composer-toolbar {
   --background: #ffffff;
   --border-width: 0;
-  padding: 6px 10px 0;
+  border-top: 1px solid var(--border-light);
+  padding: 8px 12px 0;
 }
 
 .composer {
   display: flex;
   align-items: center;
-  gap: 10px;
-  border-top: 1px solid var(--border-light);
-  padding-top: 8px;
+  gap: 8px;
+  background: #ffffff;
+}
+
+.composer-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 
   input {
-    flex: 1;
+    width: 100%;
     border: 0;
     outline: 0;
-    background: #f1f5f9;
-    border-radius: 18px;
-    padding: 10px 14px;
+    background: #f3f4f6;
+    border-radius: 20px;
+    padding: 11px 14px;
     font-size: 14px;
     color: var(--text-primary);
   }
 }
 
+.selected-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.clear-file-btn {
+  border: 0;
+  background: transparent;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e3a8a;
+}
+
 .icon-btn,
 .send-btn {
   border: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: #64748b;
+  color: #6b7280;
 
   ion-icon {
     font-size: 20px;
@@ -237,59 +303,16 @@ ion-toolbar.composer-toolbar {
 }
 
 .send-btn {
-  background: #f1f5f9;
+  background: var(--accent);
+  color: #ffffff;
 
   &:disabled {
-    opacity: 0.55;
-  }
-}
-
-ion-toolbar.mobile-bottom-nav {
-  --background: #ffffff;
-  --border-width: 0;
-  --min-height: 70px;
-  padding: 4px 10px 8px;
-}
-
-.mobile-bottom-nav-inner {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.nav-item {
-  border: 0;
-  background: transparent;
-  padding: 6px 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: #6b7280;
-
-  ion-icon {
-    font-size: 22px;
-  }
-
-  span {
-    font-size: 12px;
-    line-height: 1;
-    font-weight: 500;
-  }
-
-  &.active {
-    color: var(--accent);
-    font-weight: 600;
+    opacity: 0.45;
   }
 }
 
 @media (min-width: 992px) {
   ion-content {
     --padding-bottom: 0;
-  }
-
-  ion-toolbar.mobile-bottom-nav {
-    display: none;
   }
 }
