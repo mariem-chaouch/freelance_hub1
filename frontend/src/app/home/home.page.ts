@@ -34,7 +34,7 @@ export class HomePage {
     { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
-    { label: 'Profil', icon: 'person-outline', route: '/freelancers', activePrefixes: ['/freelancer-profile'] },
+    { label: 'Profil', icon: 'person-outline', route: '/client-profile', activePrefixes: ['/freelancer-profile', '/client-profile'] },
   ];
 
   categories: HomeCategoryDto[] = [];
@@ -83,6 +83,10 @@ export class HomePage {
 
   isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
     return item.activePrefixes.some((prefix) => this.router.url.startsWith(prefix));
+  }
+
+  navigateTo(route: string): void {
+    void this.router.navigateByUrl(route);
   }
 
   openNotifications(): void {}
@@ -168,6 +172,6 @@ export class HomePage {
       return `/freelancer-profile/${currentUser.id}`;
     }
 
-    return '/freelancers';
+    return '/client-profile';
   }
 }

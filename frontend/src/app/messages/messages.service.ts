@@ -32,7 +32,15 @@ export class MessagesService {
     );
   }
 
-  sendMessage(conversationId: string, content: string): Observable<MessageResponse> {
+  sendMessage(conversationId: string, content: string, file?: File | null): Observable<MessageResponse> {
+    if (file) {
+      const payload = new FormData();
+      payload.append('content', content);
+      payload.append('type', file.type.startsWith('image/') ? 'image' : 'file');
+      payload.append('file', file);
+      return this.http.post<MessageResponse>(`${this.api}/conversations/${conversationId}/items`, payload);
+    }
+
     return this.http.post<MessageResponse>(`${this.api}/conversations/${conversationId}/items`, {
       content,
       type: 'text',

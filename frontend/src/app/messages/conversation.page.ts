@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { Subscription, finalize, interval } from 'rxjs';
@@ -8,15 +8,105 @@ import { MessagesService } from './messages.service';
 
 @Component({
   selector: 'app-conversation',
-  templateUrl: './conversation.page.html',
+  template: `
+    <ion-header>
+      <ion-toolbar class="top-toolbar">
+        <div class="messages-header">
+          <div class="messages-header-main">
+            <button type="button" class="back-btn" (click)="goBack()" aria-label="Retour">
+              <ion-icon name="arrow-back-outline"></ion-icon>
+            </button>
+            <div class="messages-header-avatar">
+              <img [src]="getConversationAvatar()" [alt]="getConversationName()">
+            </div>
+            <div class="messages-header-copy">
+              <span class="messages-header-title">{{ getConversationName() }}</span>
+              <span class="messages-header-subtitle">{{ getConversationStatus() }}</span>
+            </div>
+          </div>
+          <div class="messages-header-badge">Chat</div>
+        </div>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <div class="chat-page">
+        <div class="status-banner loading" *ngIf="isLoading">Chargement des messages...</div>
+        <div class="status-banner error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+        <div class="status-banner empty" *ngIf="!isLoading && !errorMessage && hasLoadedOnce && !hasMessages">
+          Aucun message pour le moment. Lance la conversation.
+        </div>
+        <div class="load-more-wrap" *ngIf="!isLoading && hasMoreMessages">
+          <button type="button" class="load-more-btn" (click)="loadOlderMessages()" [disabled]="isLoadingMore">
+            {{ isLoadingMore ? 'Chargement...' : 'Charger les anciens messages' }}
+          </button>
+        </div>
+        <div class="messages-list">
+          <div class="bubble-row" *ngFor="let message of messages" [class.me]="message.isMine">
+            <div class="bubble" [class.me]="message.isMine">
+              <img
+                *ngIf="isImageMessage(message)"
+                class="attachment-image"
+                [src]="message.attachmentUrl"
+                [alt]="getAttachmentLabel(message)"
+              >
+              <a
+                *ngIf="hasAttachment(message) && !isImageMessage(message)"
+                class="attachment-link"
+                [href]="message.attachmentUrl || '#'"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ion-icon name="document-attach-outline"></ion-icon>
+                <span>{{ getAttachmentLabel(message) }}</span>
+              </a>
+              <p *ngIf="shouldShowMessageText(message)">{{ message.content }}</p>
+              <span>{{ getMessageTime(message) }}<ng-container *ngIf="getMessageStatusLabel(message)"> - {{ getMessageStatusLabel(message) }}</ng-container></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ion-content>
+
+    <ion-footer class="chat-footer">
+      <ion-toolbar class="composer-toolbar">
+        <div class="composer">
+          <input #fileInput type="file" hidden (change)="onFileSelected($event)">
+          <button type="button" class="icon-btn" aria-label="Piece jointe" (click)="openFilePicker()">
+            <ion-icon name="attach-outline"></ion-icon>
+          </button>
+          <div class="composer-main">
+            <div class="selected-file" *ngIf="selectedFile">
+              <span>{{ getSelectedFileLabel() }}</span>
+              <button type="button" class="clear-file-btn" aria-label="Retirer le fichier" (click)="clearSelectedFile()">
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+            <input type="text" placeholder="Aa" [(ngModel)]="draft" (keydown.enter)="sendMessage()">
+          </div>
+          <button
+            type="button"
+            class="send-btn"
+            aria-label="Envoyer"
+            (click)="sendMessage()"
+            [disabled]="isSending || (!draft.trim() && !selectedFile)"
+          >
+            <ion-icon [name]="isSending ? 'hourglass-outline' : 'paper-plane'"></ion-icon>
+          </button>
+        </div>
+      </ion-toolbar>
+    </ion-footer>
+  `,
   styleUrls: ['./conversation.page.scss'],
   standalone: false,
 })
 export class ConversationPage implements OnDestroy {
   @ViewChild(IonContent) content?: IonContent;
+  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
   conversation: ConversationSummary | null = null;
   messages: MessageItem[] = [];
   draft = '';
+  selectedFile: File | null = null;
   isLoading = false;
   isSending = false;
   errorMessage = '';
@@ -34,10 +124,10 @@ export class ConversationPage implements OnDestroy {
     activePrefixes: string[];
   }> = [
     { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/services'] },
-    { label: 'Store', icon: 'bag-handle-outline', route: '/home', activePrefixes: ['/store'] },
+    { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
-    { label: 'Profil', icon: 'person-outline', route: '/freelancers', activePrefixes: ['/freelancer-profile'] },
+    { label: 'Profil', icon: 'person-outline', route: '/client-profile', activePrefixes: ['/freelancer-profile', '/client-profile'] },
   ];
 
   constructor(
@@ -63,6 +153,10 @@ export class ConversationPage implements OnDestroy {
 
   goBack(): void {
     void this.router.navigate(['/messages']);
+  }
+
+  navigateTo(route: string): void {
+    void this.router.navigateByUrl(route);
   }
 
   isBottomNavItemActive(item: { activePrefixes: string[] }): boolean {
@@ -101,21 +195,26 @@ export class ConversationPage implements OnDestroy {
   sendMessage(): void {
     const conversationId = this.route.snapshot.paramMap.get('id') ?? '';
     const content = this.draft.trim();
-    if (!conversationId || !content || this.isSending) {
+    if (!conversationId || (!content && !this.selectedFile) || this.isSending) {
       return;
     }
 
     this.isSending = true;
     this.errorMessage = '';
+    const fileToSend = this.selectedFile;
 
     this.messagesService
-      .sendMessage(conversationId, content)
+      .sendMessage(conversationId, content, fileToSend)
       .pipe(finalize(() => (this.isSending = false)))
       .subscribe({
         next: ({ message }) => {
           this.messages = [...this.messages, message];
           this.hasLoadedOnce = true;
           this.draft = '';
+          this.selectedFile = null;
+          if (this.fileInput?.nativeElement) {
+            this.fileInput.nativeElement.value = '';
+          }
           if (this.conversation) {
             this.conversation = {
               ...this.conversation,
@@ -134,6 +233,42 @@ export class ConversationPage implements OnDestroy {
           this.errorMessage = error?.error?.message || "Impossible d'envoyer le message.";
         },
       });
+  }
+
+  openFilePicker(): void {
+    this.fileInput?.nativeElement.click();
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    this.selectedFile = input?.files?.[0] || null;
+  }
+
+  clearSelectedFile(): void {
+    this.selectedFile = null;
+    if (this.fileInput?.nativeElement) {
+      this.fileInput.nativeElement.value = '';
+    }
+  }
+
+  isImageMessage(message: MessageItem): boolean {
+    return message.type === 'image' && !!message.attachmentUrl;
+  }
+
+  hasAttachment(message: MessageItem): boolean {
+    return !!message.attachmentUrl;
+  }
+
+  getAttachmentLabel(message: MessageItem): string {
+    return message.attachmentName || message.content || 'Piece jointe';
+  }
+
+  getSelectedFileLabel(): string {
+    return this.selectedFile?.name || '';
+  }
+
+  shouldShowMessageText(message: MessageItem): boolean {
+    return !message.attachmentUrl || message.content !== this.getAttachmentLabel(message);
   }
 
   private loadConversation(showLoader = true): void {
@@ -240,6 +375,6 @@ export class ConversationPage implements OnDestroy {
     this.bottomNavItems[this.bottomNavItems.length - 1].route =
       currentUser?.role === 'freelancer' && currentUser.id
         ? `/freelancer-profile/${currentUser.id}`
-        : '/freelancers';
+        : '/client-profile';
   }
 }

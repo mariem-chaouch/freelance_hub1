@@ -37,18 +37,27 @@ const routes: Routes = [
   },
   {
     path: 'freelancers',
-    redirectTo: 'home',
-    pathMatch: 'full'
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./freelancer-profile/freelancer-profile.module').then((m) => m.FreelancerProfilePageModule)
   },
   {
     path: 'freelancer-profile',
-    redirectTo: 'home',
-    pathMatch: 'full'
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./freelancer-profile/freelancer-profile.module').then((m) => m.FreelancerProfilePageModule)
   },
   {
     path: 'freelancer-profile/:id',
+    canActivate: [AuthGuard],
     loadChildren: () =>
       import('./freelancer-profile/freelancer-profile.module').then((m) => m.FreelancerProfilePageModule)
+  },
+  {
+    path: 'client-profile',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./client-profile/client-profile.module').then((m) => m.ClientProfilePageModule)
   },
   {
     path: 'messages',

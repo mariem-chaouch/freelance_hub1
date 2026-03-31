@@ -220,7 +220,7 @@
         class="nav-item"
         *ngFor="let item of bottomNavItems"
         [class.active]="isBottomNavItemActive(item)"
-        [routerLink]="item.route"
+        (click)="navigateTo(item.route)"
       >
         <ion-icon [name]="item.icon"></ion-icon>
         <span>{{ item.label }}</span>

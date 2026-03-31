@@ -34,3 +34,7 @@ class Config:
     CORS_RESOURCES = {
         r"/*": {"origins": [r"http://localhost:\d+", r"http://127\.0\.0\.1:\d+"]}
     }
+    BASE_DIR = Path(__file__).resolve().parents[1]
+    UPLOAD_FOLDER = str(BASE_DIR / "uploads")
+    MESSAGE_UPLOAD_FOLDER = str(BASE_DIR / "uploads" / "messages")
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024

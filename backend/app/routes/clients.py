@@ -1,0 +1,62 @@
+from flask import Blueprint, jsonify
+from flask_jwt_extended import get_jwt_identity, jwt_required
+
+from ..models import Conversation, Offer, Purchase, User
+
+
+clients_bp = Blueprint("clients", __name__, url_prefix="/clients")
+
+
+def _serialize_offer(offer: Offer) -> dict:
+    return {
+        "id": str(offer.id),
+        "title": offer.title,
+        "budget": offer.budget,
+        "status": offer.status,
+        "deadline": offer.deadline.isoformat() if offer.deadline else None,
+        "createdAt": offer.createdAt.isoformat() if offer.createdAt else None,
+    }
+
+
+def _serialize_purchase(purchase: Purchase) -> dict:
+    return {
+        "id": str(purchase.id),
+        "productTitle": purchase.product_id.title if purchase.product_id else None,
+        "amount": purchase.amount,
+        "purchaseDate": purchase.purchaseDate.isoformat() if purchase.purchaseDate else None,
+    }
+
+
+@clients_bp.get("/me")
+@jwt_required()
+def get_my_client_profile():
+    user_id = get_jwt_identity()
+    user = User.objects(id=user_id, role="client").first()
+
+    if not user:
+        return jsonify(message="Client not found"), 404
+
+    offers = Offer.objects(client_id=user).order_by("-createdAt")
+    purchases = Purchase.objects(client_id=user).order_by("-purchaseDate")
+    conversations_count = Conversation.objects(participants=user).count()
+
+    return jsonify(
+        client={
+            "id": str(user.id),
+            "nom": user.nom,
+            "prenom": user.prenom,
+            "full_name": user.full_name,
+            "email": user.email,
+            "role": user.role,
+            "status": user.status,
+            "createdAt": user.createdAt.isoformat() if user.createdAt else None,
+            "updatedAt": user.updatedAt.isoformat() if user.updatedAt else None,
+            "stats": {
+                "offers": offers.count(),
+                "purchases": purchases.count(),
+                "conversations": conversations_count,
+            },
+            "recentOffers": [_serialize_offer(item) for item in offers[:5]],
+            "recentPurchases": [_serialize_purchase(item) for item in purchases[:5]],
+        }
+    ), 200

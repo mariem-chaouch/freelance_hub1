@@ -1,5 +1,6 @@
 from flask import Flask
 
+from .clients import clients_bp
 from .auth import auth_bp, auth_public_bp
 from .core import core_bp
 from .discovery import discovery_bp
@@ -13,6 +14,7 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(discovery_bp)
     app.register_blueprint(auth_public_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(clients_bp)
     app.register_blueprint(freelancers_bp)
     app.register_blueprint(messages_bp)
     app.register_blueprint(products_bp)
