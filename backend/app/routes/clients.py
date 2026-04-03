@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify
 from flask_jwt_extended import get_jwt_identity, jwt_required
+from mongoengine.errors import ValidationError
 
 from ..models import Conversation, Offer, Purchase, User
 
@@ -58,5 +59,39 @@ def get_my_client_profile():
             },
             "recentOffers": [_serialize_offer(item) for item in offers[:5]],
             "recentPurchases": [_serialize_purchase(item) for item in purchases[:5]],
+        }
+    ), 200
+
+
+@clients_bp.get("/me/offers/<offer_id>")
+@jwt_required()
+def get_my_offer_detail(offer_id: str):
+    user_id = get_jwt_identity()
+    user = User.objects(id=user_id, role="client").first()
+
+    if not user:
+        return jsonify(message="Client not found"), 404
+
+    try:
+        offer = Offer.objects(id=offer_id, client_id=user).first()
+    except ValidationError:
+        offer = None
+
+    if not offer:
+        return jsonify(message="Offer not found"), 404
+
+    return jsonify(
+        project={
+            "id": str(offer.id),
+            "title": offer.title,
+            "description": offer.description,
+            "budget": offer.budget,
+            "status": offer.status,
+            "deadline": offer.deadline.isoformat() if offer.deadline else None,
+            "createdAt": offer.createdAt.isoformat() if offer.createdAt else None,
+            "updatedAt": offer.updatedAt.isoformat() if offer.updatedAt else None,
+            "clientName": user.full_name,
+            "ownerId": str(user.id),
+            "ownerRole": user.role,
         }
     ), 200

@@ -22,9 +22,29 @@
     padding-bottom: 0;
   }
 
+  .activity-item.clickable {
+    cursor: pointer;
+    border-radius: 14px;
+    padding: 14px 12px;
+    margin: 0 -12px;
+    transition: background 180ms ease, transform 180ms ease;
+  }
+
+  .activity-item.clickable:hover {
+    background: #f7faff;
+    transform: translateY(-1px);
+  }
+
   .activity-title {
     color: #101114;
     font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .workspace-btn {
+    --background: linear-gradient(145deg, #5a9ed6, #4a7db5);
+    --border-radius: 14px;
+    text-transform: none;
     font-weight: 700;
   }
 

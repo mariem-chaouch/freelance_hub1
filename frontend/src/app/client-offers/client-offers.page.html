@@ -1,0 +1,124 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/client-profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mes offres</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding client-offers-page">
+  <div class="info-state" *ngIf="isLoading">Chargement de vos offres...</div>
+  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+
+  <section class="hero-card" *ngIf="!isLoading">
+    <div>
+      <div class="hero-kicker">Espace client</div>
+      <h1>Gerez chaque offre depuis la meme page</h1>
+      <p>Cliquez sur une offre pour ouvrir sa zone de gestion individuelle, consulter les propositions et agir rapidement.</p>
+    </div>
+    <div class="hero-badge">{{ offers.length }} offre{{ offers.length > 1 ? 's' : '' }}</div>
+  </section>
+
+  <div class="offers-stack" *ngIf="!isLoading && offers.length; else emptyState">
+    <div class="offer-block" *ngFor="let offer of offers">
+      <ion-card class="offer-card" [class.active]="selectedOfferId === offer.id" (click)="toggleOffer(offer)">
+        <ion-card-content>
+          <div class="offer-top">
+            <span class="status-pill">{{ offer.status }}</span>
+            <strong>{{ offer.budget | number:'1.0-0' }} EUR</strong>
+          </div>
+          <h2>{{ offer.title }}</h2>
+          <p>{{ offer.description }}</p>
+          <div class="offer-footer">
+            <span>{{ offer.proposalsCount }} proposition{{ offer.proposalsCount > 1 ? 's' : '' }}</span>
+            <span *ngIf="offer.deadline">{{ offer.deadline | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="workspace-panel" *ngIf="selectedOfferId === offer.id">
+        <div class="info-state" *ngIf="loadingOfferId === offer.id">Chargement de cette offre...</div>
+
+        <div class="workspace-grid" *ngIf="selectedOffer && loadingOfferId !== offer.id">
+          <ion-card class="section-card">
+            <ion-card-header>
+              <ion-card-title>Modifier l offre</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="form-grid">
+                <ion-input [(ngModel)]="form.title" label="Titre" labelPlacement="stacked" fill="outline"></ion-input>
+                <ion-input [(ngModel)]="form.budget" type="number" label="Budget" labelPlacement="stacked" fill="outline"></ion-input>
+                <ion-input [(ngModel)]="form.deadline" type="date" label="Deadline" labelPlacement="stacked" fill="outline"></ion-input>
+                <ion-select [(ngModel)]="form.status" label="Statut" labelPlacement="stacked" interface="popover" fill="outline">
+                  <ion-select-option value="open">Ouverte</ion-select-option>
+                  <ion-select-option value="closed">Fermee</ion-select-option>
+                  <ion-select-option value="draft">Brouillon</ion-select-option>
+                </ion-select>
+                <ion-textarea
+                  [(ngModel)]="form.description"
+                  label="Description"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  autoGrow="true"
+                  class="full-width"
+                ></ion-textarea>
+                <ion-button class="save-btn" (click)="saveOffer()">
+                  {{ isSaving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+                </ion-button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="section-card">
+            <ion-card-header>
+              <ion-card-title>Propositions recues</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="proposal-list" *ngIf="selectedProposals.length; else emptyProposals">
+                <div class="proposal-card" *ngFor="let proposal of selectedProposals">
+                  <div class="proposal-top">
+                    <button type="button" class="freelancer-link" (click)="openFreelancerProfile(proposal.freelancerId)">
+                      {{ proposal.freelancerName }}
+                    </button>
+                    <span class="proposal-status">{{ proposal.status }}</span>
+                  </div>
+                  <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} EUR</div>
+                  <p>{{ proposal.message }}</p>
+                  <div class="proposal-actions">
+                    <span *ngIf="proposal.createdAt">{{ proposal.createdAt | date:'dd/MM/yyyy' }}</span>
+                    <div class="proposal-buttons">
+                      <ion-button
+                        size="small"
+                        class="reject-btn"
+                        [disabled]="proposal.status === 'acceptee' || proposal.status === 'refusee' || !!selectedOffer.acceptedProposalId"
+                        (click)="rejectProposal(proposal)"
+                      >
+                        {{ isRejecting === proposal.id ? 'Refus...' : (proposal.status === 'refusee' ? 'Refusee' : 'Refuser') }}
+                      </ion-button>
+                      <ion-button
+                        size="small"
+                        class="accept-btn"
+                        [disabled]="proposal.status === 'acceptee' || proposal.status === 'refusee' || !!selectedOffer.acceptedProposalId"
+                        (click)="acceptProposal(proposal)"
+                      >
+                        {{ isAccepting === proposal.id ? 'Validation...' : (proposal.status === 'acceptee' ? 'Acceptee' : 'Accepter') }}
+                      </ion-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #emptyProposals>
+                <div class="empty-panel inner">Aucune proposition pour cette offre.</div>
+              </ng-template>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-panel" *ngIf="!isLoading && !errorMessage">Vous n avez pas encore publie d offre.</div>
+  </ng-template>
+</ion-content>
