@@ -25,15 +25,13 @@
           <div class="hero-text">
             <h1 class="hero-title">
               Bienvenue sur<br>
-              <span class="highlight">FreelanceHub</span>
+              <span class="highlight">_FreelanceHub</span>
             </h1>
             <p class="hero-subtitle">
               Une plateforme simple pour decouvrir les services disponibles, comprendre le fonctionnement global
               et rejoindre rapidement l'application en tant que client ou freelance.
             </p>
           </div>
-
-          
 
           <div class="stats-strip">
             <div class="stat-circle-item" *ngFor="let stat of quickStats">
@@ -65,71 +63,160 @@
 
   <section class="categories-section">
     <div class="section-header">
-      <h2>Categories de <span class="highlight">projets</span></h2>
+      <div>
+        <h2>Categories de <span class="highlight">projets</span></h2>
+      </div>
     </div>
 
-    <div class="categories-scroll">
-      <div class="category-slide" *ngFor="let category of projectCategories">
-        <ion-card class="category-card">
+    <div class="info-state loading" *ngIf="isLoadingCategories">Chargement des categories...</div>
+    <div class="info-state error" *ngIf="!isLoadingCategories && categoryErrorMessage">
+      {{ categoryErrorMessage }}
+      <ion-button fill="clear" size="small" (click)="retryLoadCategories()">Reessayer</ion-button>
+    </div>
+
+    <div class="categories-scroll" *ngIf="!isLoadingCategories && categories.length > 0; else emptyCategories">
+      <div class="category-slide" *ngFor="let category of categories">
+        <ion-card class="category-card" routerLink="/login">
           <div class="category-icon-wrapper">
             <div class="category-icon">
               <ion-icon [name]="category.icon"></ion-icon>
             </div>
           </div>
           <ion-card-header>
-            <ion-card-title>{{ category.title }}</ion-card-title>
+            <ion-card-title>{{ category.name }}</ion-card-title>
             <ion-card-subtitle>{{ category.description }}</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
-            <div class="tag-row">
-              <span class="tag" *ngFor="let example of category.examples">{{ example }}</span>
-            </div>
+
           </ion-card-content>
         </ion-card>
       </div>
     </div>
+
+    <ng-template #emptyCategories>
+      <div class="empty-section" *ngIf="!isLoadingCategories && !categoryErrorMessage">
+        Aucune categorie disponible pour le moment.
+      </div>
+    </ng-template>
   </section>
 
-  <section class="how-it-works">
-    <div class="section-header">
-      <h2>Comment ca <span class="highlight">fonctionne</span> ?</h2>
-    </div>
-
-    <div class="steps-container">
-      <div class="step-card" *ngFor="let step of workflowSteps; let i = index" [style.animation-delay]="i * 0.1 + 's'">
-        <div class="step-number" [class]="'step-' + ((i % 3) + 1)">{{ step.number }}</div>
-        <div class="step-icon-wrapper">
-          <ion-icon [name]="i === 0 ? 'compass-outline' : i === 1 ? 'person-add-outline' : i === 2 ? 'briefcase-outline' : 'checkmark-done-outline'" class="step-icon"></ion-icon>
+  <section class="info-boxes-section">
+    <div class="info-boxes-container">
+      <div class="info-card" [class.expanded]="expandedBox === 'how-it-works'">
+        <div class="info-card-header" (click)="toggleBox('how-it-works')">
+          <div class="info-icon-wrapper">
+            <ion-icon name="cog-outline"></ion-icon>
+          </div>
+          <h3>Comment ca fonctionne</h3>
+          <ion-icon [name]="expandedBox === 'how-it-works' ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron-icon"></ion-icon>
         </div>
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.description }}</p>
+        <div class="info-card-content" *ngIf="expandedBox === 'how-it-works'">
+          <div class="steps-list">
+            <div class="step-item" *ngFor="let step of workflowSteps; let i = index">
+              <div class="step-number-mini" [class]="'step-' + ((i % 3) + 1)">{{ step.number }}</div>
+              <div class="step-info">
+                <h4>{{ step.title }}</h4>
+                <p>{{ step.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" [class.expanded]="expandedBox === 'services'">
+        <div class="info-card-header" (click)="toggleBox('services')">
+          <div class="info-icon-wrapper">
+            <ion-icon name="briefcase-outline"></ion-icon>
+          </div>
+          <h3>Nos services</h3>
+          <ion-icon [name]="expandedBox === 'services' ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron-icon"></ion-icon>
+        </div>
+        <div class="info-card-content" *ngIf="expandedBox === 'services'">
+          <p class="service-description">
+            FreelanceHub propose une gamme complete de services pour connecter les talents freelances avec les entreprises et particuliers.
+            Notre plateforme facilite la mise en relation, la gestion de projets et le suivi des collaborations.
+          </p>
+          <div class="service-highlights">
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Mise en relation qualifiee</span>
+            </div>
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Gestion de projets simplifiee</span>
+            </div>
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Paiement securise</span>
+            </div>
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Support dedie 7j/7</span>
+            </div>
+          </div>
+          <div class="read-more-container">
+            <ion-button fill="clear" class="read-more-btn" (click)="redirectToLogin($event)">
+              Lire plus
+              <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" [class.expanded]="expandedBox === 'products'">
+        <div class="info-card-header" (click)="toggleBox('products')">
+          <div class="info-icon-wrapper">
+            <ion-icon name="cube-outline"></ion-icon>
+          </div>
+          <h3>Nos produits</h3>
+          <ion-icon [name]="expandedBox === 'products' ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron-icon"></ion-icon>
+        </div>
+        <div class="info-card-content" *ngIf="expandedBox === 'products'">
+          <p class="product-description">
+            Decouvrez notre marketplace de produits numeriques : templates, kits de demarrage, plugins et ressources
+            pretes a l'emploi pour accelerer vos projets.
+          </p>
+          <div class="product-categories">
+            <span class="product-tag">Templates web</span>
+            <span class="product-tag">Starter kits</span>
+            <span class="product-tag">Plugins</span>
+            <span class="product-tag">Design systems</span>
+            <span class="product-tag">Formations</span>
+            <span class="product-tag">E-books</span>
+          </div>
+          <div class="read-more-container">
+            <ion-button fill="clear" class="read-more-btn" (click)="redirectToLogin($event)">
+              Lire plus
+              <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="services-section">
-    <div class="section-header">
-      <h2>Services <span class="highlight">offerts</span></h2>
-    </div>
-
-    <div class="services-grid">
-      <ion-card class="service-card" *ngFor="let service of services">
+  <section class="cta-section">
+    <div class="cta-shell">
+      <ion-card class="cta-card">
         <ion-card-content>
-          <div class="service-top">
-            <div class="service-icon">
-              <ion-icon [name]="service.icon"></ion-icon>
-            </div>
-            <span class="service-label">{{ service.label }}</span>
-          </div>
-          <h3>{{ service.title }}</h3>
-          <p>{{ service.description }}</p>
-          <div class="service-points">
-            <span class="service-point" *ngFor="let detail of service.details">{{ detail }}</span>
+          <span class="cta-eyebrow">Demarrez maintenant</span>
+          <h2>
+            Pret a donner vie a votre
+            <span class="highlight">prochain projet</span> ?
+          </h2>
+          <p>
+            Creez votre compte, publiez un besoin ou rejoignez la plateforme comme freelance en quelques clics.
+          </p>
+
+          <div class="cta-buttons single">
+            <ion-button class="cta-btn primary" routerLink="/signin" size="large">
+              <ion-icon name="person-add-outline" slot="start"></ion-icon>
+              Créer compte
+              <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+            </ion-button>
           </div>
         </ion-card-content>
       </ion-card>
     </div>
   </section>
-
- 
 </ion-content>

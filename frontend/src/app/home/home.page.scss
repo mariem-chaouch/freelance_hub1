@@ -242,36 +242,6 @@ ion-header {
   }
 }
 
-.hero-insights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-bottom: 24px;
-
-  @media (min-width: 992px) {
-    justify-content: flex-start;
-  }
-}
-
-.hero-insight {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(127, 185, 232, 0.22);
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-
-  ion-icon {
-    color: var(--primary-blue);
-    font-size: 16px;
-  }
-}
-
 .stats-banner-centered {
   display: flex;
   justify-content: center;

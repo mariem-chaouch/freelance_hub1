@@ -10,6 +10,12 @@ export interface HomeCategoryDto {
   count: number;
 }
 
+export interface HomeStatsDto {
+  freelancers: number;
+  clients: number;
+  products: number;
+}
+
 export interface HomeOfferDto {
   id: string;
   title: string;
@@ -33,6 +39,7 @@ export interface HomeProposalDto {
 }
 
 export interface HomeDataResponse {
+  stats: HomeStatsDto;
   categories: HomeCategoryDto[];
   offers: HomeOfferDto[];
   proposals: HomeProposalDto[];

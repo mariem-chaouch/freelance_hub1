@@ -123,7 +123,7 @@ export class ConversationPage implements OnDestroy {
     route: string;
     activePrefixes: string[];
   }> = [
-    { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/services'] },
+    { label: 'Services', icon: 'briefcase-outline', route: '/gigs', activePrefixes: ['/gigs'] },
     { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },

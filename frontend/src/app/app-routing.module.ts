@@ -19,6 +19,11 @@ const routes: Routes = [
     loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
   },
   {
+    path: 'gigs',
+    canActivate: [AuthGuard],
+    loadChildren: () => import('./gigs/gigs.module').then((m) => m.GigsPageModule)
+  },
+  {
     path: 'login',
     component: LoginComponent
   },
@@ -28,12 +33,12 @@ const routes: Routes = [
   },
   {
     path: 'categories',
-    redirectTo: 'home/gigs',
+    redirectTo: 'gigs',
     pathMatch: 'full'
   },
   {
     path: 'category/:id',
-    redirectTo: 'home/gigs'
+    redirectTo: 'gigs'
   },
   {
     path: 'freelancers',
@@ -66,12 +71,12 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    redirectTo: 'home/gigs',
+    redirectTo: 'gigs',
     pathMatch: 'full'
   },
   {
     path: 'project/:id',
-    redirectTo: 'home/gigs'
+    redirectTo: 'gigs'
   },
   {
     path: 'about',
