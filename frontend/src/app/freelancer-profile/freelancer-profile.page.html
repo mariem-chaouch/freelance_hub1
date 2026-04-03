@@ -116,14 +116,16 @@
             <ion-card
               *ngFor="let item of currentFreelancer.portfolio"
               class="portfolio-item-card"
-              [button]="!!item.url"
-              (click)="item.url && openPortfolioLink(item.url)"
+              [button]="true"
+              (click)="openPortfolioProject(item)"
             >
               <div class="portfolio-image-container">
                 <img [src]="item.image" [alt]="item.title" class="portfolio-image">
                 <div class="portfolio-overlay">
                   <span class="portfolio-title">{{ item.title }}</span>
-                  <span class="portfolio-category">{{ item.url }}</span>
+                  <span class="portfolio-category">
+                    {{ item.price ? (item.price | number:'1.0-0') + ' EUR' : (item.tags[0] || 'Voir les details') }}
+                  </span>
                 </div>
               </div>
             </ion-card>

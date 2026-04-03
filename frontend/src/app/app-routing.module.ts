@@ -60,6 +60,24 @@ const routes: Routes = [
       import('./client-profile/client-profile.module').then((m) => m.ClientProfilePageModule)
   },
   {
+    path: 'client-offers',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./client-offers/client-offers.module').then((m) => m.ClientOffersPageModule)
+  },
+  {
+    path: 'client-offers/:id',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./client-offer-detail/client-offer-detail.module').then((m) => m.ClientOfferDetailPageModule)
+  },
+  {
+    path: 'project-detail/:source/:id',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./project-detail/project-detail.module').then((m) => m.ProjectDetailPageModule)
+  },
+  {
     path: 'messages',
     canActivate: [AuthGuard],
     loadChildren: () => import('./messages/messages.module').then((m) => m.MessagesPageModule),

@@ -4,6 +4,7 @@ from .feedback import Feedback
 from .freelancer_profile import FreelancerProfile
 from .gig import Gig
 from .message import Message
+from .notification import Notification
 from .offer import Offer
 from .product import Product
 from .proposal import Proposal
@@ -18,6 +19,7 @@ __all__ = [
     "Gig",
     "LastMessage",
     "Message",
+    "Notification",
     "Offer",
     "Product",
     "Proposal",

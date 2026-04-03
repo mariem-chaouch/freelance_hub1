@@ -60,6 +60,14 @@ export class ClientProfilePage {
     void this.authService.logout().then(() => this.router.navigateByUrl('/login', { replaceUrl: true }));
   }
 
+  openOfferProject(offerId: string): void {
+    void this.router.navigate(['/project-detail', 'offer', offerId]);
+  }
+
+  openOffersWorkspace(): void {
+    void this.router.navigate(['/client-offers']);
+  }
+
   private loadProfile(): void {
     this.isLoading = true;
     this.errorMessage = '';

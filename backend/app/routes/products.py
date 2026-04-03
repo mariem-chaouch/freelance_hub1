@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from flask import Blueprint, jsonify
+from mongoengine.errors import ValidationError
 
 from ..models import Feedback, Product, Purchase
 
@@ -76,3 +77,16 @@ def list_products():
         product["isPopular"] = product["id"] in popular_ids
 
     return jsonify(products=serialized_products), 200
+
+
+@products_bp.get("/<product_id>")
+def get_product_detail(product_id: str):
+    try:
+        product = Product.objects(id=product_id).first()
+    except ValidationError:
+        product = None
+
+    if not product:
+        return jsonify(message="Product not found"), 404
+
+    return jsonify(project=_serialize_product(product)), 200

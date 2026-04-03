@@ -339,7 +339,7 @@ export class StorePage implements OnInit {
   }
 
   viewProductDetails(product: Product) {
-    this.router.navigate(['/product', product.id]);
+    void this.router.navigate(['/project-detail', 'product', product.id]);
   }
 
   getCategoryIcon(category: string): string {

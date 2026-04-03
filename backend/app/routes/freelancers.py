@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 from mongoengine.errors import ValidationError
 
+from ..notifications import create_notification
 from ..models import Feedback, FreelancerProfile, Gig, Product, User
 
 
@@ -136,6 +137,42 @@ def get_freelancer(user_id: str):
     return jsonify(freelancer=_serialize_freelancer(user, profile, include_details=True)), 200
 
 
+@freelancers_bp.get("/gigs/<gig_id>")
+def get_gig_detail(gig_id: str):
+    identity = _get_request_identity()
+
+    try:
+        gig = Gig.objects(id=gig_id).first()
+    except ValidationError:
+        gig = None
+
+    if not gig:
+        return jsonify(message="Gig not found"), 404
+
+    freelancer = gig.freelancer_id
+    profile = FreelancerProfile.objects(user_id=freelancer).first() if freelancer else None
+
+    if not freelancer or not (_is_publicly_visible(freelancer, profile) or _is_owner(freelancer, identity)):
+        return jsonify(message="Gig not found"), 404
+
+    return jsonify(
+        project={
+            "id": str(gig.id),
+            "title": gig.title,
+            "description": gig.description,
+            "price": gig.price,
+            "tags": gig.tags or [],
+            "status": gig.status,
+            "createdAt": gig.createdAt.isoformat() if gig.createdAt else None,
+            "updatedAt": gig.updatedAt.isoformat() if gig.updatedAt else None,
+            "freelancerId": str(freelancer.id),
+            "freelancerName": freelancer.full_name,
+            "skills": profile.skills if profile else [],
+            "validationStatus": profile.validationStatus if profile else None,
+        }
+    ), 200
+
+
 @freelancers_bp.post("/<user_id>/reviews")
 @jwt_required()
 def create_or_update_review(user_id: str):
@@ -178,5 +215,13 @@ def create_or_update_review(user_id: str):
             target_user_id=freelancer,
             comment=comment,
         ).save()
+
+    create_notification(
+        freelancer,
+        "feedback_received",
+        "Nouveau feedback client",
+        f"{current_user.full_name} a laisse un feedback sur votre profil freelance.",
+        f"/freelancer-profile/{freelancer.id}",
+    )
 
     return jsonify(review=_serialize_feedback(review)), 201

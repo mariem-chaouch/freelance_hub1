@@ -82,6 +82,14 @@
       </ion-card-content>
     </ion-card>
 
+    <ion-card class="section-card">
+      <ion-card-content>
+        <ion-button expand="block" class="workspace-btn" (click)="openOffersWorkspace()">
+          Gerer toutes mes offres
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
     <div *ngIf="selectedTab === 'overview'">
       <ion-card class="section-card">
         <ion-card-header>
@@ -117,7 +125,7 @@
         </ion-card-header>
         <ion-card-content>
           <div class="activity-list" *ngIf="currentClient.recentOffers.length; else emptyOffers">
-            <div class="activity-item" *ngFor="let offer of currentClient.recentOffers">
+            <div class="activity-item clickable" *ngFor="let offer of currentClient.recentOffers" (click)="openOfferProject(offer.id)">
               <div>
                 <div class="activity-title">{{ offer.title }}</div>
                 <div class="activity-meta">{{ offer.status }} · {{ offer.budget }} EUR</div>
