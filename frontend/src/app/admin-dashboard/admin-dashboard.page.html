@@ -1,0 +1,379 @@
+﻿
+<ion-header translucent="true">
+  <ion-toolbar class="premium-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="premium-title">
+        <span class="premium-title__mark">
+          <ion-icon name="sparkles-outline"></ion-icon>
+        </span>
+        <div class="premium-title__copy">
+          <strong>Admin Dashboard</strong>
+          <span>Supervision et moderation</span>
+        </div>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="header-icon-btn" fill="clear" (click)="loadDashboard()" [disabled]="isLoading || isSaving" aria-label="Actualiser">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button class="header-icon-btn logout-btn" fill="clear" (click)="logout()" aria-label="Quitter">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-dashboard-page">
+  <div class="admin-shell">
+    <div class="info-banner error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <section class="skeleton-shell" *ngIf="isLoading">
+      <div class="skeleton-card skeleton-hero">
+        <ion-skeleton-text animated style="width: 160px;"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 72%; height: 32px;"></ion-skeleton-text>
+        <div class="skeleton-metrics">
+          <ion-skeleton-text animated *ngFor="let _ of [1,2,3,4,5,6]"></ion-skeleton-text>
+        </div>
+      </div>
+      <div class="skeleton-card skeleton-toolbar">
+        <ion-skeleton-text animated *ngFor="let _ of [1,2,3,4]"></ion-skeleton-text>
+      </div>
+      <div class="skeleton-list">
+        <div class="skeleton-card" *ngFor="let _ of [1,2,3]">
+          <ion-skeleton-text animated style="width: 48%; height: 20px;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 82%;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 68%;"></ion-skeleton-text>
+        </div>
+      </div>
+    </section>
+
+    <ng-container *ngIf="!isLoading && stats">
+      <section class="hero-card dense-summary">
+        <div class="dense-summary-head">
+          <div>
+            <p class="eyebrow">Admin console</p>
+            <h1>Tableau de supervision</h1>
+          </div>
+          <div class="dense-badge">FreelanceHub</div>
+        </div>
+        <div class="dense-metrics">
+          <div class="dense-metric">
+            <span class="dense-metric-icon"><ion-icon name="person-circle-outline"></ion-icon></span>
+            <span class="dense-metric-value">{{ stats.pendingFreelancers }}</span>
+            <span class="dense-metric-label">Freelancers en attente</span>
+          </div>
+          <div class="dense-metric">
+            <span class="dense-metric-icon"><ion-icon name="briefcase-outline"></ion-icon></span>
+            <span class="dense-metric-value">{{ stats.pendingGigs }}</span>
+            <span class="dense-metric-label">Gigs en attente</span>
+          </div>
+          <div class="dense-metric">
+            <span class="dense-metric-icon"><ion-icon name="cube-outline"></ion-icon></span>
+            <span class="dense-metric-value">{{ stats.pendingProducts }}</span>
+            <span class="dense-metric-label">Produits en attente</span>
+          </div>
+          <div class="dense-metric">
+            <span class="dense-metric-icon"><ion-icon name="flag-outline"></ion-icon></span>
+            <span class="dense-metric-value">{{ stats.openReports }}</span>
+            <span class="dense-metric-label">Signalements ouverts</span>
+          </div>
+          <div class="dense-metric">
+            <span class="dense-metric-icon"><ion-icon name="folder-open-outline"></ion-icon></span>
+            <span class="dense-metric-value">{{ stats.categories }}</span>
+            <span class="dense-metric-label">Categories</span>
+          </div>
+          <div class="dense-metric">
+            <span class="dense-metric-icon"><ion-icon name="pricetags-outline"></ion-icon></span>
+            <span class="dense-metric-value">{{ stats.tags }}</span>
+            <span class="dense-metric-label">Tags</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-surface">
+        <ion-card class="tabs-card">
+          <ion-card-content>
+            <section class="section-tabs">
+              <button *ngFor="let section of sections" [class.active]="selectedSection === section" (click)="selectSection(section)">
+                <ion-icon class="tab-icon" [name]="getSectionIcon(section)"></ion-icon>
+                <span class="tab-label">{{ getSectionLabel(section) }}</span>
+                <span class="tab-count" *ngIf="section !== 'overview'">{{ getSectionCount(section) }}</span>
+              </button>
+            </section>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="filters-card">
+          <ion-card-content>
+            <section class="toolbar-card">
+              <div class="filter-field search-field">
+                <span class="field-label">Recherche</span>
+                <div class="search-input-row">
+                  <span class="search-input-icon" aria-hidden="true">
+                    <ion-icon name="search-outline"></ion-icon>
+                  </span>
+                  <ion-item lines="none">
+                    <ion-input
+                      [id]="searchInputId"
+                      [(ngModel)]="liveSearchQuery"
+                      (ionInput)="onSearchChange()"
+                      [placeholder]="getSearchPlaceholder()"
+                    ></ion-input>
+                  </ion-item>
+                  <ion-button *ngIf="liveSearchQuery" fill="clear" class="search-clear-btn" (click)="clearSearch()" aria-label="Effacer la recherche">
+                    <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+                  </ion-button>
+                  <span class="search-shortcut" aria-hidden="true">Ctrl K</span>
+                </div>
+              </div>
+              <div class="filter-field">
+                <span class="field-label">Statut</span>
+                <ion-item lines="none">
+                  <ion-select [(ngModel)]="selectedStatusFilter" (ionChange)="onStatusFilterChange()" interface="popover" placeholder="Tous">
+                    <ion-select-option *ngFor="let status of statusFilters" [value]="status">{{ status }}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </div>
+            </section>
+          </ion-card-content>
+        </ion-card>
+      </section>
+
+      <section class="section-toolbar" *ngIf="selectedSection !== 'overview' && selectedSection !== 'taxonomy'">
+        <div class="section-toolbar__title">
+          <span class="section-toolbar__badge"><ion-icon [name]="getSectionIcon(selectedSection)"></ion-icon></span>
+          <strong>{{ getSectionLabel(selectedSection) }}</strong>
+          <span>{{ getSectionCount(selectedSection) }} resultats</span>
+        </div>
+        <div class="section-toolbar__pager">
+          <span>{{ getPageRangeLabel(selectedSection) }}</span>
+          <ion-button size="small" fill="outline" (click)="changePage(selectedSection, -1)" [disabled]="getSectionPage(selectedSection) <= 1">Precedent</ion-button>
+          <ion-button size="small" fill="outline" (click)="changePage(selectedSection, 1)" [disabled]="getSectionPage(selectedSection) >= getSectionTotalPages(selectedSection)">Suivant</ion-button>
+        </div>
+      </section>
+      <section *ngIf="selectedSection === 'overview'" class="overview-grid dense-grid">
+        <ion-card class="summary-card metric-card"><ion-card-content>
+          <h3 class="card-title with-icon"><ion-icon name="flash-outline"></ion-icon><span>A traiter maintenant</span></h3>
+          <div class="summary-line"><span>Freelancers a valider</span><strong>{{ pendingFreelancers.length }}</strong></div>
+          <div class="summary-line"><span>Gigs en attente</span><strong>{{ pendingGigs.length }}</strong></div>
+          <div class="summary-line"><span>Produits en attente</span><strong>{{ pendingProducts.length }}</strong></div>
+          <div class="summary-line"><span>Signalements ouverts</span><strong>{{ openReports.length }}</strong></div>
+        </ion-card-content></ion-card>
+        <ion-card class="summary-card metric-card"><ion-card-content>
+          <h3 class="card-title with-icon"><ion-icon name="grid-outline"></ion-icon><span>Structure catalogue</span></h3>
+          <div class="summary-line"><span>Categories</span><strong>{{ stats.categories }}</strong></div>
+          <div class="summary-line"><span>Tags</span><strong>{{ stats.tags }}</strong></div>
+          <div class="summary-line"><span>Freelancers total</span><strong>{{ freelancers.length }}</strong></div>
+          <div class="summary-line"><span>Produits total</span><strong>{{ products.length }}</strong></div>
+        </ion-card-content></ion-card>
+      </section>
+      <section *ngIf="selectedSection === 'freelancers'" class="list-section">
+        <div class="desktop-table">
+          <div class="desktop-table__head desktop-table__row">
+            <button class="desktop-sort" (click)="toggleSort('freelancers', 'fullName')"><span class="desktop-col"><ion-icon name="person-outline"></ion-icon><span>Freelancer</span></span><span class="sort-indicator">{{ getSortDirection('freelancers', 'fullName') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('freelancers', 'validationStatus')"><span class="desktop-col"><ion-icon name="shield-checkmark-outline"></ion-icon><span>Validation</span></span><span class="sort-indicator">{{ getSortDirection('freelancers', 'validationStatus') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('freelancers', 'accountStatus')"><span class="desktop-col"><ion-icon name="lock-closed-outline"></ion-icon><span>Compte</span></span><span class="sort-indicator">{{ getSortDirection('freelancers', 'accountStatus') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('freelancers', 'gigsCount')"><span class="desktop-col"><ion-icon name="stats-chart-outline"></ion-icon><span>Activite</span></span><span class="sort-indicator">{{ getSortDirection('freelancers', 'gigsCount') === 'desc' ? '↓' : '↑' }}</span></button>
+            <span class="desktop-col"><ion-icon name="flash-outline"></ion-icon><span>Actions</span></span>
+          </div>
+          <div class="desktop-table__body">
+            <div class="desktop-table__row" *ngFor="let item of paginatedFreelancers">
+              <div class="table-cell-main">
+                <strong>{{ item.fullName }}</strong>
+                <small>{{ item.email }}</small>
+              </div>
+              <span class="status-pill" [ngClass]="getStatusClass(item.validationStatus)">{{ getStatusLabel(item.validationStatus) }}</span>
+              <span class="status-pill secondary" [ngClass]="getStatusClass(item.accountStatus)">{{ getStatusLabel(item.accountStatus) }}</span>
+              <span class="table-compact-meta">Gigs {{ item.gigsCount }} · Produits {{ item.productsCount }}</span>
+              <div class="table-actions">
+                <ion-button size="small" class="action-btn primary" (click)="updateFreelancerStatus(item.id, 'approved')">Approuver</ion-button>
+                <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateFreelancerStatus(item.id, 'pending')">Attente</ion-button>
+                <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateFreelancerStatus(item.id, 'rejected')">Rejeter</ion-button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ion-card class="empty-state-card" *ngIf="!filteredFreelancers.length"><ion-card-content><ion-icon name="search-outline"></ion-icon><strong>Aucun freelancer trouve</strong><p>Essaie une autre recherche ou un autre filtre.</p></ion-card-content></ion-card>
+        <ion-card *ngFor="let item of paginatedFreelancers" class="admin-item-card data-card mobile-card"><ion-card-content>
+          <div class="table-like-head">
+            <div class="table-main">
+              <h3 class="with-icon"><ion-icon name="person-outline"></ion-icon><span>{{ item.fullName }}</span></h3>
+              <p>{{ item.email }}</p>
+            </div>
+            <div class="table-meta">
+              <span class="status-pill" [ngClass]="getStatusClass(item.validationStatus)">{{ getStatusLabel(item.validationStatus) }}</span>
+              <span class="status-pill secondary" [ngClass]="getStatusClass(item.accountStatus)">{{ getStatusLabel(item.accountStatus) }}</span>
+              <span class="meta-cell">Gigs {{ item.gigsCount }}</span>
+              <span class="meta-cell">Produits {{ item.productsCount }}</span>
+            </div>
+          </div>
+          <p class="muted-copy dense-copy">{{ item.bio || 'Aucune bio fournie.' }}</p>
+          <div class="action-row"><ion-button size="small" class="action-btn primary" (click)="updateFreelancerStatus(item.id, 'approved')">Approuver</ion-button><ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateFreelancerStatus(item.id, 'pending')">Attente</ion-button><ion-button size="small" class="action-btn danger" fill="outline" (click)="updateFreelancerStatus(item.id, 'rejected')">Rejeter</ion-button></div>
+        </ion-card-content></ion-card>
+      </section>
+      <section *ngIf="selectedSection === 'gigs'" class="list-section">
+        <div class="desktop-table">
+          <div class="desktop-table__head desktop-table__row">
+            <button class="desktop-sort" (click)="toggleSort('gigs', 'title')"><span class="desktop-col"><ion-icon name="briefcase-outline"></ion-icon><span>Gig</span></span><span class="sort-indicator">{{ getSortDirection('gigs', 'title') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('gigs', 'freelancerName')"><span class="desktop-col"><ion-icon name="person-outline"></ion-icon><span>Freelancer</span></span><span class="sort-indicator">{{ getSortDirection('gigs', 'freelancerName') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('gigs', 'status')"><span class="desktop-col"><ion-icon name="sparkles-outline"></ion-icon><span>Statut</span></span><span class="sort-indicator">{{ getSortDirection('gigs', 'status') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('gigs', 'price')"><span class="desktop-col"><ion-icon name="pricetag-outline"></ion-icon><span>Meta</span></span><span class="sort-indicator">{{ getSortDirection('gigs', 'price') === 'desc' ? '↓' : '↑' }}</span></button>
+            <span class="desktop-col"><ion-icon name="flash-outline"></ion-icon><span>Actions</span></span>
+          </div>
+          <div class="desktop-table__body">
+            <div class="desktop-table__row" *ngFor="let item of paginatedGigs">
+              <div class="table-cell-main">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.description }}</small>
+              </div>
+              <span class="table-compact-meta">{{ item.freelancerName }}</span>
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+              <span class="table-compact-meta">{{ item.price }} EUR · {{ item.tags.length }} tags</span>
+              <div class="table-actions">
+                <ion-button size="small" class="action-btn primary" (click)="updateGigStatus(item.id, 'approved')">Approuver</ion-button>
+                <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateGigStatus(item.id, 'pending')">Attente</ion-button>
+                <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateGigStatus(item.id, 'rejected')">Rejeter</ion-button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ion-card class="empty-state-card" *ngIf="!filteredGigs.length"><ion-card-content><ion-icon name="search-outline"></ion-icon><strong>Aucun gig trouve</strong><p>Essaie une autre recherche ou un autre filtre.</p></ion-card-content></ion-card>
+        <ion-card *ngFor="let item of paginatedGigs" class="admin-item-card data-card mobile-card"><ion-card-content>
+          <div class="table-like-head">
+            <div class="table-main">
+              <h3 class="with-icon"><ion-icon name="briefcase-outline"></ion-icon><span>{{ item.title }}</span></h3>
+              <p>{{ item.freelancerName }}</p>
+            </div>
+            <div class="table-meta">
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+              <span class="meta-cell">{{ item.price }} EUR</span>
+              <span class="meta-cell">{{ item.categories.length }} categories</span>
+              <span class="meta-cell">{{ item.tags.length }} tags</span>
+            </div>
+          </div>
+          <p class="muted-copy dense-copy">{{ item.description }}</p>
+          <div class="action-row"><ion-button size="small" class="action-btn primary" (click)="updateGigStatus(item.id, 'approved')">Approuver</ion-button><ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateGigStatus(item.id, 'pending')">Attente</ion-button><ion-button size="small" class="action-btn danger" fill="outline" (click)="updateGigStatus(item.id, 'rejected')">Rejeter</ion-button></div>
+        </ion-card-content></ion-card>
+      </section>
+
+      <section *ngIf="selectedSection === 'products'" class="list-section">
+        <div class="desktop-table">
+          <div class="desktop-table__head desktop-table__row">
+            <button class="desktop-sort" (click)="toggleSort('products', 'title')"><span class="desktop-col"><ion-icon name="cube-outline"></ion-icon><span>Produit</span></span><span class="sort-indicator">{{ getSortDirection('products', 'title') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('products', 'freelancerName')"><span class="desktop-col"><ion-icon name="person-outline"></ion-icon><span>Freelancer</span></span><span class="sort-indicator">{{ getSortDirection('products', 'freelancerName') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('products', 'status')"><span class="desktop-col"><ion-icon name="sparkles-outline"></ion-icon><span>Statut</span></span><span class="sort-indicator">{{ getSortDirection('products', 'status') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('products', 'price')"><span class="desktop-col"><ion-icon name="layers-outline"></ion-icon><span>Meta</span></span><span class="sort-indicator">{{ getSortDirection('products', 'price') === 'desc' ? '↓' : '↑' }}</span></button>
+            <span class="desktop-col"><ion-icon name="flash-outline"></ion-icon><span>Actions</span></span>
+          </div>
+          <div class="desktop-table__body">
+            <div class="desktop-table__row" *ngFor="let item of paginatedProducts">
+              <div class="table-cell-main">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.description }}</small>
+              </div>
+              <span class="table-compact-meta">{{ item.freelancerName }} · {{ item.version }}</span>
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+              <span class="table-compact-meta">{{ item.price }} EUR · {{ item.license }}</span>
+              <div class="table-actions">
+                <ion-button size="small" class="action-btn primary" (click)="updateProductStatus(item.id, 'approved')">Approuver</ion-button>
+                <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateProductStatus(item.id, 'pending')">Attente</ion-button>
+                <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateProductStatus(item.id, 'rejected')">Rejeter</ion-button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ion-card class="empty-state-card" *ngIf="!filteredProducts.length"><ion-card-content><ion-icon name="search-outline"></ion-icon><strong>Aucun produit trouve</strong><p>Essaie une autre recherche ou un autre filtre.</p></ion-card-content></ion-card>
+        <ion-card *ngFor="let item of paginatedProducts" class="admin-item-card data-card mobile-card"><ion-card-content>
+          <div class="table-like-head">
+            <div class="table-main">
+              <h3 class="with-icon"><ion-icon name="cube-outline"></ion-icon><span>{{ item.title }}</span></h3>
+              <p>{{ item.freelancerName }} · {{ item.version }}</p>
+            </div>
+            <div class="table-meta">
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+              <span class="meta-cell">{{ item.price }} EUR</span>
+              <span class="meta-cell">{{ item.license }}</span>
+              <span class="meta-cell">{{ item.tags.length }} tags</span>
+            </div>
+          </div>
+          <p class="muted-copy dense-copy">{{ item.description }}</p>
+          <div class="action-row"><ion-button size="small" class="action-btn primary" (click)="updateProductStatus(item.id, 'approved')">Approuver</ion-button><ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateProductStatus(item.id, 'pending')">Attente</ion-button><ion-button size="small" class="action-btn danger" fill="outline" (click)="updateProductStatus(item.id, 'rejected')">Rejeter</ion-button></div>
+        </ion-card-content></ion-card>
+      </section>
+      <section *ngIf="selectedSection === 'taxonomy'" class="taxonomy-grid">
+        <ion-card class="form-card data-card"><ion-card-content>
+          <h3 class="card-title with-icon"><ion-icon name="folder-open-outline"></ion-icon><span>Categorie</span></h3>
+          <ion-item lines="none"><ion-input [(ngModel)]="categoryName" label="Nom" labelPlacement="stacked"></ion-input></ion-item>
+          <ion-item lines="none"><ion-textarea [(ngModel)]="categoryDescription" label="Description" labelPlacement="stacked"></ion-textarea></ion-item>
+          <div class="action-row"><ion-button class="action-btn primary" (click)="saveCategory()">Enregistrer</ion-button></div>
+        </ion-card-content></ion-card>
+        <ion-card class="form-card data-card"><ion-card-content>
+          <h3 class="card-title with-icon"><ion-icon name="pricetags-outline"></ion-icon><span>Tags</span></h3>
+          <ion-item lines="none"><ion-input [(ngModel)]="tagSource" label="Tag source" labelPlacement="stacked"></ion-input></ion-item>
+          <ion-item lines="none"><ion-input [(ngModel)]="tagTarget" label="Nouveau tag" labelPlacement="stacked"></ion-input></ion-item>
+          <div class="action-row"><ion-button class="action-btn primary" (click)="renameTag()">Renommer</ion-button></div>
+        </ion-card-content></ion-card>
+        <ion-card class="table-card data-card"><ion-card-content>
+          <h3 class="card-title with-icon"><ion-icon name="albums-outline"></ion-icon><span>Categories existantes</span></h3>
+          <div class="table-row dense-row" *ngFor="let item of paginatedTaxonomyCategories"><div><strong>{{ item.name }}</strong><p>{{ item.description || 'Sans description.' }}</p></div><div class="table-actions"><span class="meta-cell">{{ item.usageCount }} usages</span><ion-button size="small" fill="clear" (click)="editCategory(item)">Editer</ion-button><ion-button size="small" color="danger" fill="clear" (click)="deleteCategory(item.id)">Supprimer</ion-button></div></div>
+          <div class="inline-empty-state" *ngIf="!filteredCategories.length">Aucune categorie ne correspond aux filtres.</div>
+        </ion-card-content></ion-card>
+        <ion-card class="table-card data-card"><ion-card-content>
+          <h3 class="card-title with-icon"><ion-icon name="bookmark-outline"></ion-icon><span>Tags existants</span></h3>
+          <div class="table-row compact dense-row" *ngFor="let item of paginatedTaxonomyTags"><strong>#{{ item.name }}</strong><div class="table-actions"><span class="meta-cell">{{ item.usageCount }} usages</span><ion-button size="small" color="danger" fill="clear" (click)="deleteTag(item.name)">Supprimer</ion-button></div></div>
+          <div class="inline-empty-state" *ngIf="!filteredTags.length">Aucun tag ne correspond aux filtres.</div>
+        </ion-card-content></ion-card>
+      </section>
+      <section *ngIf="selectedSection === 'reports'" class="list-section">
+        <div class="desktop-table">
+          <div class="desktop-table__head desktop-table__row">
+            <button class="desktop-sort" (click)="toggleSort('reports', 'targetLabel')"><span class="desktop-col"><ion-icon name="flag-outline"></ion-icon><span>Cible</span></span><span class="sort-indicator">{{ getSortDirection('reports', 'targetLabel') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('reports', 'targetType')"><span class="desktop-col"><ion-icon name="apps-outline"></ion-icon><span>Type</span></span><span class="sort-indicator">{{ getSortDirection('reports', 'targetType') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('reports', 'status')"><span class="desktop-col"><ion-icon name="sparkles-outline"></ion-icon><span>Statut</span></span><span class="sort-indicator">{{ getSortDirection('reports', 'status') === 'desc' ? '↓' : '↑' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('reports', 'reporterName')"><span class="desktop-col"><ion-icon name="person-circle-outline"></ion-icon><span>Reporteur</span></span><span class="sort-indicator">{{ getSortDirection('reports', 'reporterName') === 'desc' ? '↓' : '↑' }}</span></button>
+            <span class="desktop-col"><ion-icon name="flash-outline"></ion-icon><span>Actions</span></span>
+          </div>
+          <div class="desktop-table__body">
+            <div class="desktop-table__row" *ngFor="let item of paginatedReports">
+              <div class="table-cell-main">
+                <strong>{{ item.targetLabel }}</strong>
+                <small>{{ item.reason }}</small>
+              </div>
+              <span class="table-compact-meta">{{ item.targetType }}</span>
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+              <span class="table-compact-meta">{{ item.reporterName }}</span>
+              <div class="table-actions report-actions">
+                <ion-item class="report-note-field desktop-only-field" lines="none">
+                  <ion-textarea [(ngModel)]="reportNoteById[item.id]" autoGrow="true" placeholder="Note admin"></ion-textarea>
+                </ion-item>
+                <div class="report-actions__buttons">
+                  <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateReportStatus(item.id, 'reviewing')">En revue</ion-button>
+                  <ion-button size="small" class="action-btn primary" (click)="updateReportStatus(item.id, 'resolved')">Resoudre</ion-button>
+                  <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateReportStatus(item.id, 'dismissed')">Ignorer</ion-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ion-card class="empty-state-card" *ngIf="!filteredReports.length"><ion-card-content><ion-icon name="search-outline"></ion-icon><strong>Aucun signalement trouve</strong><p>Essaie une autre recherche ou un autre filtre.</p></ion-card-content></ion-card>
+        <ion-card *ngFor="let item of paginatedReports" class="admin-item-card data-card mobile-card"><ion-card-content>
+          <div class="table-like-head">
+            <div class="table-main">
+              <h3 class="with-icon"><ion-icon name="flag-outline"></ion-icon><span>{{ item.targetLabel }}</span></h3>
+              <p>{{ item.targetType }} · Signale par {{ item.reporterName }}</p>
+            </div>
+            <div class="table-meta">
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+            </div>
+          </div>
+          <p class="muted-copy dense-copy">{{ item.reason }}</p>
+          <ion-item lines="none"><ion-textarea [(ngModel)]="reportNoteById[item.id]" label="Note admin" labelPlacement="stacked"></ion-textarea></ion-item>
+          <div class="action-row"><ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateReportStatus(item.id, 'reviewing')">En revue</ion-button><ion-button size="small" class="action-btn primary" (click)="updateReportStatus(item.id, 'resolved')">Resoudre</ion-button><ion-button size="small" class="action-btn danger" fill="outline" (click)="updateReportStatus(item.id, 'dismissed')">Ignorer</ion-button></div>
+        </ion-card-content></ion-card>
+      </section>
+    </ng-container>
+  </div>
+</ion-content>
+

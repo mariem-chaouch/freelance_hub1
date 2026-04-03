@@ -148,14 +148,32 @@ export class FreelancerProfilePage {
 
   private loadFreelancer(): void {
     const freelancerId = this.route.snapshot.paramMap.get('id') ?? '';
+    const currentUser = this.authService.currentUserSnapshot();
     this.isLoading = true;
     this.errorMessage = '';
 
     if (!freelancerId) {
-      this.loadFirstAvailableFreelancer();
+      if (currentUser?.role === 'freelancer' && currentUser.id) {
+        this.loadFreelancerById(currentUser.id);
+        return;
+      }
+
+      if (currentUser?.role === 'client') {
+        void this.router.navigateByUrl('/client-profile', { replaceUrl: true });
+        this.isLoading = false;
+        return;
+      }
+
+      this.errorMessage = 'Profil introuvable.';
+      this.freelancer = null;
+      this.isLoading = false;
       return;
     }
 
+    this.loadFreelancerById(freelancerId);
+  }
+
+  private loadFreelancerById(freelancerId: string): void {
     this.freelancersService
       .getFreelancer(freelancerId)
       .pipe(finalize(() => (this.isLoading = false)))
@@ -163,28 +181,6 @@ export class FreelancerProfilePage {
         next: ({ freelancer }) => {
           this.freelancer = this.toViewModel(freelancer);
           this.syncOwnProfileState();
-        },
-        error: () => {
-          this.loadFirstAvailableFreelancer();
-        },
-      });
-  }
-
-  private loadFirstAvailableFreelancer(): void {
-    this.freelancersService
-      .getFreelancers()
-      .pipe(finalize(() => (this.isLoading = false)))
-      .subscribe({
-        next: ({ freelancers }) => {
-          if (!freelancers.length) {
-            this.errorMessage = 'Aucun freelance disponible.';
-            this.freelancer = null;
-            return;
-          }
-
-          this.freelancer = this.toViewModel(freelancers[0]);
-          this.syncOwnProfileState();
-          this.errorMessage = '';
         },
         error: (error) => {
           this.errorMessage = error?.error?.message || 'Impossible de charger le profil.';
@@ -213,7 +209,7 @@ export class FreelancerProfilePage {
         id: index + 1,
         title: item.title,
         url: item.url,
-        image: `https://picsum.photos/600/400?random=${index + 1}`,
+        image:'https://i.pravatar.cc/120?img=11',
       })),
       reviewsData: (freelancer.reviews || []).map((review) => ({
         id: review.id,

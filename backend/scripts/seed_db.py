@@ -20,6 +20,7 @@ from app.models import (
     Product,
     Proposal,
     Purchase,
+    Report,
     User,
 )
 
@@ -120,6 +121,18 @@ def seed():
             status="approved",
         ).save()
 
+    gig_pending = Gig.objects(title="Audit UX complet pour application SaaS").first()
+    if not gig_pending:
+        gig_pending = Gig(
+            freelancer_id=freelancer_one,
+            title="Audit UX complet pour application SaaS",
+            description="Je livre un audit ergonomique, heuristique et actionnable pour votre produit.",
+            price=320,
+            tags=["ux", "audit", "saas"],
+            category_ids=[categories["design"]],
+            status="pending",
+        ).save()
+
     offer = Offer.objects(title="Developpement d'une plateforme e-learning").first()
     if not offer:
         offer = Offer(
@@ -154,6 +167,21 @@ def seed():
             tags=["flask", "ionic", "starter-kit"],
             category_ids=[categories["web"], categories["mobile"]],
             status="approved",
+        ).save()
+
+    pending_product = Product.objects(title="UI Kit Admin Angular").first()
+    if not pending_product:
+        pending_product = Product(
+            freelancer_id=freelancer_two,
+            title="UI Kit Admin Angular",
+            description="Bibliotheque de composants et templates pour dashboards admin.",
+            version="0.9.0",
+            license="Commercial",
+            price=79,
+            fileUrl="/files/ui-kit-admin.zip",
+            tags=["angular", "admin", "dashboard"],
+            category_ids=[categories["design"], categories["web"]],
+            status="pending",
         ).save()
 
     conversation = Conversation.objects(proposal_id=proposal).first()
@@ -209,6 +237,26 @@ def seed():
             comment="Produit utile pour demarrer rapidement un projet.",
         ).save()
 
+    if not Report.objects(target_type="gig", target_id=str(gig_pending.id)).first():
+        Report(
+            reporter_id=client,
+            target_type="gig",
+            target_id=str(gig_pending.id),
+            target_label=gig_pending.title,
+            reason="Description trop vague, merci de verifier la qualite avant publication.",
+            status="open",
+        ).save()
+
+    if not Report.objects(target_type="product", target_id=str(pending_product.id)).first():
+        Report(
+            reporter_id=client,
+            target_type="product",
+            target_id=str(pending_product.id),
+            target_label=pending_product.title,
+            reason="Le pack semble reutiliser des assets sans precision de licence.",
+            status="reviewing",
+        ).save()
+
     summary = {
         "users": User.objects.count(),
         "freelancer_profiles": FreelancerProfile.objects.count(),
@@ -221,6 +269,7 @@ def seed():
         "products": Product.objects.count(),
         "purchases": Purchase.objects.count(),
         "feedbacks": Feedback.objects.count(),
+        "reports": Report.objects.count(),
         "admin_email": admin.email,
         "default_password": "123456",
     }
