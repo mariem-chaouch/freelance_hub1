@@ -7,7 +7,6 @@ import {
   HomeDataService,
   HomeProposalDto,
 } from '../services/home-data.service';
-import { NotificationDto, NotificationsService } from '../services/notifications.service';
 import { OfferDto, OffersService } from '../services/offers.service';
 
 @Component({
@@ -17,19 +16,13 @@ import { OfferDto, OffersService } from '../services/offers.service';
   standalone: false,
 })
 export class HomePage {
-  isAuthenticated = false;
-  isProfileMenuOpen = false;
   isScrolled = false;
   isLoading = false;
-  isNotificationsOpen = false;
   errorMessage = '';
-  readonly profileAvatar = 'https://i.pravatar.cc/120?img=11';
-  unreadNotificationsCount = 0;
   showCreateOfferModal = false;
   isCreatingOffer = false;
   currentUserRole = '';
   createOfferErrorMessage = '';
-  notifications: NotificationDto[] = [];
   offerForm = {
     title: '',
     description: '',
@@ -60,46 +53,22 @@ export class HomePage {
     private router: Router,
     private homeDataService: HomeDataService,
     private offersService: OffersService,
-    private notificationsService: NotificationsService,
   ) {}
 
   async ngOnInit(): Promise<void> {
     await this.auth.init();
     this.updateProfileRoute();
-    this.auth.authState().subscribe((isAuthenticated) => {
-      this.isAuthenticated = isAuthenticated;
-    });
     this.auth.currentUserState().subscribe((user) => {
       this.currentUserRole = user?.role || '';
       this.updateProfileRoute();
     });
     this.currentUserRole = this.auth.currentUserSnapshot()?.role || '';
     this.loadHomeData();
-    this.loadNotifications();
   }
 
   onScroll(event: any): void {
     const scrollTop = event.detail.scrollTop;
     this.isScrolled = scrollTop > 50;
-  }
-
-  toggleProfileMenu(): void {
-    this.isProfileMenuOpen = !this.isProfileMenuOpen;
-  }
-
-  closeProfileMenu(): void {
-    this.isProfileMenuOpen = false;
-  }
-
-  goToProfile(): void {
-    this.closeProfileMenu();
-    void this.router.navigateByUrl(this.getProfileRoute());
-  }
-
-  async logout(): Promise<void> {
-    this.closeProfileMenu();
-    await this.auth.logout();
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
@@ -108,32 +77,6 @@ export class HomePage {
 
   navigateTo(route: string): void {
     void this.router.navigateByUrl(route);
-  }
-
-  openNotifications(): void {
-    this.isNotificationsOpen = !this.isNotificationsOpen;
-    if (this.isNotificationsOpen) {
-      this.loadNotifications();
-      if (this.unreadNotificationsCount > 0) {
-        this.notificationsService.markAllAsRead().subscribe({
-          next: () => {
-            this.unreadNotificationsCount = 0;
-            this.notifications = this.notifications.map((item) => ({ ...item, isRead: true }));
-          },
-        });
-      }
-    }
-  }
-
-  closeNotifications(): void {
-    this.isNotificationsOpen = false;
-  }
-
-  openNotification(item: NotificationDto): void {
-    this.closeNotifications();
-    if (item.link) {
-      void this.router.navigateByUrl(item.link);
-    }
   }
 
   get isClient(): boolean {
@@ -266,23 +209,6 @@ export class HomePage {
           this.errorMessage = 'Impossible de charger les donnees de la page d accueil.';
         },
       });
-  }
-
-  private loadNotifications(): void {
-    if (!this.isAuthenticated && !this.auth.currentUserSnapshot()) {
-      return;
-    }
-
-    this.notificationsService.getNotifications().subscribe({
-      next: ({ notifications, unreadCount }) => {
-        this.notifications = notifications;
-        this.unreadNotificationsCount = unreadCount;
-      },
-      error: () => {
-        this.notifications = [];
-        this.unreadNotificationsCount = 0;
-      },
-    });
   }
 
   private updateProfileRoute(): void {

@@ -1,0 +1,16 @@
+<ion-footer class="mobile-bottom-nav">
+  <ion-toolbar>
+    <div class="mobile-bottom-nav-inner">
+      <button
+        type="button"
+        class="nav-item"
+        *ngFor="let item of navItems"
+        [class.active]="isActive(item)"
+        (click)="navigateTo(item.route)"
+      >
+        <ion-icon [name]="item.icon"></ion-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

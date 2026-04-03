@@ -102,7 +102,11 @@ export class WelcomePage {
       .pipe(finalize(() => (this.isLoadingCategories = false)))
       .subscribe({
         next: ({ stats, categories }) => {
-          this.stats = stats;
+          this.stats = {
+            freelancers: stats?.freelancers ?? 0,
+            clients: stats?.clients ?? 0,
+            products: stats?.products ?? 0,
+          };
           this.categories = categories.map((category) => this.mapCategory(category));
         },
         error: (error) => {

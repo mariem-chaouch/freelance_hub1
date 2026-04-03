@@ -1,20 +1,4 @@
-<ion-header>
-  <ion-toolbar class="top-toolbar">
-    <div class="messages-header">
-      <div class="messages-header-main" routerLink="/home">
-        <ion-avatar class="messages-header-avatar">
-          <img src="assets/icon/favicon.png" alt="FreelanceHub">
-        </ion-avatar>
-        <div class="messages-header-copy">
-          <span class="messages-header-title">Messages</span>
-          <span class="messages-header-subtitle">{{ filteredConversations.length }} discussion(s)</span>
-        </div>
-      </div>
-
-      <div class="messages-header-badge">Inbox</div>
-    </div>
-  </ion-toolbar>
-</ion-header>
+<app-auth-shell-header></app-auth-shell-header>
 
 <ion-content>
   <div class="messages-page">
@@ -58,19 +42,4 @@
   </div>
 </ion-content>
 
-<ion-footer class="mobile-bottom-nav">
-  <ion-toolbar>
-    <div class="mobile-bottom-nav-inner">
-      <button
-        type="button"
-        class="nav-item"
-        *ngFor="let item of bottomNavItems"
-        [class.active]="isBottomNavItemActive(item)"
-        (click)="navigateTo(item.route)"
-      >
-        <ion-icon [name]="item.icon"></ion-icon>
-        <span>{{ item.label }}</span>
-      </button>
-    </div>
-  </ion-toolbar>
-</ion-footer>
+<app-auth-shell-nav></app-auth-shell-nav>

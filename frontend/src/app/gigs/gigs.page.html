@@ -1,18 +1,4 @@
-<ion-header>
-  <ion-toolbar>
-    <div class="header-container">
-      <div class="logo-section" routerLink="/home" style="cursor: pointer;">
-        <ion-title class="app-title">FreelanceHub</ion-title>
-      </div>
-
-      <div class="actions-section">
-        <ion-button fill="clear" (click)="logout()" class="logout-btn">
-          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
-  </ion-toolbar>
-</ion-header>
+<app-auth-shell-header></app-auth-shell-header>
 
 <ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
   <div class="services-page-shell" [class.blurred]="selectedService">
@@ -258,18 +244,4 @@
   </div>
 </ion-content>
 
-<ion-footer class="mobile-bottom-nav">
-  <ion-toolbar>
-    <div class="mobile-bottom-nav-inner">
-      <button
-        type="button"
-        class="nav-item"
-        *ngFor="let item of bottomNavItems"
-        [class.active]="isBottomNavItemActive(item)"
-        (click)="navigateTo(item.route)">
-        <ion-icon [name]="item.icon"></ion-icon>
-        <span>{{ item.label }}</span>
-      </button>
-    </div>
-  </ion-toolbar>
-</ion-footer>
+<app-auth-shell-nav></app-auth-shell-nav>

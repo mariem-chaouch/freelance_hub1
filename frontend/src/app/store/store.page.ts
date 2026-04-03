@@ -33,6 +33,7 @@ export class StorePage implements OnInit {
   displayedProducts: Product[] = [];
   productsLimit = 9;
   hasMoreProducts = false;
+  selectedProduct: Product | null = null;
 
   categories: Category[] = [];
 
@@ -116,11 +117,14 @@ export class StorePage implements OnInit {
       id: product.id,
       title: product.title,
       description: product.description,
+      version: product.version || '',
+      license: product.license || '',
       price: Number(product.price) || 0,
       category: product.category || product.categories?.[0] || 'Autres',
       tags: product.tags || [],
       rating: Number(product.rating) || 0,
       reviewsCount: Number(product.reviewsCount) || 0,
+      purchasesCount: Number(product.purchasesCount) || 0,
       sellerId: product.sellerId,
       sellerName: product.sellerName || 'Freelancer inconnu',
       sellerAvatar: product.sellerAvatar || `https://i.pravatar.cc/150?u=seller-${product.sellerId || product.id}`,
@@ -330,16 +334,19 @@ export class StorePage implements OnInit {
 
   toggleWishlist(product: Product) {
     product.isWishlisted = !product.isWishlisted;
-    console.log('Wishlist toggled for product:', product.id);
   }
 
   purchaseProduct(product: Product) {
-    console.log('Purchase product:', product.id);
-    this.router.navigate(['/checkout', product.id]);
+    this.closeProductDetails();
+    void this.router.navigate(['/checkout', product.id]);
   }
 
-  viewProductDetails(product: Product) {
-    void this.router.navigate(['/project-detail', 'product', product.id]);
+  openProductDetails(product: Product) {
+    this.selectedProduct = product;
+  }
+
+  closeProductDetails(): void {
+    this.selectedProduct = null;
   }
 
   getCategoryIcon(category: string): string {
@@ -375,11 +382,14 @@ interface Product {
   id: string;
   title: string;
   description: string;
+  version: string;
+  license: string;
   price: number;
   category: string;
   tags: string[];
   rating: number;
   reviewsCount: number;
+  purchasesCount: number;
   sellerId: string;
   sellerName: string;
   sellerAvatar: string;

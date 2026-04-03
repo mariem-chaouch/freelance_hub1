@@ -5,6 +5,7 @@ import { IonicModule } from '@ionic/angular';
 
 import { GigsPageRoutingModule } from './gigs-routing.module';
 import { GigsPage } from './gigs.page';
+import { AuthShellModule } from '../shared/auth-shell.module';
 
 @NgModule({
   imports: [
@@ -12,6 +13,7 @@ import { GigsPage } from './gigs.page';
     FormsModule,
     IonicModule,
     GigsPageRoutingModule,
+    AuthShellModule,
   ],
   declarations: [GigsPage],
 })

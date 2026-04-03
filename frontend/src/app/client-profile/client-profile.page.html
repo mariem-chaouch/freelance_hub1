@@ -1,16 +1,4 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Profil</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="logout()">
-        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-auth-shell-header></app-auth-shell-header>
 
 <ion-content class="ion-padding client-profile-page">
   <div class="info-state" *ngIf="isLoading">Chargement du profil...</div>
@@ -163,3 +151,5 @@
     </div>
   </ng-container>
 </ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>
