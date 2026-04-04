@@ -4,8 +4,8 @@ import { finalize, forkJoin } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import {
   HomeCategoryDto,
+  HomeFeaturedFreelancerDto,
   HomeDataService,
-  HomeProposalDto,
 } from '../services/home-data.service';
 import { OfferDto, OffersService } from '../services/offers.service';
 
@@ -46,7 +46,7 @@ export class HomePage {
 
   categories: HomeCategoryDto[] = [];
   offers: OfferDto[] = [];
-  proposals: HomeProposalDto[] = [];
+  featuredFreelancers: HomeFeaturedFreelancerDto[] = [];
 
   constructor(
     private auth: AuthService,
@@ -91,6 +91,10 @@ export class HomePage {
     void this.router.navigate(['/project-detail', 'offer', offerId]);
   }
 
+  openFreelancerProfile(freelancerId: string): void {
+    void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
   openCreateOfferModal(): void {
     this.createOfferErrorMessage = '';
     this.offerForm = {
@@ -128,8 +132,15 @@ export class HomePage {
       .subscribe({
         next: ({ offer }) => {
           this.showCreateOfferModal = false;
+          this.offerForm = {
+            title: '',
+            description: '',
+            budget: null,
+            deadline: '',
+            status: 'open',
+          };
+          this.offers = [offer, ...this.offers.filter((item) => item.id !== offer.id)];
           this.loadHomeData();
-          void this.router.navigate(['/client-offers', offer.id]);
         },
         error: (error: any) => {
           this.createOfferErrorMessage = error?.error?.message || "Impossible de creer l'offre.";
@@ -163,26 +174,14 @@ export class HomePage {
     return labels[status] || status;
   }
 
-  getProposalStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      en_attente: 'En attente',
-      acceptee: 'Acceptee',
-      refusee: 'Refusee',
-    };
-
-    return labels[status] || status;
-  }
-
-  getHeroMetricValue(type: 'categories' | 'offers' | 'proposals'): string {
+  getHeroMetricValue(type: 'categories' | 'offers'): string {
     if (type === 'categories') return `${this.categories.length}`;
-    if (type === 'offers') return `${this.offers.length}`;
-    return `${this.proposals.length}`;
+    return `${this.offers.length}`;
   }
 
-  getHeroMetricLabel(type: 'categories' | 'offers' | 'proposals'): string {
+  getHeroMetricLabel(type: 'categories' | 'offers'): string {
     if (type === 'categories') return 'CATEGORIES';
-    if (type === 'offers') return 'OFFERS';
-    return 'PROPOSALS';
+    return 'OFFERS';
   }
 
   private loadHomeData(): void {
@@ -196,16 +195,16 @@ export class HomePage {
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ homeData, offersData }) => {
-          const { categories, proposals } = homeData;
+          const { categories, featuredFreelancers } = homeData;
           this.categories = categories;
           this.offers = offersData.offers;
-          this.proposals = proposals;
+          this.featuredFreelancers = featuredFreelancers;
         },
         error: (error) => {
           console.error('Failed to load home data:', error);
           this.categories = [];
           this.offers = [];
-          this.proposals = [];
+          this.featuredFreelancers = [];
           this.errorMessage = 'Impossible de charger les donnees de la page d accueil.';
         },
       });

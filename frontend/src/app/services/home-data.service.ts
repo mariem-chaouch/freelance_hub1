@@ -38,11 +38,27 @@ export interface HomeProposalDto {
   offerTitle: string;
 }
 
+export interface HomeFeaturedFreelancerDto {
+  id: string;
+  fullName: string;
+  bio: string;
+  skills: string[];
+  validationStatus: string | null;
+  avatarUrl: string;
+  completedProjects: number;
+  gigsCount: number;
+  productsCount: number;
+  feedbackCount: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
 export interface HomeDataResponse {
   stats: HomeStatsDto;
   categories: HomeCategoryDto[];
   offers: HomeOfferDto[];
   proposals: HomeProposalDto[];
+  featuredFreelancers: HomeFeaturedFreelancerDto[];
 }
 
 @Injectable({ providedIn: 'root' })
