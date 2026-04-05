@@ -4,16 +4,26 @@
   <div class="client-profile-shell" [class.blurred]="isOfferEditModalOpen || isDeleteOfferModalOpen">
     <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-    <ng-container *ngIf="client as currentClient">
-      <ion-card class="profile-card">
-        <ion-card-content>
-          <div class="profile-image-wrapper">
-            <div class="profile-image-container">
-              <ion-avatar class="profile-avatar">
-                <img [src]="avatarUrl" [alt]="fullName">
-              </ion-avatar>
-            </div>
+  <ng-container *ngIf="!isLoading && client as currentClient">
+    <ion-card class="profile-card">
+      <ion-card-content>
+        <div class="profile-image-wrapper">
+          <div class="profile-image-container">
+            <ion-avatar class="profile-avatar" *ngIf="avatarUrl; else clientInitialsAvatar">
+              <img [src]="avatarUrl" [alt]="fullName">
+            </ion-avatar>
+            <ng-template #clientInitialsAvatar>
+              <div class="profile-avatar initials-avatar">{{ initials }}</div>
+            </ng-template>
           </div>
+        </div>
+
+        <div class="avatar-upload">
+          <label class="avatar-upload-label" for="clientAvatarInput">
+            {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
+          </label>
+          <input id="clientAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
+        </div>
 
           <div class="profile-info">
             <h1 class="profile-name">{{ fullName }}</h1>

@@ -16,6 +16,7 @@ export class ClientProfilePage {
   isLoading = false;
   isSavingOffer = false;
   deletingOfferId = '';
+  isUploadingAvatar = false;
   errorMessage = '';
   offerEditErrorMessage = '';
   deleteOfferErrorMessage = '';
@@ -46,8 +47,14 @@ export class ClientProfilePage {
   }
 
   get avatarUrl(): string {
-    const seed = this.client?.id || 'client';
-    return `https://i.pravatar.cc/240?u=${seed}`;
+    return this.client?.avatarUrl || '';
+  }
+
+  get initials(): string {
+    const parts = this.fullName.split(' ').filter(Boolean);
+    const first = parts[0]?.charAt(0) || 'C';
+    const second = parts[1]?.charAt(0) || '';
+    return `${first}${second}`.toUpperCase();
   }
 
   get joinedLabel(): string {
@@ -221,6 +228,25 @@ export class ClientProfilePage {
           if (!closeConfirmation) {
             this.errorMessage = message;
           }
+        },
+      });
+  }
+
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || this.isUploadingAvatar) {
+      return;
+    }
+
+    this.isUploadingAvatar = true;
+    this.authService
+      .uploadAvatar(file)
+      .pipe(finalize(() => (this.isUploadingAvatar = false)))
+      .subscribe({
+        next: () => this.loadProfile(),
+        error: (error) => {
+          this.errorMessage = error?.error?.message || "Impossible de mettre a jour la photo.";
         },
       });
   }

@@ -58,19 +58,57 @@
 }
 
 ion-input {
-  --background: #f7fbff;
+  --background: #ffffff;
   --border-radius: 14px;
   --padding-start: 14px;
   --padding-end: 14px;
   --padding-top: 14px;
   --padding-bottom: 14px;
+  --color: #111111;
+  --placeholder-color: #7a8694;
   --highlight-color-focused: transparent;
   --highlight-color: transparent;
   --highlight-height: 0;
   --box-shadow: none;
   border: 1px solid var(--auth-border);
   border-radius: 14px;
-  color: var(--auth-text);
+  color: #111111;
+}
+
+.auth-native-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px;
+  border: 1px solid var(--auth-border);
+  border-radius: 14px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 1rem;
+  line-height: 1.2;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.auth-native-input::placeholder {
+  color: #7a8694;
+}
+
+.auth-native-input:focus {
+  border-color: rgba(90, 158, 214, 0.5);
+  box-shadow: 0 0 0 3px rgba(127, 185, 232, 0.12);
+}
+
+.auth-native-input:-webkit-autofill,
+.auth-native-input:-webkit-autofill:hover,
+.auth-native-input:-webkit-autofill:focus,
+.auth-native-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #111111 !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  background-color: #ffffff !important;
+  caret-color: #111111 !important;
 }
 
 ion-input.ion-focused,
@@ -78,6 +116,24 @@ ion-input:focus-within {
   border-color: rgba(90, 158, 214, 0.5);
   box-shadow: 0 0 0 3px rgba(127, 185, 232, 0.12);
   --background: #ffffff;
+}
+
+ion-input::part(native) {
+  color: #111111;
+  caret-color: #111111;
+  background: transparent !important;
+}
+
+ion-input::part(native):-webkit-autofill,
+ion-input::part(native):-webkit-autofill:hover,
+ion-input::part(native):-webkit-autofill:focus,
+ion-input::part(native):-webkit-autofill:active {
+  -webkit-text-fill-color: #111111 !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  background-color: #ffffff !important;
+  caret-color: #111111 !important;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 .role-grid {

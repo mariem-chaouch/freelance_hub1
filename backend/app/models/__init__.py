@@ -9,6 +9,7 @@ from .offer import Offer
 from .product import Product
 from .proposal import Proposal
 from .purchase import Purchase
+from .report import Report
 from .user import User
 
 __all__ = [
@@ -24,5 +25,6 @@ __all__ = [
     "Product",
     "Proposal",
     "Purchase",
+    "Report",
     "User",
 ]

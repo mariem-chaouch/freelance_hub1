@@ -35,7 +35,7 @@ export class LoginComponent implements OnInit {
       .login(this.email.trim(), this.password)
       .pipe(finalize(() => (this.isSubmitting = false)))//So loading stops in both cases(success/error)
       .subscribe({
-        next: () => this.router.navigateByUrl('/home', { replaceUrl: true }),
+        next: () => this.router.navigateByUrl(this.getPostLoginRoute(), { replaceUrl: true }),
         error: (error) => {
           if (error?.status === 0 || error?.status === 502 || error?.status === 503 || error?.status === 504) {
             this.errorMessage = 'Serveur inaccessible. Verifiez le backend (localhost:8000) ou utilisez 10.0.2.2:8000 sur emulateur Android.';
@@ -48,5 +48,15 @@ export class LoginComponent implements OnInit {
           this.errorMessage = error?.error?.message || 'Connexion impossible.';
         },
       });
+  }
+
+  private getPostLoginRoute(): string {
+    const currentUser = this.auth.currentUserSnapshot();
+
+    if (currentUser?.role === 'admin') {
+      return '/admin';
+    }
+
+    return '/home';
   }
 }

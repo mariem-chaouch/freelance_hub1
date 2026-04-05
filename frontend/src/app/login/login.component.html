@@ -7,24 +7,28 @@
         <form (ngSubmit)="login()">
           <div class="field-group">
             <label class="field-label" for="email">Email</label>
-            <ion-input
+            <input
+              class="auth-native-input"
               id="email"
               name="email"
               [(ngModel)]="email"
               type="email"
               placeholder="votre@email.com"
-            ></ion-input>
+              autocomplete="email"
+            />
           </div>
 
           <div class="field-group">
             <label class="field-label" for="password">Mot de passe</label>
-            <ion-input
+            <input
+              class="auth-native-input"
               id="password"
               name="password"
               [(ngModel)]="password"
               type="password"
               placeholder="********"
-            ></ion-input>
+              autocomplete="current-password"
+            />
           </div>
 
           <ion-text class="auth-error" color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-text>

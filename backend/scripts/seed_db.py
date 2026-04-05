@@ -20,6 +20,7 @@ from app.models import (
     Product,
     Proposal,
     Purchase,
+    Report,
     User,
 )
 
@@ -568,6 +569,26 @@ def seed():
         comment="Pack de prompts tres pratique pour structurer le support client.",
     )
 
+    if not Report.objects(target_type="gig", target_id=str(gig_pending.id)).first():
+        Report(
+            reporter_id=client,
+            target_type="gig",
+            target_id=str(gig_pending.id),
+            target_label=gig_pending.title,
+            reason="Description trop vague, merci de verifier la qualite avant publication.",
+            status="open",
+        ).save()
+
+    if not Report.objects(target_type="product", target_id=str(pending_product.id)).first():
+        Report(
+            reporter_id=client,
+            target_type="product",
+            target_id=str(pending_product.id),
+            target_label=pending_product.title,
+            reason="Le pack semble reutiliser des assets sans precision de licence.",
+            status="reviewing",
+        ).save()
+
     summary = {
         "users": User.objects.count(),
         "freelancer_profiles": FreelancerProfile.objects.count(),
@@ -580,6 +601,7 @@ def seed():
         "products": Product.objects.count(),
         "purchases": Purchase.objects.count(),
         "feedbacks": Feedback.objects.count(),
+        "reports": Report.objects.count(),
         "admin_email": admin.email,
         "default_password": DEFAULT_PASSWORD,
     }

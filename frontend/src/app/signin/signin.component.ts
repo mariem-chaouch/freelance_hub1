@@ -14,12 +14,27 @@ export class SigninComponent implements OnInit {
   email = '';
   password = '';
   role = 'client';
+  avatarFile: File | null = null;
+  avatarPreview = '';
   errorMessage = '';
   isSubmitting = false;
 
   constructor(private auth: AuthService, private router: Router) {}
 
   ngOnInit() {}
+
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] || null;
+    this.avatarFile = file;
+
+    if (!file) {
+      this.avatarPreview = '';
+      return;
+    }
+
+    this.avatarPreview = URL.createObjectURL(file);
+  }
 
   signup() {
     this.errorMessage = '';
@@ -36,6 +51,7 @@ export class SigninComponent implements OnInit {
         email: this.email.trim(),
         password: this.password,
         role: this.role,
+        avatar: this.avatarFile,
       })
       .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe({

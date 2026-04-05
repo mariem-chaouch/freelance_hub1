@@ -48,6 +48,7 @@ def get_my_client_profile():
             "prenom": user.prenom,
             "full_name": user.full_name,
             "email": user.email,
+            "avatarUrl": user.avatarUrl or "",
             "role": user.role,
             "status": user.status,
             "createdAt": user.createdAt.isoformat() if user.createdAt else None,

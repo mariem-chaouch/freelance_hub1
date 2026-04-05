@@ -9,6 +9,7 @@ export interface ClientProfileDto {
   prenom: string;
   full_name: string;
   email: string;
+  avatarUrl: string;
   role: string;
   status: string;
   createdAt: string | null;

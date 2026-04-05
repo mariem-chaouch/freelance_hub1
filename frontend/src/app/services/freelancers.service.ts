@@ -8,6 +8,7 @@ export interface FreelancerProfileDto {
   nom: string;
   prenom: string;
   email: string;
+  avatarUrl: string;
   role: string;
   status: string;
   bio: string;
