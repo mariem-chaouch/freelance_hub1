@@ -297,6 +297,15 @@ export class GigsPage implements OnInit {
     });
   }
 
+  openFreelancerProfile(freelancerId: string, event?: Event): void {
+    event?.stopPropagation();
+    if (!freelancerId) {
+      return;
+    }
+
+    void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
   getCategoryIcon(category: string): string {
     const icons: Record<string, string> = {
       'Developpement Web': 'globe-outline',

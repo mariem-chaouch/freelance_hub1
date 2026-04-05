@@ -65,6 +65,19 @@
               <ion-icon name="time-outline"></ion-icon>
               <span>{{ currentFreelancer.availability }}</span>
             </div>
+            <div class="validation-banner" *ngIf="isOwnProfile">
+              <span class="validation-badge" [ngClass]="currentFreelancer.validationStatus || 'draft'">
+                {{ validationStatusLabel }}
+              </span>
+              <ion-button
+                *ngIf="canSubmitProfile"
+                size="small"
+                class="submit-validation-btn"
+                (click)="submitProfileForReview()"
+              >
+                {{ isSubmittingProfile ? 'Envoi...' : 'Envoyer en validation' }}
+              </ion-button>
+            </div>
           </div>
         </div>
       </ion-card-content>
@@ -96,6 +109,9 @@
           </button>
           <button [class.active]="selectedTab === 'reviews'" (click)="selectedTab = 'reviews'">
             Avis
+          </button>
+          <button *ngIf="isOwnProfile" [class.active]="selectedTab === 'edit'" (click)="selectedTab = 'edit'">
+            Modifier
           </button>
         </div>
       </ion-card-content>
@@ -182,7 +198,9 @@
             </div>
             <div class="language-item" *ngIf="currentFreelancer.cvUrl">
               <span class="language-name">CV</span>
-              <span class="language-level">{{ currentFreelancer.cvUrl }}</span>
+              <a class="profile-link-pill" [href]="currentFreelancer.cvUrl" target="_blank" rel="noopener noreferrer">
+                Voir le CV PDF
+              </a>
             </div>
           </div>
         </ion-card-content>
@@ -216,6 +234,80 @@
           <ng-template #emptyReviews>
             <div class="empty-panel">Aucun avis client disponible pour le moment.</div>
           </ng-template>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div *ngIf="selectedTab === 'edit' && isOwnProfile">
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Completer mon profil freelance</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="editor-intro">
+            Ajoutez votre presentation, vos competences, vos liens de portfolio et votre CV pour rendre votre profil complet et pret a etre valide.
+          </p>
+
+          <div class="info-state error" *ngIf="profileErrorMessage">{{ profileErrorMessage }}</div>
+          <div class="info-state success" *ngIf="profileSuccessMessage">{{ profileSuccessMessage }}</div>
+
+          <div class="edit-form-grid">
+            <label class="profile-field">
+              <span class="profile-field__label">Bio</span>
+              <ion-textarea
+                [(ngModel)]="editForm.bio"
+                autoGrow="true"
+                placeholder="Presentez votre experience, votre specialite et votre maniere de travailler."
+              ></ion-textarea>
+            </label>
+
+            <label class="profile-field">
+              <span class="profile-field__label">Competences</span>
+              <ion-textarea
+                [(ngModel)]="editForm.skillsText"
+                autoGrow="true"
+                placeholder="Exemple: Angular, Flask, UI Design, MongoDB"
+              ></ion-textarea>
+              <small class="profile-field__hint">Separez les competences par virgule ou par ligne.</small>
+            </label>
+
+            <label class="profile-field">
+              <span class="profile-field__label">Liens portfolio</span>
+              <ion-textarea
+                [(ngModel)]="editForm.portfolioText"
+                autoGrow="true"
+                placeholder="https://monportfolio.com/projet-1"
+              ></ion-textarea>
+              <small class="profile-field__hint">Vous pouvez mettre un lien par ligne.</small>
+            </label>
+
+            <div class="profile-field">
+              <span class="profile-field__label">CV PDF</span>
+              <div class="cv-upload-card">
+                <div class="cv-upload-copy">
+                  <strong>{{ selectedCvName || 'Aucun CV ajoute' }}</strong>
+                  <span *ngIf="currentFreelancer.cvUrl">Votre CV actuel est deja enregistre.</span>
+                  <span *ngIf="!currentFreelancer.cvUrl">Ajoutez un CV PDF pour finaliser votre dossier.</span>
+                </div>
+                <label class="cv-upload-btn" for="freelancerCvInput">
+                  {{ isUploadingCv ? 'Televersement...' : 'Choisir un PDF' }}
+                </label>
+                <input id="freelancerCvInput" type="file" accept="application/pdf,.pdf" (change)="onCvSelected($event)">
+                <a *ngIf="currentFreelancer.cvUrl" class="profile-link-pill" [href]="currentFreelancer.cvUrl" target="_blank" rel="noopener noreferrer">
+                  Ouvrir le CV actuel
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor-actions">
+            <ion-button class="contact-btn secondary" (click)="saveProfile()">
+              {{ isSavingProfile ? 'Enregistrement...' : 'Enregistrer le profil' }}
+            </ion-button>
+            <ion-button class="contact-btn primary" [disabled]="!canSubmitProfile" (click)="submitProfileForReview()">
+              {{ isSubmittingProfile ? 'Envoi...' : 'Soumettre pour validation' }}
+            </ion-button>
+          </div>
         </ion-card-content>
       </ion-card>
     </div>

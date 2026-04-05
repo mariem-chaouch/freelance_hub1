@@ -24,12 +24,38 @@ export interface StoreProductDto {
   isPopular: boolean;
   status: string;
   downloadUrl: string;
+  isPurchased: boolean;
+  purchaseId: string | null;
+  userDownloadUrl: string;
   createdAt: string | null;
   updatedAt: string | null;
 }
 
 interface ProductsResponse {
   products: StoreProductDto[];
+}
+
+interface ProductResponse {
+  project: StoreProductDto;
+}
+
+export interface PurchaseDto {
+  id: string;
+  productId: string | null;
+  productTitle: string;
+  amount: number;
+  downloadUrl: string;
+  purchaseDate: string | null;
+  fileName: string;
+}
+
+interface PurchaseResponse {
+  purchase: PurchaseDto;
+  product: StoreProductDto;
+}
+
+interface PurchasesResponse {
+  purchases: PurchaseDto[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -42,7 +68,31 @@ export class ProductsService {
     return this.getWithApiFallback<ProductsResponse>('/products');
   }
 
+  getProduct(productId: string): Observable<ProductResponse> {
+    return this.getWithApiFallback<ProductResponse>(`/products/${productId}`);
+  }
+
+  purchaseProduct(productId: string): Observable<PurchaseResponse> {
+    return this.postWithApiFallback<PurchaseResponse>(`/products/${productId}/purchase`, {});
+  }
+
+  getMyPurchases(): Observable<PurchasesResponse> {
+    return this.getWithApiFallback<PurchasesResponse>('/products/purchases');
+  }
+
+  getDownloadUrl(purchaseId: string): string {
+    return `${this.api}/products/purchases/${purchaseId}/download`;
+  }
+
   private getWithApiFallback<T>(path: string): Observable<T> {
+    return this.requestWithApiFallback<T>('get', path);
+  }
+
+  private postWithApiFallback<T>(path: string, body: unknown): Observable<T> {
+    return this.requestWithApiFallback<T>('post', path, body);
+  }
+
+  private requestWithApiFallback<T>(method: 'get' | 'post', path: string, body?: unknown): Observable<T> {
     const tried = new Set<string>();
     const baseList = [
       this.api,
@@ -66,8 +116,12 @@ export class ProductsService {
         return true;
       });
 
-    const attempt = (index: number): Observable<T> =>
-      this.http.get<T>(endpoints[index]).pipe(
+    const attempt = (index: number): Observable<T> => {
+      const request$ = method === 'get'
+        ? this.http.get<T>(endpoints[index])
+        : this.http.post<T>(endpoints[index], body);
+
+      return request$.pipe(
         catchError((error) => {
           const isNetworkError = error?.status === 0;
           const hasNext = index < endpoints.length - 1;
@@ -77,6 +131,7 @@ export class ProductsService {
           return throwError(() => error);
         })
       );
+    };
 
     return attempt(0);
   }

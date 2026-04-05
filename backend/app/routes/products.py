@@ -1,9 +1,13 @@
 from datetime import datetime, timedelta
+from io import BytesIO
+from pathlib import Path
+import zipfile
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request, send_file, url_for
+from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 from mongoengine.errors import ValidationError
 
-from ..models import Feedback, Product, Purchase
+from ..models import Feedback, Product, Purchase, User
 
 
 products_bp = Blueprint("products", __name__, url_prefix="/products")
@@ -17,12 +21,55 @@ def _seller_avatar(seller_id: str) -> str:
     return f"https://i.pravatar.cc/150?u=freelancer-{seller_id}"
 
 
+def _get_optional_user() -> User | None:
+    verify_jwt_in_request(optional=True)
+    user_id = get_jwt_identity()
+    if not user_id:
+        return None
+    return User.objects(id=user_id).first()
+
+
+def _get_current_user() -> User | None:
+    user_id = get_jwt_identity()
+    if not user_id:
+        return None
+    return User.objects(id=user_id).first()
+
+
+def _purchase_for_user(product: Product, user: User | None) -> Purchase | None:
+    if not user or user.role != "client":
+        return None
+    return Purchase.objects(client_id=user, product_id=product).first()
+
+
+def _purchase_filename(product: Product) -> str:
+    raw_name = Path(product.fileUrl or "").name.strip() or f"{str(product.id)}.zip"
+    return raw_name if raw_name.lower().endswith(".zip") else f"{raw_name}.zip"
+
+
+def _serialize_purchase(purchase: Purchase | None) -> dict | None:
+    if not purchase:
+        return None
+
+    return {
+        "id": str(purchase.id),
+        "productId": str(purchase.product_id.id) if purchase.product_id else None,
+        "productTitle": purchase.product_id.title if purchase.product_id else "Produit",
+        "amount": purchase.amount,
+        "downloadUrl": purchase.downloadUrl or "",
+        "purchaseDate": purchase.purchaseDate.isoformat() if purchase.purchaseDate else None,
+        "fileName": _purchase_filename(purchase.product_id) if purchase.product_id else "download.zip",
+    }
+
+
 def _serialize_product(product: Product) -> dict:
+    current_user = _get_optional_user()
     freelancer = product.freelancer_id
     seller_id = str(freelancer.id) if freelancer else ""
     category_names = [category.name for category in product.category_ids if category]
     reviews_count = Feedback.objects(product_id=product).count()
     purchases_count = Purchase.objects(product_id=product).count()
+    user_purchase = _purchase_for_user(product, current_user)
 
     return {
         "id": str(product.id),
@@ -47,9 +94,44 @@ def _serialize_product(product: Product) -> dict:
         "isPopular": False,
         "status": product.status,
         "downloadUrl": product.fileUrl,
+        "isPurchased": bool(user_purchase),
+        "purchaseId": str(user_purchase.id) if user_purchase else None,
+        "userDownloadUrl": user_purchase.downloadUrl if user_purchase else "",
         "createdAt": product.createdAt.isoformat() if product.createdAt else None,
         "updatedAt": product.updatedAt.isoformat() if product.updatedAt else None,
     }
+
+
+def _build_download_archive(product: Product, purchase: Purchase) -> BytesIO:
+    archive = BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zip_buffer:
+        zip_buffer.writestr(
+            "README.txt",
+            "\n".join(
+                [
+                    f"Produit: {product.title}",
+                    f"Version: {product.version}",
+                    f"Licence: {product.license}",
+                    f"Prix simule: {purchase.amount} EUR",
+                    f"Achat le: {purchase.purchaseDate.isoformat() if purchase.purchaseDate else ''}",
+                    "",
+                    product.description,
+                ]
+            ),
+        )
+        zip_buffer.writestr(
+            "content/product-info.json",
+            (
+                "{\n"
+                f'  "title": "{product.title}",\n'
+                f'  "version": "{product.version}",\n'
+                f'  "license": "{product.license}",\n'
+                f'  "productId": "{product.id}"\n'
+                "}\n"
+            ),
+        )
+    archive.seek(0)
+    return archive
 
 
 @products_bp.get("")
@@ -77,6 +159,88 @@ def list_products():
         product["isPopular"] = product["id"] in popular_ids
 
     return jsonify(products=serialized_products), 200
+
+
+@products_bp.get("/purchases")
+@jwt_required()
+def list_my_purchases():
+    current_user = _get_current_user()
+    if not current_user:
+        return jsonify(message="User not found"), 404
+    if current_user.role != "client":
+        return jsonify(message="Only clients can access purchases"), 403
+
+    purchases = Purchase.objects(client_id=current_user).order_by("-purchaseDate")
+    return jsonify(purchases=[_serialize_purchase(item) for item in purchases]), 200
+
+
+@products_bp.post("/<product_id>/purchase")
+@jwt_required()
+def purchase_product(product_id: str):
+    current_user = _get_current_user()
+    if not current_user:
+        return jsonify(message="User not found"), 404
+    if current_user.role != "client":
+        return jsonify(message="Only clients can purchase products"), 403
+
+    try:
+        product = Product.objects(id=product_id).first()
+    except ValidationError:
+        product = None
+
+    if not product:
+        return jsonify(message="Product not found"), 404
+    if product.status != "approved":
+        return jsonify(message="This product is not available for purchase"), 400
+
+    purchase = Purchase.objects(client_id=current_user, product_id=product).first()
+    if not purchase:
+        purchase = Purchase(
+            client_id=current_user,
+            product_id=product,
+            amount=product.price,
+        ).save()
+
+    purchase.downloadUrl = url_for("products.download_purchase", purchase_id=str(purchase.id), _external=True)
+    purchase.amount = product.price
+    purchase.save()
+
+    return jsonify(
+        purchase=_serialize_purchase(purchase),
+        product=_serialize_product(product),
+    ), 201
+
+
+@products_bp.get("/purchases/<purchase_id>/download")
+@jwt_required()
+def download_purchase(purchase_id: str):
+    current_user = _get_current_user()
+    if not current_user:
+        return jsonify(message="User not found"), 404
+
+    try:
+        purchase = Purchase.objects(id=purchase_id).first()
+    except ValidationError:
+        purchase = None
+
+    if not purchase:
+        return jsonify(message="Purchase not found"), 404
+
+    if str(purchase.client_id.id) != str(current_user.id) and current_user.role != "admin":
+        return jsonify(message="Purchase not found"), 404
+
+    product = purchase.product_id
+    if not product:
+        return jsonify(message="Product not found"), 404
+
+    archive = _build_download_archive(product, purchase)
+    return send_file(
+        archive,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name=_purchase_filename(product),
+        max_age=0,
+    )
 
 
 @products_bp.get("/<product_id>")

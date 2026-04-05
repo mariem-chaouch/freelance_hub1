@@ -578,6 +578,19 @@ ion-header {
   }
 }
 
+.seller-profile-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--primary-blue);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .seller-avatar.large {
   width: 42px;
   height: 42px;

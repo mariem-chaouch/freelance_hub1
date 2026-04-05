@@ -1,6 +1,10 @@
-from flask import Blueprint, jsonify, request
+import uuid
+from pathlib import Path
+
+from flask import Blueprint, current_app, jsonify, request, send_from_directory, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 from mongoengine.errors import ValidationError
+from werkzeug.utils import secure_filename
 
 from ..notifications import create_notification
 from ..models import Feedback, FreelancerProfile, Gig, Product, User
@@ -20,7 +24,7 @@ def _get_request_identity() -> dict:
 
 
 def _is_owner(user: User, identity: dict) -> bool:
-    return identity.get("user_id") == str(user.id)
+    return identity.get("user_id") == str(user.id) or identity.get("legacy_identity") == str(user.id)
 
 
 def _is_publicly_visible(user: User, profile: FreelancerProfile | None) -> bool:
@@ -66,6 +70,54 @@ def _serialize_feedback(feedback: Feedback) -> dict:
         "product_id": str(feedback.product_id.id) if feedback.product_id else None,
         "createdAt": feedback.createdAt.isoformat() if feedback.createdAt else None,
     }
+
+
+def _serialize_profile_response(user: User, profile: FreelancerProfile) -> dict:
+    return {
+        "freelancer": _serialize_freelancer(user, profile, include_details=True),
+    }
+
+
+def _get_current_freelancer() -> tuple[User | None, FreelancerProfile | None]:
+    current_user_id = get_jwt_identity()
+    if not current_user_id:
+        return None, None
+
+    user = User.objects(id=current_user_id, role="freelancer").first()
+    if not user:
+        return None, None
+
+    profile = FreelancerProfile.objects(user_id=user).first()
+    if not profile:
+        profile = FreelancerProfile(user_id=user)
+
+    return user, profile
+
+
+def _parse_list_field(value) -> list[str]:
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+
+    if isinstance(value, str):
+        separators = ["\n", ",", ";"]
+        items = [value]
+        for separator in separators:
+            if separator in value:
+                items = [chunk for item in items for chunk in item.split(separator)]
+        return [item.strip() for item in items if item.strip()]
+
+    return []
+
+
+def _save_cv(uploaded_file) -> str:
+    original_name = secure_filename(uploaded_file.filename or "cv.pdf")
+    extension = Path(original_name).suffix.lower() or ".pdf"
+    generated_name = f"{uuid.uuid4().hex}{extension}"
+    target_dir = Path(current_app.config["CV_UPLOAD_FOLDER"])
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target_path = target_dir / generated_name
+    uploaded_file.save(target_path)
+    return url_for("freelancers.get_uploaded_cv", filename=generated_name, _external=True)
 
 
 def _serialize_freelancer(user: User, profile: FreelancerProfile | None, include_details: bool = False) -> dict:
@@ -136,6 +188,79 @@ def get_freelancer(user_id: str):
         return jsonify(message="Freelancer profile is not publicly available"), 404
 
     return jsonify(freelancer=_serialize_freelancer(user, profile, include_details=True)), 200
+
+
+@freelancers_bp.get("/uploads/cv/<path:filename>")
+def get_uploaded_cv(filename: str):
+    return send_from_directory(current_app.config["CV_UPLOAD_FOLDER"], filename, as_attachment=False)
+
+
+@freelancers_bp.patch("/me/profile")
+@jwt_required()
+def update_my_profile():
+    user, profile = _get_current_freelancer()
+    if not user or not profile:
+        return jsonify(message="Freelancer not found"), 404
+
+    data = request.get_json() or {}
+
+    if "bio" in data:
+        profile.bio = (data.get("bio") or "").strip()
+    if "skills" in data:
+        profile.skills = _parse_list_field(data.get("skills"))
+    if "portfolioLinks" in data:
+        profile.portfolioLinks = _parse_list_field(data.get("portfolioLinks"))
+
+    if profile.validationStatus == "rejected":
+        profile.validationStatus = "draft"
+
+    profile.save()
+    return jsonify(**_serialize_profile_response(user, profile)), 200
+
+
+@freelancers_bp.post("/me/cv")
+@jwt_required()
+def upload_my_cv():
+    user, profile = _get_current_freelancer()
+    if not user or not profile:
+        return jsonify(message="Freelancer not found"), 404
+
+    uploaded_file = request.files.get("cv")
+    if not uploaded_file or not uploaded_file.filename:
+        return jsonify(message="cv is required"), 400
+
+    extension = Path(secure_filename(uploaded_file.filename)).suffix.lower()
+    if extension != ".pdf":
+        return jsonify(message="Only PDF files are allowed"), 400
+
+    profile.cvUrl = _save_cv(uploaded_file)
+    if profile.validationStatus == "rejected":
+        profile.validationStatus = "draft"
+    profile.save()
+
+    return jsonify(**_serialize_profile_response(user, profile)), 200
+
+
+@freelancers_bp.post("/me/submit")
+@jwt_required()
+def submit_my_profile_for_review():
+    user, profile = _get_current_freelancer()
+    if not user or not profile:
+        return jsonify(message="Freelancer not found"), 404
+
+    if not (profile.bio or "").strip():
+        return jsonify(message="La bio est obligatoire avant soumission"), 400
+    if not (profile.skills or []):
+        return jsonify(message="Ajoutez au moins une competence avant soumission"), 400
+    if not (profile.cvUrl or "").strip():
+        return jsonify(message="Ajoutez votre CV PDF avant soumission"), 400
+
+    profile.validationStatus = "pending"
+    user.status = "pending"
+    profile.save()
+    user.save()
+
+    return jsonify(**_serialize_profile_response(user, profile)), 200
 
 
 @freelancers_bp.get("/gigs/<gig_id>")
