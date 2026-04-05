@@ -45,6 +45,16 @@ export class ClientOffersPage {
       return;
     }
 
+    this.selectedOfferId = offer.id;
+    this.selectedOffer = offer;
+    this.selectedProposals = [];
+    this.form = {
+      title: offer.title,
+      description: offer.description,
+      budget: offer.budget,
+      deadline: offer.deadline ? offer.deadline.slice(0, 10) : '',
+      status: offer.status,
+    };
     this.loadOfferWorkspace(offer.id);
   }
 

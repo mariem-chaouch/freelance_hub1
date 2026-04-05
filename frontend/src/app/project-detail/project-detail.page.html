@@ -8,10 +8,9 @@
 </ion-header>
 
 <ion-content class="ion-padding project-detail-page">
-  <div class="info-state" *ngIf="isLoading">Chargement du projet...</div>
-  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+  <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <ng-container *ngIf="!isLoading && project as currentProject">
+  <ng-container *ngIf="project as currentProject">
     <section class="hero-card">
       <div class="hero-layout">
         <div class="hero-copy">

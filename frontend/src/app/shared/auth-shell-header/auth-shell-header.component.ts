@@ -13,6 +13,7 @@ export class AuthShellHeaderComponent implements OnInit {
   notifications: NotificationDto[] = [];
   unreadNotificationsCount = 0;
   isNotificationsOpen = false;
+  readonly maxVisibleNotifications = 7;
 
   constructor(
     private router: Router,
@@ -50,8 +51,22 @@ export class AuthShellHeaderComponent implements OnInit {
     this.isNotificationsOpen = false;
   }
 
+  get visibleNotifications(): NotificationDto[] {
+    return [...this.notifications]
+      .sort((left, right) => this.getNotificationTimestamp(right) - this.getNotificationTimestamp(left))
+      .slice(0, this.maxVisibleNotifications);
+  }
+
   openNotification(item: NotificationDto): void {
     this.closeNotifications();
+    const offerId = this.extractOfferId(item.link);
+    if (offerId) {
+      void this.router.navigate(['/home'], {
+        queryParams: { offer: offerId },
+      });
+      return;
+    }
+
     if (item.link) {
       void this.router.navigateByUrl(item.link);
     }
@@ -73,5 +88,19 @@ export class AuthShellHeaderComponent implements OnInit {
         this.unreadNotificationsCount = 0;
       },
     });
+  }
+
+  private extractOfferId(link: string): string {
+    const match = link.match(/^\/client-offers\/([^/?#]+)/);
+    return match?.[1] || '';
+  }
+
+  private getNotificationTimestamp(item: NotificationDto): number {
+    if (!item.createdAt) {
+      return 0;
+    }
+
+    const parsed = new Date(item.createdAt).getTime();
+    return Number.isNaN(parsed) ? 0 : parsed;
   }
 }

@@ -8,7 +8,12 @@
         [class.active]="isActive(item)"
         (click)="navigateTo(item.route)"
       >
-        <ion-icon [name]="item.icon"></ion-icon>
+        <span class="nav-icon-wrap">
+          <ion-icon [name]="item.icon"></ion-icon>
+          <span class="nav-badge" *ngIf="isMessagesItem(item) && unreadConversationsCount > 0">
+            {{ unreadConversationsCount }}
+          </span>
+        </span>
         <span>{{ item.label }}</span>
       </button>
     </div>

@@ -68,13 +68,12 @@
       </div>
     </div>
 
-    <div class="info-state loading" *ngIf="isLoadingCategories">Chargement des categories...</div>
-    <div class="info-state error" *ngIf="!isLoadingCategories && categoryErrorMessage">
+    <div class="info-state error" *ngIf="categoryErrorMessage">
       {{ categoryErrorMessage }}
       <ion-button fill="clear" size="small" (click)="retryLoadCategories()">Reessayer</ion-button>
     </div>
 
-    <div class="categories-scroll" *ngIf="!isLoadingCategories && categories.length > 0; else emptyCategories">
+    <div class="categories-scroll" *ngIf="categories.length > 0; else emptyCategories">
       <div class="category-slide" *ngFor="let category of categories">
         <ion-card class="category-card" routerLink="/login">
           <div class="category-icon-wrapper">

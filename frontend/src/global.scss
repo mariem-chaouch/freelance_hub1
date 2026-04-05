@@ -56,6 +56,72 @@ ion-modal.offer-compose-modal::part(content) {
   background: #ffffff;
 }
 
+ion-popover.select-popover {
+  --width: min(320px, calc(100vw - 24px));
+  --background: #ffffff;
+  --box-shadow: 0 22px 48px rgba(28, 56, 90, 0.2);
+}
+
+ion-popover.select-popover::part(content) {
+  border-radius: 20px;
+  border: 1px solid rgba(90, 158, 214, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 254, 0.98) 100%);
+  overflow: hidden;
+}
+
+ion-popover.select-popover ion-select-popover {
+  --background: transparent;
+  --color: #21384f;
+}
+
+ion-popover.select-popover ion-list,
+ion-popover.select-popover .select-interface-option {
+  background: transparent !important;
+}
+
+ion-popover.select-popover ion-item {
+  --background: rgba(255, 255, 255, 0.94);
+  --background-hover: #f4f9fe;
+  --background-focused: #eef6ff;
+  --background-activated: #e6f1fb;
+  --color: #21384f;
+  --border-color: rgba(90, 158, 214, 0.12);
+  --padding-start: 16px;
+  --inner-padding-end: 16px;
+  --min-height: 54px;
+  font-weight: 600;
+}
+
+ion-popover.select-popover ion-item.item-radio-checked,
+ion-popover.select-popover ion-item.select-interface-option.ion-activated {
+  --background: #eaf3fe;
+  --color: #2f6fb5;
+}
+
+ion-popover.select-popover ion-radio {
+  --color: #8fbce2;
+  --color-checked: #4a7db5;
+}
+
+ion-popover.notifications-popover {
+  --width: min(440px, calc(100vw - 24px));
+  --offset-y: 10px;
+  --box-shadow: 0 28px 80px rgba(18, 38, 63, 0.22);
+}
+
+ion-popover.notifications-popover::part(content) {
+  border-radius: 30px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+ion-popover.notifications-popover::part(backdrop) {
+  background: rgba(18, 35, 52, 0.18);
+  backdrop-filter: blur(6px);
+}
+
 @media (max-width: 768px) {
   ion-modal.offer-compose-modal {
     --width: calc(100vw - 20px);

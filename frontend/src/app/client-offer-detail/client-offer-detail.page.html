@@ -8,10 +8,9 @@
 </ion-header>
 
 <ion-content class="ion-padding workspace-page">
-  <div class="info-state" *ngIf="isLoading">Chargement de l espace offre...</div>
-  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+  <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <ng-container *ngIf="!isLoading && offer as currentOffer">
+  <ng-container *ngIf="offer as currentOffer">
     <section class="hero-card">
       <div>
         <div class="kicker">Pilotage client</div>

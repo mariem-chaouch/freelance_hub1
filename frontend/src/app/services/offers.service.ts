@@ -58,6 +58,10 @@ interface RejectProposalResponse {
   proposal: OfferProposalDto;
 }
 
+interface DeleteOfferResponse {
+  message: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class OffersService {
   private readonly api = environment.apiUrl.replace(/\/+$/, '');
@@ -97,6 +101,10 @@ export class OffersService {
     }>
   ): Observable<OfferResponse> {
     return this.http.patch<OfferResponse>(`${this.api}/offers/${id}`, payload);
+  }
+
+  deleteOffer(id: string): Observable<DeleteOfferResponse> {
+    return this.http.delete<DeleteOfferResponse>(`${this.api}/offers/${id}`);
   }
 
   getOfferProposals(id: string): Observable<OfferProposalsResponse> {

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import {
@@ -7,7 +7,7 @@ import {
   HomeFeaturedFreelancerDto,
   HomeDataService,
 } from '../services/home-data.service';
-import { OfferDto, OffersService } from '../services/offers.service';
+import { OfferDto, OfferProposalDto, OffersService } from '../services/offers.service';
 
 @Component({
   selector: 'app-home',
@@ -21,8 +21,29 @@ export class HomePage {
   errorMessage = '';
   showCreateOfferModal = false;
   isCreatingOffer = false;
+  isOfferModalLoading = false;
+  isSavingOffer = false;
+  isSubmittingOfferProposal = false;
+  isAcceptingProposal = '';
+  isRejectingProposal = '';
   currentUserRole = '';
+  currentUserId = '';
+  pendingOfferRouteId = '';
   createOfferErrorMessage = '';
+  offerModalErrorMessage = '';
+  selectedOffer: OfferDto | null = null;
+  selectedOfferProposals: OfferProposalDto[] = [];
+  offerEditForm = {
+    title: '',
+    description: '',
+    budget: null as number | null,
+    deadline: '',
+    status: 'open',
+  };
+  offerProposalForm = {
+    amount: null as number | null,
+    message: '',
+  };
   offerForm = {
     title: '',
     description: '',
@@ -50,6 +71,7 @@ export class HomePage {
 
   constructor(
     private auth: AuthService,
+    private route: ActivatedRoute,
     private router: Router,
     private homeDataService: HomeDataService,
     private offersService: OffersService,
@@ -60,9 +82,20 @@ export class HomePage {
     this.updateProfileRoute();
     this.auth.currentUserState().subscribe((user) => {
       this.currentUserRole = user?.role || '';
+      this.currentUserId = user?.id || '';
       this.updateProfileRoute();
     });
     this.currentUserRole = this.auth.currentUserSnapshot()?.role || '';
+    this.currentUserId = this.auth.currentUserSnapshot()?.id || '';
+    this.route.queryParamMap.subscribe((params) => {
+      const offerId = params.get('offer') || '';
+      this.pendingOfferRouteId = offerId;
+      if (!offerId || !this.offers.length) {
+        return;
+      }
+
+      this.openOfferDetailsById(offerId);
+    });
     this.loadHomeData();
   }
 
@@ -87,12 +120,177 @@ export class HomePage {
     return this.currentUserRole === 'freelancer';
   }
 
-  openOfferDetails(offerId: string): void {
-    void this.router.navigate(['/project-detail', 'offer', offerId]);
+  get isOfferModalOpen(): boolean {
+    return !!this.selectedOffer;
+  }
+
+  get isSelectedOfferOwner(): boolean {
+    return !!this.selectedOffer?.clientId && this.selectedOffer.clientId === this.currentUserId;
+  }
+
+  get canManageSelectedOffer(): boolean {
+    return this.currentUserRole === 'client' && this.isSelectedOfferOwner;
+  }
+
+  get canSubmitSelectedOfferProposal(): boolean {
+    return this.currentUserRole === 'freelancer' && !!this.selectedOffer && this.selectedOffer.status === 'open';
+  }
+
+  get processedSelectedOfferProposals(): OfferProposalDto[] {
+    return this.selectedOfferProposals.filter((proposal) => proposal.status !== 'en_attente');
+  }
+
+  get pendingSelectedOfferProposals(): OfferProposalDto[] {
+    return this.selectedOfferProposals.filter((proposal) => proposal.status === 'en_attente');
+  }
+
+  openOfferDetails(offer: OfferDto): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { offer: offer.id },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    this.openOfferDetailsById(offer.id, offer);
   }
 
   openFreelancerProfile(freelancerId: string): void {
+    if (!freelancerId) {
+      return;
+    }
+
     void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
+  closeOfferDetails(): void {
+    this.selectedOffer = null;
+    this.selectedOfferProposals = [];
+    this.offerModalErrorMessage = '';
+    this.isOfferModalLoading = false;
+    this.isSavingOffer = false;
+    this.isSubmittingOfferProposal = false;
+    this.isAcceptingProposal = '';
+    this.isRejectingProposal = '';
+    this.pendingOfferRouteId = '';
+    this.resetOfferProposalForm();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { offer: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  saveSelectedOffer(): void {
+    const offerId = this.selectedOffer?.id;
+    if (!offerId || !this.canManageSelectedOffer || this.isSavingOffer) {
+      return;
+    }
+
+    if (!this.offerEditForm.title.trim() || !this.offerEditForm.description.trim() || this.offerEditForm.budget === null || !this.offerEditForm.deadline) {
+      this.offerModalErrorMessage = 'Merci de remplir tous les champs requis pour cette offre.';
+      return;
+    }
+
+    this.isSavingOffer = true;
+    this.offerModalErrorMessage = '';
+
+    this.offersService
+      .updateOffer(offerId, {
+        title: this.offerEditForm.title.trim(),
+        description: this.offerEditForm.description.trim(),
+        budget: this.offerEditForm.budget,
+        deadline: this.offerEditForm.deadline,
+        status: this.offerEditForm.status,
+      })
+      .pipe(finalize(() => (this.isSavingOffer = false)))
+      .subscribe({
+        next: ({ offer }) => {
+          this.selectedOffer = offer;
+          this.syncOfferEditForm(offer);
+          this.refreshOfferInList(offer);
+          this.loadHomeData();
+        },
+        error: (error: any) => {
+          this.offerModalErrorMessage = error?.error?.message || "Impossible d'enregistrer les modifications.";
+        },
+      });
+  }
+
+  submitSelectedOfferProposal(): void {
+    const offerId = this.selectedOffer?.id;
+    const amount = Number(this.offerProposalForm.amount);
+    const message = this.offerProposalForm.message.trim();
+
+    if (!offerId || !this.canSubmitSelectedOfferProposal || !message || Number.isNaN(amount) || amount < 0 || this.isSubmittingOfferProposal) {
+      return;
+    }
+
+    this.isSubmittingOfferProposal = true;
+    this.offerModalErrorMessage = '';
+
+    this.offersService
+      .createProposal(offerId, { amount, message })
+      .pipe(finalize(() => (this.isSubmittingOfferProposal = false)))
+      .subscribe({
+        next: () => {
+          this.resetOfferProposalForm();
+        },
+        error: (error: any) => {
+          this.offerModalErrorMessage = error?.error?.message || "Impossible d'envoyer votre proposition.";
+        },
+      });
+  }
+
+  acceptSelectedProposal(proposal: OfferProposalDto): void {
+    const offerId = this.selectedOffer?.id;
+    if (!offerId || !proposal.id || !this.canManageSelectedOffer || this.isAcceptingProposal) {
+      return;
+    }
+
+    this.isAcceptingProposal = proposal.id;
+    this.offerModalErrorMessage = '';
+
+    this.offersService
+      .acceptProposal(offerId, proposal.id)
+      .pipe(finalize(() => (this.isAcceptingProposal = '')))
+      .subscribe({
+        next: ({ offer, conversationId }) => {
+          this.selectedOffer = offer;
+          this.refreshOfferInList(offer);
+          this.loadHomeData();
+          this.loadSelectedOfferWorkspace();
+          void this.router.navigate(['/messages', conversationId]);
+        },
+        error: (error: any) => {
+          this.offerModalErrorMessage = error?.error?.message || 'Impossible d accepter cette proposition.';
+        },
+      });
+  }
+
+  rejectSelectedProposal(proposal: OfferProposalDto): void {
+    const offerId = this.selectedOffer?.id;
+    if (!offerId || !proposal.id || !this.canManageSelectedOffer || this.isRejectingProposal || proposal.status === 'acceptee') {
+      return;
+    }
+
+    this.isRejectingProposal = proposal.id;
+    this.offerModalErrorMessage = '';
+
+    this.offersService
+      .rejectProposal(offerId, proposal.id)
+      .pipe(finalize(() => (this.isRejectingProposal = '')))
+      .subscribe({
+        next: ({ offer }) => {
+          this.selectedOffer = offer;
+          this.refreshOfferInList(offer);
+          this.loadHomeData();
+          this.loadSelectedOfferWorkspace();
+        },
+        error: (error: any) => {
+          this.offerModalErrorMessage = error?.error?.message || 'Impossible de refuser cette proposition.';
+        },
+      });
   }
 
   openCreateOfferModal(): void {
@@ -174,6 +372,16 @@ export class HomePage {
     return labels[status] || status;
   }
 
+  getProposalStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      en_attente: 'En attente',
+      acceptee: 'Acceptee',
+      refusee: 'Refusee',
+    };
+
+    return labels[status] || status;
+  }
+
   getHeroMetricValue(type: 'categories' | 'offers'): string {
     if (type === 'categories') return `${this.categories.length}`;
     return `${this.offers.length}`;
@@ -199,6 +407,7 @@ export class HomePage {
           this.categories = categories;
           this.offers = offersData.offers;
           this.featuredFreelancers = featuredFreelancers;
+          this.openOfferFromRouteIfNeeded();
         },
         error: (error) => {
           console.error('Failed to load home data:', error);
@@ -212,6 +421,92 @@ export class HomePage {
 
   private updateProfileRoute(): void {
     this.bottomNavItems[this.bottomNavItems.length - 1].route = this.getProfileRoute();
+  }
+
+  private openOfferDetailsById(offerId: string, offerSummary?: OfferDto): void {
+    if (!offerId) {
+      return;
+    }
+
+    if (this.selectedOffer?.id === offerId && (this.selectedOfferProposals.length > 0 || !this.isSelectedOfferOwner)) {
+      return;
+    }
+
+    const existingOffer = offerSummary || this.offers.find((item) => item.id === offerId) || null;
+
+    this.isOfferModalLoading = true;
+    this.offerModalErrorMessage = '';
+    this.selectedOffer = existingOffer;
+    this.selectedOfferProposals = [];
+    this.resetOfferProposalForm();
+
+    const canManageOffer = existingOffer?.clientId === this.currentUserId && this.currentUserRole === 'client';
+    const request$ = canManageOffer
+      ? this.offersService.getOfferProposals(offerId)
+      : this.offersService.getOffer(offerId);
+
+    request$
+      .pipe(finalize(() => (this.isOfferModalLoading = false)))
+      .subscribe({
+        next: (response: any) => {
+          const detailedOffer = response.offer as OfferDto;
+          this.selectedOffer = detailedOffer;
+          this.syncOfferEditForm(detailedOffer);
+          this.selectedOfferProposals = 'proposals' in response ? response.proposals : [];
+          this.refreshOfferInList(detailedOffer);
+        },
+        error: (error: any) => {
+          this.offerModalErrorMessage = error?.error?.message || 'Impossible de charger cette offre.';
+        },
+      });
+  }
+
+  private loadSelectedOfferWorkspace(): void {
+    const offerId = this.selectedOffer?.id;
+    if (!offerId || !this.canManageSelectedOffer) {
+      return;
+    }
+
+    this.offersService.getOfferProposals(offerId).subscribe({
+      next: ({ offer, proposals }) => {
+        this.selectedOffer = offer;
+        this.selectedOfferProposals = proposals;
+        this.syncOfferEditForm(offer);
+      },
+      error: (error: any) => {
+        this.offerModalErrorMessage = error?.error?.message || 'Impossible de recharger cette offre.';
+      },
+    });
+  }
+
+  private syncOfferEditForm(offer: OfferDto): void {
+    this.offerEditForm = {
+      title: offer.title,
+      description: offer.description,
+      budget: offer.budget,
+      deadline: offer.deadline ? offer.deadline.slice(0, 10) : '',
+      status: offer.status,
+    };
+  }
+
+  private resetOfferProposalForm(): void {
+    this.offerProposalForm = {
+      amount: null,
+      message: '',
+    };
+  }
+
+  private refreshOfferInList(updatedOffer: OfferDto): void {
+    this.offers = this.offers.map((offer) => (offer.id === updatedOffer.id ? updatedOffer : offer));
+  }
+
+  private openOfferFromRouteIfNeeded(): void {
+    const offerId = this.pendingOfferRouteId || this.route.snapshot.queryParamMap.get('offer') || '';
+    if (!offerId) {
+      return;
+    }
+
+    this.openOfferDetailsById(offerId);
   }
 
   private getProfileRoute(): string {

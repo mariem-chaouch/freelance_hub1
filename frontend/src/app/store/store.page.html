@@ -35,12 +35,12 @@
             <ion-icon name="grid-outline"></ion-icon>
             <span>Categorie</span>
           </div>
-          <div class="custom-select-modern" (click)="toggleCategoryDropdown()">
-            <div class="select-trigger">
+          <div class="custom-select-modern">
+            <div class="select-trigger" (click)="toggleCategoryDropdown()">
               <span class="select-value">{{ selectedCategory || 'Toutes les categories' }}</span>
               <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showCategoryDropdown"></ion-icon>
             </div>
-            <div class="select-dropdown" *ngIf="showCategoryDropdown">
+            <div class="select-dropdown" *ngIf="showCategoryDropdown" (click)="$event.stopPropagation()">
               <div class="dropdown-option" (click)="selectCategory('')">
                 <span>Toutes les categories</span>
               </div>
@@ -60,12 +60,12 @@
             <ion-icon name="cash-outline"></ion-icon>
             <span>Prix</span>
           </div>
-          <div class="custom-select-modern" (click)="togglePriceDropdown()">
-            <div class="select-trigger">
+          <div class="custom-select-modern">
+            <div class="select-trigger" (click)="togglePriceDropdown()">
               <span class="select-value">{{ getPriceLabel() }}</span>
               <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showPriceDropdown"></ion-icon>
             </div>
-            <div class="select-dropdown" *ngIf="showPriceDropdown">
+            <div class="select-dropdown" *ngIf="showPriceDropdown" (click)="$event.stopPropagation()">
               <div class="dropdown-option" (click)="selectPriceRange('')">
                 <span>Tous les prix</span>
               </div>
@@ -90,12 +90,12 @@
             <ion-icon name="funnel-outline"></ion-icon>
             <span>Trier par</span>
           </div>
-          <div class="custom-select-modern" (click)="toggleSortDropdown()">
-            <div class="select-trigger">
+          <div class="custom-select-modern">
+            <div class="select-trigger" (click)="toggleSortDropdown()">
               <span class="select-value">{{ getSortLabel() }}</span>
               <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showSortDropdown"></ion-icon>
             </div>
-            <div class="select-dropdown" *ngIf="showSortDropdown">
+            <div class="select-dropdown" *ngIf="showSortDropdown" (click)="$event.stopPropagation()">
               <div class="dropdown-option" (click)="selectSort('recent')">
                 <ion-icon name="time-outline"></ion-icon>
                 <span>Plus recents</span>
@@ -129,20 +129,14 @@
       </div>
     </div>
 
-    <div class="empty-state" *ngIf="isFetchingProducts">
-      <ion-spinner name="dots"></ion-spinner>
-      <h3>Chargement des produits</h3>
-      <p>Nous recuperons les produits depuis votre base de donnees.</p>
-    </div>
-
-    <div class="empty-state" *ngIf="!isFetchingProducts && loadError">
+    <div class="empty-state" *ngIf="loadError">
       <ion-icon name="cloud-offline-outline"></ion-icon>
       <h3>Chargement impossible</h3>
       <p>{{ loadError }}</p>
       <ion-button fill="clear" (click)="loadProducts()">Reessayer</ion-button>
     </div>
 
-    <div class="products-grid" *ngIf="!isFetchingProducts && !loadError && displayedProducts.length > 0">
+    <div class="products-grid" *ngIf="!loadError && displayedProducts.length > 0">
       <div class="product-card" *ngFor="let product of displayedProducts" (click)="openProductDetails(product)">
         <div class="product-content">
           <h3 class="product-title">{{ product.title }}</h3>
@@ -169,10 +163,9 @@
       <ion-button fill="clear" (click)="resetFilters()">Reinitialiser les filtres</ion-button>
     </div>
 
-    <div class="load-more" *ngIf="!isFetchingProducts && !loadError && hasMoreProducts">
+    <div class="load-more" *ngIf="!loadError && hasMoreProducts">
       <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoadingMore">
-        <ion-spinner *ngIf="isLoadingMore" name="dots"></ion-spinner>
-        <span *ngIf="!isLoadingMore">Voir plus de produits</span>
+        <span>Voir plus de produits</span>
       </ion-button>
     </div>
   </div>

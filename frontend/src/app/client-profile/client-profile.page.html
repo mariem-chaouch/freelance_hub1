@@ -1,155 +1,203 @@
 <app-auth-shell-header></app-auth-shell-header>
 
 <ion-content class="ion-padding client-profile-page">
-  <div class="info-state" *ngIf="isLoading">Chargement du profil...</div>
-  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+  <div class="client-profile-shell" [class.blurred]="isOfferEditModalOpen || isDeleteOfferModalOpen">
+    <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <ng-container *ngIf="!isLoading && client as currentClient">
-    <ion-card class="profile-card">
-      <ion-card-content>
-        <div class="profile-image-wrapper">
-          <div class="profile-image-container">
-            <ion-avatar class="profile-avatar">
-              <img [src]="avatarUrl" [alt]="fullName">
-            </ion-avatar>
-          </div>
-        </div>
-
-        <div class="profile-info">
-          <h1 class="profile-name">{{ fullName }}</h1>
-          <p class="profile-role">Client</p>
-          <p class="owner-badge">Espace prive du client. Visible uniquement pour vous.</p>
-
-          <div class="profile-location">
-            <ion-icon name="mail-outline"></ion-icon>
-            <span>{{ currentClient.email }}</span>
-          </div>
-
-          <div class="badges-container">
-            <ion-chip class="badge-chip">
-              <ion-icon name="person-outline"></ion-icon>
-              <ion-label>{{ currentClient.role }}</ion-label>
-            </ion-chip>
-            <ion-chip class="badge-chip">
-              <ion-icon name="flash-outline"></ion-icon>
-              <ion-label>{{ currentClient.status }}</ion-label>
-            </ion-chip>
-          </div>
-
-          <div class="profile-stats">
-            <div class="stat-item">
-              <span class="stat-value">{{ currentClient.stats.offers }}</span>
-              <span class="stat-label">Offres</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">{{ currentClient.stats.purchases }}</span>
-              <span class="stat-label">Achats</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">{{ joinedLabel }}</span>
-              <span class="stat-label">Inscrit</span>
-            </div>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <ion-card class="tabs-card">
-      <ion-card-content>
-        <div class="profile-tabs">
-          <button [class.active]="selectedTab === 'overview'" (click)="selectedTab = 'overview'">
-            Informations
-          </button>
-          <button [class.active]="selectedTab === 'offers'" (click)="selectedTab = 'offers'">
-            Offres
-          </button>
-          <button [class.active]="selectedTab === 'purchases'" (click)="selectedTab = 'purchases'">
-            Achats
-          </button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <ion-card class="section-card">
-      <ion-card-content>
-        <ion-button expand="block" class="workspace-btn" (click)="openOffersWorkspace()">
-          Gerer toutes mes offres
-        </ion-button>
-      </ion-card-content>
-    </ion-card>
-
-    <div *ngIf="selectedTab === 'overview'">
-      <ion-card class="section-card">
-        <ion-card-header>
-          <ion-card-title>Informations essentielles</ion-card-title>
-        </ion-card-header>
+    <ng-container *ngIf="client as currentClient">
+      <ion-card class="profile-card">
         <ion-card-content>
-          <div class="languages-list">
-            <div class="language-item">
-              <span class="language-name">Nom complet</span>
-              <span class="language-level">{{ currentClient.full_name }}</span>
-            </div>
-            <div class="language-item">
-              <span class="language-name">Email</span>
-              <span class="language-level">{{ currentClient.email }}</span>
-            </div>
-            <div class="language-item">
-              <span class="language-name">Role</span>
-              <span class="language-level">{{ currentClient.role }}</span>
-            </div>
-            <div class="language-item">
-              <span class="language-name">Conversations</span>
-              <span class="language-level">{{ currentClient.stats.conversations }}</span>
+          <div class="profile-image-wrapper">
+            <div class="profile-image-container">
+              <ion-avatar class="profile-avatar">
+                <img [src]="avatarUrl" [alt]="fullName">
+              </ion-avatar>
             </div>
           </div>
-        </ion-card-content>
-      </ion-card>
-    </div>
 
-    <div *ngIf="selectedTab === 'offers'">
-      <ion-card class="section-card">
-        <ion-card-header>
-          <ion-card-title>Dernieres offres publiees</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="activity-list" *ngIf="currentClient.recentOffers.length; else emptyOffers">
-            <div class="activity-item clickable" *ngFor="let offer of currentClient.recentOffers" (click)="openOfferProject(offer.id)">
-              <div>
-                <div class="activity-title">{{ offer.title }}</div>
-                <div class="activity-meta">{{ offer.status }} · {{ offer.budget }} EUR</div>
+          <div class="profile-info">
+            <h1 class="profile-name">{{ fullName }}</h1>
+
+            <div class="badges-container">
+              <ion-chip class="badge-chip">
+                <ion-icon name="person-outline"></ion-icon>
+                <ion-label>{{ currentClient.role }}</ion-label>
+              </ion-chip>
+              <ion-chip class="badge-chip">
+                <ion-icon name="flash-outline"></ion-icon>
+                <ion-label>{{ currentClient.status }}</ion-label>
+              </ion-chip>
+            </div>
+
+            <div class="profile-stats">
+              <div class="stat-item">
+                <span class="stat-value">{{ currentClient.stats.offers }}</span>
+                <span class="stat-label">Offres</span>
               </div>
-              <div class="activity-date">{{ offer.createdAt ? (offer.createdAt | date:'dd/MM/yyyy') : '' }}</div>
-            </div>
-          </div>
-          <ng-template #emptyOffers>
-            <div class="empty-panel">Aucune offre publiee pour le moment.</div>
-          </ng-template>
-        </ion-card-content>
-      </ion-card>
-    </div>
-
-    <div *ngIf="selectedTab === 'purchases'">
-      <ion-card class="section-card">
-        <ion-card-header>
-          <ion-card-title>Achats recents</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="activity-list" *ngIf="currentClient.recentPurchases.length; else emptyPurchases">
-            <div class="activity-item" *ngFor="let purchase of currentClient.recentPurchases">
-              <div>
-                <div class="activity-title">{{ purchase.productTitle || 'Produit' }}</div>
-                <div class="activity-meta">{{ purchase.amount }} EUR</div>
+              <div class="stat-item">
+                <span class="stat-value">{{ currentClient.stats.purchases }}</span>
+                <span class="stat-label">Achats</span>
               </div>
-              <div class="activity-date">{{ purchase.purchaseDate ? (purchase.purchaseDate | date:'dd/MM/yyyy') : '' }}</div>
+              <div class="stat-item">
+                <span class="stat-value">{{ joinedLabel }}</span>
+                <span class="stat-label">Inscrit</span>
+              </div>
             </div>
           </div>
-          <ng-template #emptyPurchases>
-            <div class="empty-panel">Aucun achat enregistre pour le moment.</div>
-          </ng-template>
         </ion-card-content>
       </ion-card>
-    </div>
-  </ng-container>
+
+      <ion-card class="tabs-card">
+        <ion-card-content>
+          <div class="profile-tabs">
+            <button [class.active]="selectedTab === 'overview'" (click)="selectedTab = 'overview'">
+              Informations
+            </button>
+            <button [class.active]="selectedTab === 'offers'" (click)="selectedTab = 'offers'">
+              Offres
+            </button>
+            <button [class.active]="selectedTab === 'purchases'" (click)="selectedTab = 'purchases'">
+              Achats
+            </button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="selectedTab === 'overview'">
+        <ion-card class="section-card">
+          <ion-card-header>
+            <ion-card-title>Informations essentielles</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="languages-list">
+              <div class="language-item">
+                <span class="language-name">Nom complet</span>
+                <span class="language-level">{{ currentClient.full_name }}</span>
+              </div>
+              <div class="language-item">
+                <span class="language-name">Email</span>
+                <span class="language-level">{{ currentClient.email }}</span>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <div *ngIf="selectedTab === 'offers'">
+        <ion-card class="section-card">
+          <ion-card-header>
+            <ion-card-title>Dernieres offres publiees</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="activity-list" *ngIf="currentClient.recentOffers.length; else emptyOffers">
+              <div class="activity-item clickable offer-item" *ngFor="let offer of currentClient.recentOffers" (click)="openOfferProject(offer.id)">
+                <div class="activity-main">
+                  <div class="activity-title">{{ offer.title }}</div>
+                  <div class="activity-meta">{{ getOfferStatusLabel(offer.status) }} - {{ offer.budget }} EUR</div>
+                </div>
+                <div class="activity-side">
+                  <div class="activity-date">{{ offer.createdAt ? (offer.createdAt | date:'dd/MM/yyyy') : '' }}</div>
+                  <div class="offer-actions">
+                    <button type="button" class="offer-action-btn edit" (click)="openOfferEditor(offer, $event)" aria-label="Modifier l offre">
+                      <ion-icon name="create-outline"></ion-icon>
+                    </button>
+                    <button type="button" class="offer-action-btn delete" (click)="handleOfferDelete(offer, $event)" [disabled]="deletingOfferId === offer.id" aria-label="Supprimer l offre">
+                      <ion-icon [name]="deletingOfferId === offer.id ? 'hourglass-outline' : 'trash-outline'"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ng-template #emptyOffers>
+              <div class="empty-panel">Aucune offre publiee pour le moment.</div>
+            </ng-template>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <div *ngIf="selectedTab === 'purchases'">
+        <ion-card class="section-card">
+          <ion-card-header>
+            <ion-card-title>Achats recents</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="activity-list" *ngIf="currentClient.recentPurchases.length; else emptyPurchases">
+              <div class="activity-item" *ngFor="let purchase of currentClient.recentPurchases">
+                <div>
+                  <div class="activity-title">{{ purchase.productTitle || 'Produit' }}</div>
+                  <div class="activity-meta">{{ purchase.amount }} EUR</div>
+                </div>
+                <div class="activity-date">{{ purchase.purchaseDate ? (purchase.purchaseDate | date:'dd/MM/yyyy') : '' }}</div>
+              </div>
+            </div>
+            <ng-template #emptyPurchases>
+              <div class="empty-panel">Aucun achat enregistre pour le moment.</div>
+            </ng-template>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ng-container>
+  </div>
 </ion-content>
+
+<div class="profile-offer-modal-layer" *ngIf="selectedOfferForEdit" (click)="closeOfferEditor()">
+  <div class="profile-offer-modal editing" (click)="$event.stopPropagation()">
+    <div class="profile-modal-topbar">
+      <div class="profile-modal-header">
+        <h3>Modifier l offre</h3>
+      </div>
+      <button type="button" class="profile-modal-close" (click)="closeOfferEditor()" aria-label="Fermer">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div class="offer-form-grid">
+      <ion-input [(ngModel)]="offerEditForm.title" label="Titre" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input [(ngModel)]="offerEditForm.budget" type="number" label="Budget" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-input [(ngModel)]="offerEditForm.deadline" type="date" label="Deadline" labelPlacement="stacked" fill="outline"></ion-input>
+      <ion-select [(ngModel)]="offerEditForm.status" label="Statut" labelPlacement="stacked" interface="popover" fill="outline">
+        <ion-select-option value="open">Ouverte</ion-select-option>
+        <ion-select-option value="closed">Fermee</ion-select-option>
+        <ion-select-option value="draft">Brouillon</ion-select-option>
+      </ion-select>
+      <ion-textarea
+        [(ngModel)]="offerEditForm.description"
+        label="Description"
+        labelPlacement="stacked"
+        fill="outline"
+        autoGrow="true"
+        class="full-width"
+      ></ion-textarea>
+      <div class="info-state error compact full-width" *ngIf="offerEditErrorMessage">{{ offerEditErrorMessage }}</div>
+      <ion-button class="save-offer-btn full-width" (click)="saveOfferChanges()">
+        {{ isSavingOffer ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+      </ion-button>
+    </div>
+  </div>
+</div>
+
+<div class="profile-offer-modal-layer" *ngIf="selectedOfferForDelete" (click)="closeDeleteOfferModal()">
+  <div class="profile-offer-modal confirmation" (click)="$event.stopPropagation()">
+    <div class="profile-modal-topbar">
+      <div class="profile-modal-header">
+        <h3>Supprimer cette offre ?</h3>
+
+      </div>
+      <button type="button" class="profile-modal-close" (click)="closeDeleteOfferModal()" aria-label="Fermer">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+    <p class="confirmation-copy">
+      L offre <strong>{{ selectedOfferForDelete.title }}</strong> est encore ouverte. Voulez-vous vraiment la supprimer ?
+    </p>
+    <div class="info-state error compact" *ngIf="deleteOfferErrorMessage">{{ deleteOfferErrorMessage }}</div>
+    <div class="confirmation-actions">
+      <ion-button fill="outline" (click)="closeDeleteOfferModal()">Annuler</ion-button>
+      <ion-button color="danger" (click)="confirmDeleteOpenOffer()">
+        {{ deletingOfferId === selectedOfferForDelete.id ? 'Suppression...' : 'Confirmer la suppression' }}
+      </ion-button>
+    </div>
+  </div>
+</div>
 
 <app-auth-shell-nav></app-auth-shell-nav>

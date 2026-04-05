@@ -1,10 +1,9 @@
 <app-auth-shell-header></app-auth-shell-header>
 
 <ion-content class="ion-padding">
-  <div class="info-state" *ngIf="isLoading">Chargement du profil...</div>
-  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+  <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <ng-container *ngIf="!isLoading && freelancer as currentFreelancer">
+  <ng-container *ngIf="freelancer as currentFreelancer">
     <ion-card class="profile-card">
       <ion-card-content>
         <div class="profile-image-wrapper">
@@ -21,7 +20,6 @@
         <div class="profile-info">
           <h1 class="profile-name">{{ fullName }}</h1>
           <p class="profile-role">{{ primarySkill }}</p>
-          <p class="owner-badge" *ngIf="isOwnProfile">Ceci est votre profil public.</p>
 
           <div class="profile-location">
             <ion-icon name="mail-outline"></ion-icon>

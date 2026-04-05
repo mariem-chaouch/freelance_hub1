@@ -137,7 +137,8 @@ export class ConversationPage implements OnDestroy {
     private authService: AuthService,
   ) {}
 
-  ionViewWillEnter(): void {
+  async ionViewWillEnter(): Promise<void> {
+    await this.authService.init();
     this.updateProfileRoute();
     this.loadConversation();
     this.startAutoRefresh();
@@ -155,8 +156,10 @@ export class ConversationPage implements OnDestroy {
     void this.router.navigate(['/messages']);
   }
 
-  navigateTo(route: string): void {
-    void this.router.navigateByUrl(route);
+  async navigateTo(route: string): Promise<void> {
+    await this.authService.init();
+    const targetRoute = this.resolveRoute(route);
+    await this.router.navigateByUrl(targetRoute);
   }
 
   isBottomNavItemActive(item: { activePrefixes: string[] }): boolean {
@@ -371,10 +374,21 @@ export class ConversationPage implements OnDestroy {
   }
 
   private updateProfileRoute(): void {
+    this.bottomNavItems[this.bottomNavItems.length - 1].route = this.getProfileRoute();
+  }
+
+  private resolveRoute(route: string): string {
+    if (route !== '/client-profile' && !route.startsWith('/freelancer-profile')) {
+      return route;
+    }
+
+    return this.getProfileRoute();
+  }
+
+  private getProfileRoute(): string {
     const currentUser = this.authService.currentUserSnapshot();
-    this.bottomNavItems[this.bottomNavItems.length - 1].route =
-      currentUser?.role === 'freelancer' && currentUser.id
-        ? `/freelancer-profile/${currentUser.id}`
-        : '/client-profile';
+    return currentUser?.role === 'freelancer' && currentUser.id
+      ? `/freelancer-profile/${currentUser.id}`
+      : '/client-profile';
   }
 }

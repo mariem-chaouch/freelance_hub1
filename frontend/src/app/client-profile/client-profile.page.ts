@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ClientProfileDto, ClientProfileService } from '../services/client-profile.service';
+import { OfferDto, OffersService } from '../services/offers.service';
 
 @Component({
   selector: 'app-client-profile',
@@ -13,13 +14,27 @@ import { ClientProfileDto, ClientProfileService } from '../services/client-profi
 export class ClientProfilePage {
   client: ClientProfileDto | null = null;
   isLoading = false;
+  isSavingOffer = false;
+  deletingOfferId = '';
   errorMessage = '';
+  offerEditErrorMessage = '';
+  deleteOfferErrorMessage = '';
   selectedTab = 'overview';
+  selectedOfferForEdit: OfferDto | null = null;
+  selectedOfferForDelete: ClientProfileDto['recentOffers'][number] | null = null;
+  offerEditForm = {
+    title: '',
+    description: '',
+    budget: null as number | null,
+    deadline: '',
+    status: 'open',
+  };
 
   constructor(
     private router: Router,
     private clientProfileService: ClientProfileService,
     private authService: AuthService,
+    private offersService: OffersService,
   ) {}
 
   ionViewWillEnter(): void {
@@ -64,8 +79,150 @@ export class ClientProfilePage {
     void this.router.navigate(['/project-detail', 'offer', offerId]);
   }
 
+  get isOfferEditModalOpen(): boolean {
+    return !!this.selectedOfferForEdit;
+  }
+
+  get isDeleteOfferModalOpen(): boolean {
+    return !!this.selectedOfferForDelete;
+  }
+
+  getOfferStatusLabel(status: string): string {
+    const labels: Record<string, string> = {
+      open: 'Ouverte',
+      closed: 'Fermee',
+      draft: 'Brouillon',
+    };
+    return labels[status] || status;
+  }
+
+  openOfferEditor(offer: ClientProfileDto['recentOffers'][number], event: Event): void {
+    event.stopPropagation();
+    this.offerEditErrorMessage = '';
+    this.selectedOfferForEdit = {
+      id: offer.id,
+      title: offer.title,
+      description: offer.description,
+      budget: offer.budget,
+      status: offer.status,
+      deadline: offer.deadline,
+      createdAt: offer.createdAt,
+      updatedAt: offer.createdAt,
+      clientId: this.client?.id || null,
+      clientName: this.client?.full_name || 'Client',
+      proposalsCount: 0,
+      acceptedProposalId: null,
+    };
+    this.offerEditForm = {
+      title: offer.title,
+      description: offer.description,
+      budget: offer.budget,
+      deadline: offer.deadline ? offer.deadline.slice(0, 10) : '',
+      status: offer.status,
+    };
+  }
+
+  closeOfferEditor(): void {
+    this.selectedOfferForEdit = null;
+    this.offerEditErrorMessage = '';
+  }
+
+  saveOfferChanges(): void {
+    const offerId = this.selectedOfferForEdit?.id;
+    if (!offerId || this.isSavingOffer) {
+      return;
+    }
+
+    if (
+      !this.offerEditForm.title.trim() ||
+      !this.offerEditForm.description.trim() ||
+      this.offerEditForm.budget === null ||
+      !this.offerEditForm.deadline
+    ) {
+      this.offerEditErrorMessage = 'Merci de remplir tous les champs requis.';
+      return;
+    }
+
+    this.isSavingOffer = true;
+    this.offerEditErrorMessage = '';
+
+    this.offersService
+      .updateOffer(offerId, {
+        title: this.offerEditForm.title.trim(),
+        description: this.offerEditForm.description.trim(),
+        budget: this.offerEditForm.budget,
+        deadline: this.offerEditForm.deadline,
+        status: this.offerEditForm.status,
+      })
+      .pipe(finalize(() => (this.isSavingOffer = false)))
+      .subscribe({
+        next: () => {
+          this.closeOfferEditor();
+          this.loadProfile();
+        },
+        error: (error) => {
+          this.offerEditErrorMessage = error?.error?.message || "Impossible d'enregistrer les modifications.";
+        },
+      });
+  }
+
+  handleOfferDelete(offer: ClientProfileDto['recentOffers'][number], event: Event): void {
+    event.stopPropagation();
+    this.deleteOfferErrorMessage = '';
+
+    if (offer.status === 'closed') {
+      this.deleteOffer(offer.id);
+      return;
+    }
+
+    this.selectedOfferForDelete = offer;
+  }
+
+  closeDeleteOfferModal(): void {
+    this.selectedOfferForDelete = null;
+    this.deleteOfferErrorMessage = '';
+  }
+
+  confirmDeleteOpenOffer(): void {
+    const offerId = this.selectedOfferForDelete?.id;
+    if (!offerId) {
+      return;
+    }
+
+    this.deleteOffer(offerId, true);
+  }
+
   openOffersWorkspace(): void {
     void this.router.navigate(['/client-offers']);
+  }
+
+  private deleteOffer(offerId: string, closeConfirmation = false): void {
+    if (!offerId || this.deletingOfferId) {
+      return;
+    }
+
+    this.deletingOfferId = offerId;
+    this.deleteOfferErrorMessage = '';
+
+    this.offersService
+      .deleteOffer(offerId)
+      .pipe(finalize(() => (this.deletingOfferId = '')))
+      .subscribe({
+        next: () => {
+          this.errorMessage = '';
+          if (closeConfirmation) {
+            this.closeDeleteOfferModal();
+          }
+          this.loadProfile();
+        },
+        error: (error) => {
+          const message = error?.error?.message || "Impossible de supprimer l'offre.";
+          this.deleteOfferErrorMessage = message;
+          if (!closeConfirmation) {
+            this.errorMessage = message;
+          }
+        },
+      });
   }
 
   private loadProfile(): void {

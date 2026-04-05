@@ -8,10 +8,9 @@
 </ion-header>
 
 <ion-content class="ion-padding client-offers-page">
-  <div class="info-state" *ngIf="isLoading">Chargement de vos offres...</div>
-  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+  <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <section class="hero-card" *ngIf="!isLoading">
+  <section class="hero-card">
     <div>
       <div class="hero-kicker">Espace client</div>
       <h1>Gerez chaque offre depuis la meme page</h1>
@@ -20,7 +19,7 @@
     <div class="hero-badge">{{ offers.length }} offre{{ offers.length > 1 ? 's' : '' }}</div>
   </section>
 
-  <div class="offers-stack" *ngIf="!isLoading && offers.length; else emptyState">
+  <div class="offers-stack" *ngIf="offers.length; else emptyState">
     <div class="offer-block" *ngFor="let offer of offers">
       <ion-card class="offer-card" [class.active]="selectedOfferId === offer.id" (click)="toggleOffer(offer)">
         <ion-card-content>
@@ -38,9 +37,7 @@
       </ion-card>
 
       <div class="workspace-panel" *ngIf="selectedOfferId === offer.id">
-        <div class="info-state" *ngIf="loadingOfferId === offer.id">Chargement de cette offre...</div>
-
-        <div class="workspace-grid" *ngIf="selectedOffer && loadingOfferId !== offer.id">
+        <div class="workspace-grid" *ngIf="selectedOffer">
           <ion-card class="section-card">
             <ion-card-header>
               <ion-card-title>Modifier l offre</ion-card-title>

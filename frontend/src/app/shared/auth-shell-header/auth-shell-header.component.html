@@ -11,21 +11,20 @@
           <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
         </ion-button>
 
-        <ion-popover [isOpen]="isNotificationsOpen" (didDismiss)="closeNotifications()">
+        <ion-popover [isOpen]="isNotificationsOpen" cssClass="notifications-popover" (didDismiss)="closeNotifications()">
           <ng-template>
             <div class="notifications-panel">
               <div class="notifications-head">
                 <h3>Notifications</h3>
-                <span>{{ notifications.length }}</span>
+                <span>{{ visibleNotifications.length }}</span>
               </div>
 
-              <div class="notifications-list" *ngIf="notifications.length; else emptyNotifications">
-                <button type="button" class="notification-item" *ngFor="let item of notifications" (click)="openNotification(item)">
+              <div class="notifications-list" *ngIf="visibleNotifications.length; else emptyNotifications">
+                <button type="button" class="notification-item" *ngFor="let item of visibleNotifications" (click)="openNotification(item)">
                   <div class="notification-title-row">
                     <strong>{{ item.title }}</strong>
-                    <span *ngIf="item.createdAt">{{ item.createdAt | date:'dd/MM HH:mm' }}</span>
+                    <span *ngIf="item.createdAt">{{ item.createdAt | date:'dd/MM/yyyy' }}</span>
                   </div>
-                  <p>{{ item.message }}</p>
                 </button>
               </div>
 
