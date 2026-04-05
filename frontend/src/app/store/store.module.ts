@@ -4,13 +4,15 @@ import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { StorePage } from './store.page';
 import { StorePageRoutingModule } from './store-routing.module';
+import { AuthShellModule } from '../shared/auth-shell.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    StorePageRoutingModule
+    StorePageRoutingModule,
+    AuthShellModule,
   ],
   declarations: [StorePage]
 })

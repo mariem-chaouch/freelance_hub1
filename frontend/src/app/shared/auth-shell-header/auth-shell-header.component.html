@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar>
+    <div class="header-container">
+      <button type="button" class="logo-section" (click)="navigateHome()" aria-label="Accueil">
+        <ion-title class="app-title">FreelanceHub</ion-title>
+      </button>
+
+      <div class="actions-section">
+        <ion-button fill="clear" (click)="openNotifications()" class="notification-btn">
+          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+          <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
+        </ion-button>
+
+        <ion-popover [isOpen]="isNotificationsOpen" (didDismiss)="closeNotifications()">
+          <ng-template>
+            <div class="notifications-panel">
+              <div class="notifications-head">
+                <h3>Notifications</h3>
+                <span>{{ notifications.length }}</span>
+              </div>
+
+              <div class="notifications-list" *ngIf="notifications.length; else emptyNotifications">
+                <button type="button" class="notification-item" *ngFor="let item of notifications" (click)="openNotification(item)">
+                  <div class="notification-title-row">
+                    <strong>{{ item.title }}</strong>
+                    <span *ngIf="item.createdAt">{{ item.createdAt | date:'dd/MM HH:mm' }}</span>
+                  </div>
+                  <p>{{ item.message }}</p>
+                </button>
+              </div>
+
+              <ng-template #emptyNotifications>
+                <div class="empty-notifications">Aucune notification pour le moment.</div>
+              </ng-template>
+            </div>
+          </ng-template>
+        </ion-popover>
+
+        <ion-button fill="clear" (click)="logout()" class="logout-btn">
+          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>

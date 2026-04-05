@@ -35,3 +35,35 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+ion-modal.offer-compose-modal {
+  --width: min(920px, calc(100vw - 36px));
+  --height: min(84vh, 780px);
+  --border-radius: 30px;
+  --box-shadow: 0 28px 90px rgba(25, 49, 70, 0.28);
+  --backdrop-opacity: 0.22;
+}
+
+ion-modal.offer-compose-modal::part(backdrop) {
+  background: rgba(18, 35, 52, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+ion-modal.offer-compose-modal::part(content) {
+  border-radius: 30px;
+  overflow: hidden;
+  border: 1px solid rgba(90, 158, 214, 0.14);
+  background: #ffffff;
+}
+
+@media (max-width: 768px) {
+  ion-modal.offer-compose-modal {
+    --width: calc(100vw - 20px);
+    --height: min(88vh, 760px);
+    --border-radius: 26px;
+  }
+
+  ion-modal.offer-compose-modal::part(content) {
+    border-radius: 26px;
+  }
+}

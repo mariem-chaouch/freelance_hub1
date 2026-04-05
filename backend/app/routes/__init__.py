@@ -7,6 +7,8 @@ from .core import core_bp
 from .discovery import discovery_bp
 from .freelancers import freelancers_bp
 from .messages import messages_bp
+from .notifications import notifications_bp
+from .offers import offers_bp
 from .products import products_bp
 
 
@@ -19,4 +21,6 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(clients_bp)
     app.register_blueprint(freelancers_bp)
     app.register_blueprint(messages_bp)
+    app.register_blueprint(notifications_bp)
+    app.register_blueprint(offers_bp)
     app.register_blueprint(products_bp)

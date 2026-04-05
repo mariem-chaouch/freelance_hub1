@@ -4,13 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { FreelancerProfilePageRoutingModule } from './freelancer-profile-routing.module';
 import { FreelancerProfilePage } from './freelancer-profile.page';
+import { AuthShellModule } from '../shared/auth-shell.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    FreelancerProfilePageRoutingModule
+    FreelancerProfilePageRoutingModule,
+    AuthShellModule,
   ],
   declarations: [FreelancerProfilePage]  // C'est ici qu'on déclare le composant
 })

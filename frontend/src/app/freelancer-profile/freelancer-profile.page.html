@@ -1,19 +1,4 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Profil</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="shareProfile()">
-        <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
-      </ion-button>
-      <ion-button *ngIf="!isOwnProfile" (click)="saveFreelancer()">
-        <ion-icon slot="icon-only" name="bookmark-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-auth-shell-header></app-auth-shell-header>
 
 <ion-content class="ion-padding">
   <div class="info-state" *ngIf="isLoading">Chargement du profil...</div>
@@ -116,14 +101,16 @@
             <ion-card
               *ngFor="let item of currentFreelancer.portfolio"
               class="portfolio-item-card"
-              [button]="!!item.url"
-              (click)="item.url && openPortfolioLink(item.url)"
+              [button]="true"
+              (click)="openPortfolioProject(item)"
             >
               <div class="portfolio-image-container">
                 <img [src]="item.image" [alt]="item.title" class="portfolio-image">
                 <div class="portfolio-overlay">
                   <span class="portfolio-title">{{ item.title }}</span>
-                  <span class="portfolio-category">{{ item.url }}</span>
+                  <span class="portfolio-category">
+                    {{ item.price ? (item.price | number:'1.0-0') + ' EUR' : (item.tags[0] || 'Voir les details') }}
+                  </span>
                 </div>
               </div>
             </ion-card>
@@ -224,3 +211,5 @@
     </div>
   </ng-container>
 </ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>

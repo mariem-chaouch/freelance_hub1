@@ -5,7 +5,16 @@ import { MessagesService } from '../messages/messages.service';
 import { AuthService } from '../services/auth.service';
 import { FreelancerProfileDto, FreelancersService } from '../services/freelancers.service';
 
-type PortfolioItem = { id: number; title: string; url: string; image: string };
+type PortfolioItem = {
+  id: string;
+  title: string;
+  url: string;
+  image: string;
+  description: string;
+  price?: number;
+  tags: string[];
+  isExternal: boolean;
+};
 type BadgeItem = { name: string; icon: string };
 type ReviewItem = { id: string; authorName: string; comment: string; createdAt: string | null };
 
@@ -142,8 +151,19 @@ export class FreelancerProfilePage {
       });
   }
 
-  openPortfolioLink(url: string): void {
-    window.open(url, '_blank', 'noopener');
+  openPortfolioProject(project: PortfolioItem): void {
+    if (project.isExternal) {
+      void this.router.navigate(['/project-detail', 'link', project.id], {
+        queryParams: {
+          title: project.title,
+          description: project.description,
+          url: project.url,
+        },
+      });
+      return;
+    }
+
+    void this.router.navigate(['/project-detail', 'gig', project.id]);
   }
 
   private loadFreelancer(): void {
@@ -198,18 +218,32 @@ export class FreelancerProfilePage {
       portfolio: (
         gigs.length
           ? gigs.map((gig) => ({
+              id: gig.id,
               title: gig.title,
               url: '',
+              description: gig.description,
+              price: gig.price,
+              tags: gig.tags || [],
+              isExternal: false,
             }))
           : portfolioLinks.map((url, index) => ({
+              id: `${index + 1}`,
               title: `Projet ${index + 1}`,
               url,
+              description: 'Lien externe de portfolio.',
+              price: undefined,
+              tags: [],
+              isExternal: true,
             }))
       ).map((item, index) => ({
-        id: index + 1,
+        id: item.id,
         title: item.title,
         url: item.url,
-        image:'https://i.pravatar.cc/120?img=11',
+        description: item.description,
+        price: item.price,
+        tags: item.tags,
+        isExternal: item.isExternal,
+        image: `https://picsum.photos/600/400?random=${index + 1}`,
       })),
       reviewsData: (freelancer.reviews || []).map((review) => ({
         id: review.id,

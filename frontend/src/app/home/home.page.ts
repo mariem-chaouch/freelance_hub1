@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import {
   HomeCategoryDto,
+  HomeFeaturedFreelancerDto,
   HomeDataService,
-  HomeOfferDto,
-  HomeProposalDto,
 } from '../services/home-data.service';
+import { OfferDto, OffersService } from '../services/offers.service';
 
 @Component({
   selector: 'app-home',
@@ -16,13 +16,20 @@ import {
   standalone: false,
 })
 export class HomePage {
-  isAuthenticated = false;
-  isProfileMenuOpen = false;
   isScrolled = false;
   isLoading = false;
   errorMessage = '';
-  readonly profileAvatar = 'https://i.pravatar.cc/120?img=11';
-  unreadNotificationsCount = 3;
+  showCreateOfferModal = false;
+  isCreatingOffer = false;
+  currentUserRole = '';
+  createOfferErrorMessage = '';
+  offerForm = {
+    title: '',
+    description: '',
+    budget: null as number | null,
+    deadline: '',
+    status: 'open',
+  };
 
   readonly bottomNavItems: Array<{
     label: string;
@@ -30,7 +37,7 @@ export class HomePage {
     route: string;
     activePrefixes: string[];
   }> = [
-    { label: 'Services', icon: 'briefcase-outline', route: '/home', activePrefixes: ['/services'] },
+    { label: 'Services', icon: 'briefcase-outline', route: '/gigs', activePrefixes: ['/gigs'] },
     { label: 'Store', icon: 'bag-handle-outline', route: '/store', activePrefixes: ['/store'] },
     { label: 'Accueil', icon: 'home-outline', route: '/home', activePrefixes: ['/home'] },
     { label: 'Messages', icon: 'chatbubble-ellipses-outline', route: '/messages', activePrefixes: ['/messages'] },
@@ -38,47 +45,30 @@ export class HomePage {
   ];
 
   categories: HomeCategoryDto[] = [];
-  offers: HomeOfferDto[] = [];
-  proposals: HomeProposalDto[] = [];
+  offers: OfferDto[] = [];
+  featuredFreelancers: HomeFeaturedFreelancerDto[] = [];
 
   constructor(
     private auth: AuthService,
     private router: Router,
     private homeDataService: HomeDataService,
+    private offersService: OffersService,
   ) {}
 
   async ngOnInit(): Promise<void> {
     await this.auth.init();
     this.updateProfileRoute();
-    this.auth.authState().subscribe((isAuthenticated) => {
-      this.isAuthenticated = isAuthenticated;
+    this.auth.currentUserState().subscribe((user) => {
+      this.currentUserRole = user?.role || '';
+      this.updateProfileRoute();
     });
-    this.auth.currentUserState().subscribe(() => this.updateProfileRoute());
+    this.currentUserRole = this.auth.currentUserSnapshot()?.role || '';
     this.loadHomeData();
   }
 
   onScroll(event: any): void {
     const scrollTop = event.detail.scrollTop;
     this.isScrolled = scrollTop > 50;
-  }
-
-  toggleProfileMenu(): void {
-    this.isProfileMenuOpen = !this.isProfileMenuOpen;
-  }
-
-  closeProfileMenu(): void {
-    this.isProfileMenuOpen = false;
-  }
-
-  goToProfile(): void {
-    this.closeProfileMenu();
-    void this.router.navigateByUrl(this.getProfileRoute());
-  }
-
-  async logout(): Promise<void> {
-    this.closeProfileMenu();
-    await this.auth.logout();
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   isBottomNavItemActive(item: { route: string; activePrefixes: string[] }): boolean {
@@ -89,7 +79,74 @@ export class HomePage {
     void this.router.navigateByUrl(route);
   }
 
-  openNotifications(): void {}
+  get isClient(): boolean {
+    return this.currentUserRole === 'client';
+  }
+
+  get isFreelancer(): boolean {
+    return this.currentUserRole === 'freelancer';
+  }
+
+  openOfferDetails(offerId: string): void {
+    void this.router.navigate(['/project-detail', 'offer', offerId]);
+  }
+
+  openFreelancerProfile(freelancerId: string): void {
+    void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
+  openCreateOfferModal(): void {
+    this.createOfferErrorMessage = '';
+    this.offerForm = {
+      title: '',
+      description: '',
+      budget: null,
+      deadline: '',
+      status: 'open',
+    };
+    this.showCreateOfferModal = true;
+  }
+
+  closeCreateOfferModal(): void {
+    this.showCreateOfferModal = false;
+  }
+
+  submitOffer(): void {
+    if (!this.offerForm.title.trim() || !this.offerForm.description.trim() || this.offerForm.budget === null || !this.offerForm.deadline) {
+      this.createOfferErrorMessage = 'Merci de remplir tous les champs requis.';
+      return;
+    }
+
+    this.isCreatingOffer = true;
+    this.createOfferErrorMessage = '';
+
+    this.offersService
+      .createOffer({
+        title: this.offerForm.title.trim(),
+        description: this.offerForm.description.trim(),
+        budget: this.offerForm.budget,
+        deadline: this.offerForm.deadline,
+        status: this.offerForm.status,
+      })
+      .pipe(finalize(() => (this.isCreatingOffer = false)))
+      .subscribe({
+        next: ({ offer }) => {
+          this.showCreateOfferModal = false;
+          this.offerForm = {
+            title: '',
+            description: '',
+            budget: null,
+            deadline: '',
+            status: 'open',
+          };
+          this.offers = [offer, ...this.offers.filter((item) => item.id !== offer.id)];
+          this.loadHomeData();
+        },
+        error: (error: any) => {
+          this.createOfferErrorMessage = error?.error?.message || "Impossible de creer l'offre.";
+        },
+      });
+  }
 
   retryLoad(): void {
     this.loadHomeData();
@@ -117,46 +174,37 @@ export class HomePage {
     return labels[status] || status;
   }
 
-  getProposalStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      en_attente: 'En attente',
-      acceptee: 'Acceptee',
-      refusee: 'Refusee',
-    };
-
-    return labels[status] || status;
-  }
-
-  getHeroMetricValue(type: 'categories' | 'offers' | 'proposals'): string {
+  getHeroMetricValue(type: 'categories' | 'offers'): string {
     if (type === 'categories') return `${this.categories.length}`;
-    if (type === 'offers') return `${this.offers.length}`;
-    return `${this.proposals.length}`;
+    return `${this.offers.length}`;
   }
 
-  getHeroMetricLabel(type: 'categories' | 'offers' | 'proposals'): string {
+  getHeroMetricLabel(type: 'categories' | 'offers'): string {
     if (type === 'categories') return 'CATEGORIES';
-    if (type === 'offers') return 'OFFERS';
-    return 'PROPOSALS';
+    return 'OFFERS';
   }
 
   private loadHomeData(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.homeDataService
-      .getHomeData()
+    forkJoin({
+      homeData: this.homeDataService.getHomeData(),
+      offersData: this.offersService.getOffers(),
+    })
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
-        next: ({ categories, offers, proposals }) => {
+        next: ({ homeData, offersData }) => {
+          const { categories, featuredFreelancers } = homeData;
           this.categories = categories;
-          this.offers = offers;
-          this.proposals = proposals;
+          this.offers = offersData.offers;
+          this.featuredFreelancers = featuredFreelancers;
         },
         error: (error) => {
           console.error('Failed to load home data:', error);
           this.categories = [];
           this.offers = [];
-          this.proposals = [];
+          this.featuredFreelancers = [];
           this.errorMessage = 'Impossible de charger les donnees de la page d accueil.';
         },
       });

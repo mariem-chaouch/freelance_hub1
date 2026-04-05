@@ -13,6 +13,7 @@
 
 ion-content {
   --background: var(--bg);
+  --padding-bottom: 90px;
 }
 
 .info-state,
@@ -381,6 +382,7 @@ ion-toolbar ion-button {
   ion-content {
     --padding-start: 36px;
     --padding-end: 36px;
+    --padding-bottom: 0;
   }
 
   .portfolio-grid {

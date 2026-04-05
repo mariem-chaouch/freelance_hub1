@@ -1,0 +1,160 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="project?.source === 'offer' ? '/client-profile' : (project?.source === 'product' ? '/store' : '/home')"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Projet</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding project-detail-page">
+  <div class="info-state" *ngIf="isLoading">Chargement du projet...</div>
+  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+
+  <ng-container *ngIf="!isLoading && project as currentProject">
+    <section class="hero-card">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="pill">{{ currentProject.statusLabel }}</span>
+            <span class="pill soft">
+              {{ currentProject.source === 'offer' ? 'Offre client' : (currentProject.source === 'product' ? 'Produit magasin' : 'Projet freelance') }}
+            </span>
+          </div>
+
+          <h1>{{ currentProject.title }}</h1>
+          <p>{{ currentProject.description }}</p>
+
+          <div class="hero-meta">
+            <div class="meta-box featured">
+              <span class="meta-label">{{ currentProject.asideTitle }}</span>
+              <strong>{{ currentProject.asideValue }}</strong>
+            </div>
+            <div class="meta-box" *ngIf="currentProject.deadline">
+              <span class="meta-label">Echeance</span>
+              <strong>{{ currentProject.deadline | date:'dd/MM/yyyy' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="preview-card action-card">
+            <div class="preview-glow"></div>
+            <div class="preview-topline">Actions</div>
+
+            <div class="owner-card">
+              <span class="preview-owner">{{ currentProject.ownerLabel }}</span>
+              <button type="button" class="owner-link" *ngIf="canOpenOwnerProfile; else ownerText" (click)="openOwnerProfile()">
+                {{ currentProject.ownerValue }}
+              </button>
+              <ng-template #ownerText>
+                <strong>{{ currentProject.ownerValue }}</strong>
+              </ng-template>
+            </div>
+
+            <div class="preview-stat-grid compact">
+              <div class="preview-stat">
+                <span class="preview-stat-label">Type</span>
+                <strong>{{ currentProject.source === 'offer' ? 'Offre client' : (currentProject.source === 'product' ? 'Produit magasin' : 'Projet freelance') }}</strong>
+              </div>
+              <div class="preview-stat">
+                <span class="preview-stat-label">Mise a jour</span>
+                <strong>{{ (currentProject.updatedAt || currentProject.createdAt) ? ((currentProject.updatedAt || currentProject.createdAt) | date:'dd/MM/yyyy') : 'Non precisee' }}</strong>
+              </div>
+            </div>
+
+            <div class="action-buttons" *ngIf="canContactOwner">
+              <ion-button expand="block" class="action-btn primary" (click)="contactOwner()">
+                {{ isContactLoading ? 'Ouverture...' : 'Contacter le freelance' }}
+              </ion-button>
+            </div>
+
+            <div class="feedback-box proposal-box" *ngIf="canSubmitProposal">
+              <div class="feedback-title">Envoyer une proposition</div>
+              <p class="feedback-text">Proposez votre montant et expliquez en quelques lignes votre approche.</p>
+              <ion-input
+                type="number"
+                [(ngModel)]="proposalAmount"
+                placeholder="Votre montant en EUR"
+                class="proposal-input"
+              ></ion-input>
+              <ion-textarea
+                [(ngModel)]="proposalMessage"
+                autoGrow="true"
+                placeholder="Presentez votre proposition"
+              ></ion-textarea>
+              <div class="info-state error inline-error" *ngIf="proposalErrorMessage">{{ proposalErrorMessage }}</div>
+              <ion-button expand="block" class="action-btn primary" (click)="submitProposal()">
+                {{ isSubmittingProposal ? 'Envoi...' : 'Envoyer ma proposition' }}
+              </ion-button>
+            </div>
+
+            <div class="feedback-box" *ngIf="canLeaveFeedback">
+              <div class="feedback-title">Votre feedback</div>
+              <p class="feedback-text">Partagez un retour rapide sur ce projet ou sur le freelance.</p>
+              <ion-textarea
+                [(ngModel)]="feedbackComment"
+                autoGrow="true"
+                placeholder="Ecrivez votre feedback ici"
+              ></ion-textarea>
+              <div class="info-state error inline-error" *ngIf="feedbackErrorMessage">{{ feedbackErrorMessage }}</div>
+              <ion-button expand="block" class="action-btn secondary" (click)="submitFeedback()">
+                {{ isSubmittingFeedback ? 'Envoi...' : 'Envoyer le feedback' }}
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Presentation</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="description-text">{{ currentProject.description }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section-card details-card">
+        <ion-card-header>
+          <ion-card-title>Details</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="details-list">
+            <div class="detail-row">
+              <span>Statut</span>
+              <strong>{{ currentProject.statusLabel }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>{{ currentProject.asideTitle }}</span>
+              <strong>{{ currentProject.asideValue }}</strong>
+            </div>
+            <div class="detail-row" *ngIf="currentProject.createdAt">
+              <span>Creation</span>
+              <strong>{{ currentProject.createdAt | date:'dd/MM/yyyy' }}</strong>
+            </div>
+            <div class="detail-row" *ngIf="currentProject.deadline">
+              <span>Echeance</span>
+              <strong>{{ currentProject.deadline | date:'dd/MM/yyyy' }}</strong>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section-card full-width" *ngIf="hasChips">
+        <ion-card-header>
+          <ion-card-title>{{ currentProject.source === 'offer' ? 'Resume rapide' : (currentProject.source === 'product' ? 'Informations produit' : 'Competences et tags') }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="chips-row">
+            <ion-chip class="badge-chip" *ngFor="let chip of currentProject.chips">
+              <ion-label>{{ chip }}</ion-label>
+            </ion-chip>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+  </ng-container>
+</ion-content>

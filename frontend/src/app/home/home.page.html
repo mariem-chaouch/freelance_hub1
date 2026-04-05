@@ -1,81 +1,49 @@
-<ion-header>
-  <ion-toolbar>
-    <div class="header-container">
-      <div class="logo-section" routerLink="/home" style="cursor: pointer;">
-        <ion-title class="app-title">FreelanceHub</ion-title>
-      </div>
-
-      <div class="actions-section">
-        <ng-container *ngIf="!isAuthenticated; else profileAndNotifications">
-          <ion-button fill="clear" routerLink="/login" size="small" class="auth-btn login-btn">
-            Connexion
-          </ion-button>
-          <ion-button fill="solid" routerLink="/signin" size="small" class="auth-btn signup-btn">
-            Inscription
-          </ion-button>
-        </ng-container>
-
-        <ng-template #profileAndNotifications>
-          <ion-button fill="clear" (click)="openNotifications()" class="notification-btn">
-            <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
-            <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
-          </ion-button>
-
-          <ion-button fill="clear" (click)="toggleProfileMenu()" class="profile-avatar-btn">
-            <ion-avatar class="profile-avatar-chip">
-              <img [src]="profileAvatar" alt="Profil">
-            </ion-avatar>
-          </ion-button>
-
-          <ion-popover [isOpen]="isProfileMenuOpen" (didDismiss)="closeProfileMenu()">
-            <ng-template>
-              <ion-list class="profile-menu-list">
-                <ion-item button detail="false" (click)="goToProfile()">
-                  <ion-icon slot="start" name="person-circle-outline"></ion-icon>
-                  <ion-label>Profil</ion-label>
-                </ion-item>
-                <ion-item button detail="false" lines="none" (click)="logout()" class="logout-item">
-                  <ion-icon slot="start" name="log-out-outline"></ion-icon>
-                  <ion-label>Deconnexion</ion-label>
-                </ion-item>
-              </ion-list>
-            </ng-template>
-          </ion-popover>
-        </ng-template>
-      </div>
-    </div>
-  </ion-toolbar>
-</ion-header>
+<app-auth-shell-header></app-auth-shell-header>
 
 <ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
   <div class="hero-section" [class.hero-scrolled]="isScrolled">
+    <div class="hero-glow hero-glow-left"></div>
+    <div class="hero-glow hero-glow-right"></div>
     <div class="hero-content">
       <div class="hero-row">
         <div class="hero-text-col">
           <div class="hero-text">
+            <div class="hero-eyebrow">
+              <span class="hero-eyebrow-dot"></span>
+              Marketplace freelance moderne
+            </div>
             <h1 class="hero-title">
-              Tout votre freelance en  
+              Tout votre freelance en
               <span class="highlight">un seul endroit</span>
             </h1>
-            <p class="hero-subtitle">
-              Parcourez les catégories, découvrez les offres et gérez vos collaborations sans effort.
-            </p>
-          </div>
+            <div class="hero-subtitle-shell">
+              <p class="hero-subtitle">
+                Parcourez les categories, decouvrez les offres et gerez vos collaborations avec une experience plus claire, plus rapide et plus elegante.
+              </p>
 
-      
+              <div class="hero-points">
+                <span>
+                  <ion-icon name="sparkles-outline"></ion-icon>
+                  Donnees dynamiques
+                </span>
+                <span>
+                  <ion-icon name="shield-checkmark-outline"></ion-icon>
+                  Profils verifies
+                </span>
+              </div>
+            </div>
+          </div>
 
           <div class="stats-banner-centered">
             <div class="stat-item">
               <span class="stat-number">{{ getHeroMetricValue('categories') }}</span>
               <span class="stat-label">{{ getHeroMetricLabel('categories') }}</span>
+              <span class="stat-caption">Expertises disponibles</span>
             </div>
             <div class="stat-item">
               <span class="stat-number">{{ getHeroMetricValue('offers') }}</span>
               <span class="stat-label">{{ getHeroMetricLabel('offers') }}</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ getHeroMetricValue('proposals') }}</span>
-              <span class="stat-label">{{ getHeroMetricLabel('proposals') }}</span>
+              <span class="stat-caption">Opportunites actives</span>
             </div>
           </div>
         </div>
@@ -101,34 +69,6 @@
     <ion-button fill="clear" size="small" (click)="retryLoad()">Reessayer</ion-button>
   </div>
 
-  <section class="categories-section" *ngIf="!isLoading">
-    <div class="section-header">
-      <div>
-        <h2>Categories <span class="highlight">de la base</span></h2>
-        <p class="section-lead">Ces categories sont chargees directement depuis votre base de donnees.</p>
-      </div>
-    </div>
-
-    <div class="categories-scroll horizontal-scroll" *ngIf="categories.length > 0; else emptyCategories">
-      <div class="scroll-item" *ngFor="let cat of categories">
-        <ion-card class="category-card">
-          <div class="category-icon-wrapper">
-            <div class="category-icon">
-              <ion-icon [name]="getCategoryIcon(cat.name)"></ion-icon>
-            </div>
-          </div>
-          <ion-card-header>
-            <ion-card-title>{{ cat.name }}</ion-card-title>
-            <ion-card-subtitle>{{ cat.count }} elements relies</ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content>
-            <p class="category-description">{{ cat.description || 'Categorie active de la plateforme.' }}</p>
-          </ion-card-content>
-        </ion-card>
-      </div>
-    </div>
-  </section>
-
   <ng-template #emptyCategories>
     <div class="empty-section">Aucune categorie disponible pour le moment.</div>
   </ng-template>
@@ -136,13 +76,15 @@
   <section class="offers-section" *ngIf="!isLoading">
     <div class="section-header">
       <div>
-        <h2>Offers <span class="highlight">recentes</span></h2>
-        <p class="section-lead">Les offres ci-dessous viennent de la collection `offers` en base.</p>
+        <h2>{{ isFreelancer ? 'Offres' : 'Vos offres' }} <span class="highlight">{{ isFreelancer ? 'disponibles' : 'recentes' }}</span></h2>
+        <p class="section-lead">
+          {{ isFreelancer ? 'Consultez les demandes publiees par les clients et envoyez votre proposition.' : 'Retrouvez vos offres publiees et accedez a leur suivi rapidement.' }}
+        </p>
       </div>
     </div>
 
-    <div class="offers-grid" *ngIf="offers.length > 0; else emptyOffers">
-      <ion-card class="offer-card" *ngFor="let offer of offers">
+    <div class="offers-slider" *ngIf="offers.length > 0; else emptyOffers">
+      <ion-card class="offer-card clickable" *ngFor="let offer of offers" (click)="openOfferDetails(offer.id)">
         <ion-card-content>
           <div class="offer-top">
             <span class="offer-status">{{ getOfferStatusLabel(offer.status) }}</span>
@@ -173,58 +115,134 @@
     <div class="empty-section">Aucune offer disponible pour le moment.</div>
   </ng-template>
 
-  <section class="proposals-section" *ngIf="!isLoading">
+  <section class="freelancers-section" *ngIf="!isLoading">
     <div class="section-header">
       <div>
-        <h2>Proposals <span class="highlight">recentes</span></h2>
-        <p class="section-lead">Les proposals affichees ici sont elles aussi extraites directement de la base.</p>
+        <h2>Freelancers <span class="highlight">en vedette</span></h2>
+        <p class="section-lead">
+          Classement dynamique selon les projets publies et les retours clients disponibles en base de donnees.
+        </p>
       </div>
     </div>
 
-    <div class="proposals-grid" *ngIf="proposals.length > 0; else emptyProposals">
-      <ion-card class="proposal-card" *ngFor="let proposal of proposals">
+    <div class="freelancers-slider" *ngIf="featuredFreelancers.length > 0; else emptyFreelancers">
+      <ion-card
+        class="freelancer-card clickable"
+        *ngFor="let freelancer of featuredFreelancers; let index = index"
+        (click)="openFreelancerProfile(freelancer.id)"
+      >
         <ion-card-content>
-          <div class="proposal-header">
-            <div class="proposal-avatar">
-              <ion-icon name="document-text-outline"></ion-icon>
+          <div class="freelancer-card-top">
+            <div class="freelancer-identity">
+              <img [src]="freelancer.avatarUrl" [alt]="freelancer.fullName" loading="lazy">
+              <div class="freelancer-copy">
+                <span class="freelancer-rank">{{ index === 0 ? 'Top freelance' : 'Freelancer recommande' }}</span>
+                <h3>{{ freelancer.fullName }}</h3>
+                <p>{{ freelancer.skills[0] || 'Profil verifie' }}</p>
+              </div>
             </div>
-            <div class="proposal-headline">
-              <h3>{{ proposal.offerTitle }}</h3>
-              <p>{{ proposal.freelancerName }}</p>
-            </div>
-            <span class="proposal-status">{{ getProposalStatusLabel(proposal.status) }}</span>
+            <span class="freelancer-projects-pill">{{ freelancer.completedProjects }} projets</span>
           </div>
 
-          <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} EUR</div>
-          <p class="proposal-message">{{ proposal.message }}</p>
+          <p class="freelancer-bio">{{ freelancer.bio }}</p>
 
-          <div class="proposal-footer" *ngIf="proposal.createdAt">
-            <ion-icon name="time-outline"></ion-icon>
-            <span>{{ proposal.createdAt | date:'mediumDate' }}</span>
+          <div class="freelancer-skills" *ngIf="freelancer.skills.length > 0">
+            <span *ngFor="let skill of freelancer.skills | slice:0:3">{{ skill }}</span>
+          </div>
+
+          <div class="freelancer-meta">
+            <span>
+              <ion-icon name="briefcase-outline"></ion-icon>
+              {{ freelancer.completedProjects }} realisations
+            </span>
+            <span>
+              <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+              {{ freelancer.feedbackCount }} feedbacks
+            </span>
           </div>
         </ion-card-content>
       </ion-card>
     </div>
   </section>
 
-  <ng-template #emptyProposals>
-    <div class="empty-section">Aucune proposal disponible pour le moment.</div>
+  <ng-template #emptyFreelancers>
+    <div class="empty-section">Aucun freelancer a mettre en avant pour le moment.</div>
   </ng-template>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="create-offer-fab" *ngIf="isClient">
+    <ion-fab-button (click)="openCreateOfferModal()">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <ion-modal [isOpen]="showCreateOfferModal" (didDismiss)="closeCreateOfferModal()" cssClass="offer-compose-modal">
+    <ng-template>
+      <ion-content class="create-offer-modal">
+        <button type="button" class="modal-icon-close" (click)="closeCreateOfferModal()" aria-label="Fermer">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+        <div class="modal-simple-title">Nouvelle offre</div>
+
+        <div class="create-offer-form">
+          <label class="field-group">
+            <span class="field-label">
+              <ion-icon name="document-text-outline"></ion-icon>
+              Titre de l'offre
+            </span>
+            <ion-input [(ngModel)]="offerForm.title" fill="outline" placeholder="Ex. Creation d une application mobile"></ion-input>
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">
+              <ion-icon name="create-outline"></ion-icon>
+              Description
+            </span>
+            <ion-textarea
+              [(ngModel)]="offerForm.description"
+              fill="outline"
+              autoGrow="true"
+              placeholder="Decrivez clairement votre besoin..."
+            ></ion-textarea>
+          </label>
+
+          <div class="field-grid">
+          <label class="field-group">
+            <span class="field-label">
+              <ion-icon name="wallet-outline"></ion-icon>
+              Budget
+            </span>
+            <ion-input [(ngModel)]="offerForm.budget" type="number" min="0" fill="outline" placeholder="Ex. 1200"></ion-input>
+          </label>
+
+            <label class="field-group">
+              <span class="field-label">
+                <ion-icon name="calendar-outline"></ion-icon>
+                Deadline
+              </span>
+              <ion-input [(ngModel)]="offerForm.deadline" type="date" fill="outline"></ion-input>
+            </label>
+          </div>
+
+          <label class="field-group">
+            <span class="field-label">
+              <ion-icon name="flag-outline"></ion-icon>
+              Statut initial
+            </span>
+            <ion-select [(ngModel)]="offerForm.status" interface="popover" fill="outline" placeholder="Choisir un statut">
+              <ion-select-option value="open">Ouverte</ion-select-option>
+              <ion-select-option value="draft">Brouillon</ion-select-option>
+            </ion-select>
+          </label>
+
+          <div class="info-state error compact" *ngIf="createOfferErrorMessage">{{ createOfferErrorMessage }}</div>
+          <ion-button expand="block" class="create-offer-submit" (click)="submitOffer()">
+            <ion-icon slot="start" [name]="isCreatingOffer ? 'hourglass-outline' : 'paper-plane-outline'"></ion-icon>
+            {{ isCreatingOffer ? 'Publication...' : 'Publier mon offre' }}
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>
 
-<ion-footer class="mobile-bottom-nav">
-  <ion-toolbar>
-    <div class="mobile-bottom-nav-inner">
-      <button
-        type="button"
-        class="nav-item"
-        *ngFor="let item of bottomNavItems"
-        [class.active]="isBottomNavItemActive(item)"
-        (click)="navigateTo(item.route)"
-      >
-        <ion-icon [name]="item.icon"></ion-icon>
-        <span>{{ item.label }}</span>
-      </button>
-    </div>
-  </ion-toolbar>
-</ion-footer>
+<app-auth-shell-nav></app-auth-shell-nav>

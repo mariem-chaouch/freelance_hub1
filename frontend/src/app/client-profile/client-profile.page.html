@@ -1,16 +1,4 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Profil</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="logout()">
-        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-auth-shell-header></app-auth-shell-header>
 
 <ion-content class="ion-padding client-profile-page">
   <div class="info-state" *ngIf="isLoading">Chargement du profil...</div>
@@ -82,6 +70,14 @@
       </ion-card-content>
     </ion-card>
 
+    <ion-card class="section-card">
+      <ion-card-content>
+        <ion-button expand="block" class="workspace-btn" (click)="openOffersWorkspace()">
+          Gerer toutes mes offres
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
     <div *ngIf="selectedTab === 'overview'">
       <ion-card class="section-card">
         <ion-card-header>
@@ -117,7 +113,7 @@
         </ion-card-header>
         <ion-card-content>
           <div class="activity-list" *ngIf="currentClient.recentOffers.length; else emptyOffers">
-            <div class="activity-item" *ngFor="let offer of currentClient.recentOffers">
+            <div class="activity-item clickable" *ngFor="let offer of currentClient.recentOffers" (click)="openOfferProject(offer.id)">
               <div>
                 <div class="activity-title">{{ offer.title }}</div>
                 <div class="activity-meta">{{ offer.status }} · {{ offer.budget }} EUR</div>
@@ -155,3 +151,5 @@
     </div>
   </ng-container>
 </ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>
