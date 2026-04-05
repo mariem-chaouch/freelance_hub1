@@ -9,11 +9,16 @@ interface AuthResponse {
   user: AuthUser;
 }
 
+interface UserResponse {
+  user: AuthUser;
+}
+
 interface SignupPayload {
   email: string;
   password: string;
   full_name: string;
   role: string;
+  avatar?: File | null;
 }
 
 export interface AuthUser {
@@ -22,6 +27,7 @@ export interface AuthUser {
   prenom?: string;
   full_name?: string;
   email?: string;
+  avatarUrl?: string;
   role?: string;
   status?: string;
 }
@@ -67,9 +73,28 @@ export class AuthService {
   }
 
   signup(payload: SignupPayload) {
+    const body = new FormData();
+    body.append('full_name', payload.full_name);
+    body.append('email', payload.email);
+    body.append('password', payload.password);
+    body.append('role', payload.role);
+    if (payload.avatar) {
+      body.append('avatar', payload.avatar);
+    }
+
     return from(this.init()).pipe(
-      switchMap(() => this.postWithApiFallback<AuthResponse>('/auth/signup', payload)),
+      switchMap(() => this.postWithApiFallback<AuthResponse>('/auth/signup', body)),
       switchMap((res) => from(this.persistSession(res)))
+    );
+  }
+
+  uploadAvatar(file: File) {
+    const payload = new FormData();
+    payload.append('avatar', file);
+
+    return from(this.init()).pipe(
+      switchMap(() => this.postWithApiFallback<UserResponse>('/auth/avatar', payload)),
+      switchMap((res) => from(this.updateStoredUser(res.user)))
     );
   }
 
@@ -93,6 +118,15 @@ export class AuthService {
     this.auth$.next(true);
     this.currentUser$.next(res.user);
     return res;
+  }
+
+  private async updateStoredUser(user: AuthUser): Promise<UserResponse> {
+    await this.init();
+    const currentUser = this.currentUser$.value || {};
+    const nextUser = { ...currentUser, ...user };
+    await this.storage.set(this.USER_KEY, nextUser);
+    this.currentUser$.next(nextUser);
+    return { user: nextUser };
   }
 
   private postWithApiFallback<T>(path: string, body: unknown): Observable<T> {

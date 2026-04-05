@@ -10,6 +10,7 @@ class User(TimestampedDocument):
     prenom = StringField(required=True)
     email = EmailField(required=True, unique=True)
     password = StringField(required=True)
+    avatarUrl = StringField()
     role = StringField(required=True, choices=["freelancer", "client", "admin"])
     status = StringField(choices=["active", "pending", "blocked"], default="active")
     createdAt = DateTimeField(default=datetime.utcnow)

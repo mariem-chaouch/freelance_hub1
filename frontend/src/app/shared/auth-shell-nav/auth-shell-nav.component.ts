@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -8,7 +9,7 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./auth-shell-nav.component.scss'],
   standalone: false,
 })
-export class AuthShellNavComponent implements OnInit {
+export class AuthShellNavComponent implements OnInit, OnDestroy {
   readonly navItems: Array<{
     label: string;
     icon: string;
@@ -27,9 +28,18 @@ export class AuthShellNavComponent implements OnInit {
     private auth: AuthService,
   ) {}
 
+  private userSubscription?: Subscription;
+
   async ngOnInit(): Promise<void> {
     await this.auth.init();
     this.updateProfileRoute();
+    this.userSubscription = this.auth.currentUserState().subscribe(() => {
+      this.updateProfileRoute();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
   }
 
   navigateTo(route: string): void {

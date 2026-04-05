@@ -84,6 +84,51 @@ ion-toolbar ion-button {
   box-shadow: 0 10px 24px rgba(18, 99, 241, 0.2);
 }
 
+.profile-avatar.initials-avatar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.2), transparent 34%),
+    linear-gradient(180deg, #465f88 0%, #344b73 100%);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 30px rgba(41, 58, 92, 0.22);
+}
+
+.avatar-upload {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.avatar-upload input {
+  display: none;
+}
+
+.avatar-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(16, 24, 40, 0.06);
+}
+
 .verified-badge {
   position: absolute;
   right: 2px;

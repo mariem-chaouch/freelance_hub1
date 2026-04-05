@@ -9,13 +9,23 @@
       <ion-card-content>
         <div class="profile-image-wrapper">
           <div class="profile-image-container">
-            <ion-avatar class="profile-avatar">
+            <ion-avatar class="profile-avatar" *ngIf="avatarUrl; else freelancerInitialsAvatar">
               <img [src]="avatarUrl" [alt]="fullName">
             </ion-avatar>
+            <ng-template #freelancerInitialsAvatar>
+              <div class="profile-avatar initials-avatar">{{ initials }}</div>
+            </ng-template>
             <div class="verified-badge" *ngIf="currentFreelancer.badges.length">
               <ion-icon name="checkmark"></ion-icon>
             </div>
           </div>
+        </div>
+
+        <div class="avatar-upload" *ngIf="isOwnProfile">
+          <label class="avatar-upload-label" for="freelancerAvatarInput">
+            {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
+          </label>
+          <input id="freelancerAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
         </div>
 
         <div class="profile-info">

@@ -1,6 +1,10 @@
+import uuid
+from pathlib import Path
+
 from mongoengine.errors import NotUniqueError, ValidationError
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, send_from_directory, url_for
 from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, jwt_required
+from werkzeug.utils import secure_filename
 
 from ..extensions import bcrypt
 from ..models import FreelancerProfile, User
@@ -36,11 +40,23 @@ def serialize_user(user: User) -> dict:
         "prenom": user.prenom,
         "full_name": user.full_name,
         "email": user.email,
+        "avatarUrl": user.avatarUrl or "",
         "role": user.role,
         "status": user.status,
         "createdAt": user.createdAt.isoformat() if user.createdAt else None,
         "updatedAt": user.updatedAt.isoformat() if user.updatedAt else None,
     }
+
+
+def _save_avatar(uploaded_file) -> str:
+    original_name = secure_filename(uploaded_file.filename or "avatar")
+    extension = Path(original_name).suffix or ".jpg"
+    generated_name = f"{uuid.uuid4().hex}{extension}"
+    target_dir = Path(current_app.config["AVATAR_UPLOAD_FOLDER"])
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target_path = target_dir / generated_name
+    uploaded_file.save(target_path)
+    return url_for("auth.get_uploaded_avatar", filename=generated_name, _external=True)
 
 
 def get_current_user_response():
@@ -71,13 +87,15 @@ def get_current_user_response():
 
 @auth_bp.post("/signup")
 def signup():
-    data = request.get_json() or {}
+    is_multipart = request.content_type and request.content_type.startswith("multipart/form-data")
+    data = request.form if is_multipart else (request.get_json() or {})
     full_name = (data.get("full_name") or "").strip()
     nom = (data.get("nom") or "").strip()
     prenom = (data.get("prenom") or "").strip()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
     role = (data.get("role") or "client").strip().lower()
+    avatar_file = request.files.get("avatar") if is_multipart else None
 
     if full_name and (not nom or not prenom):
         nom, prenom = split_full_name(full_name)
@@ -88,6 +106,7 @@ def signup():
         return jsonify(message="Invalid role"), 400
 
     hashed_password = bcrypt.generate_password_hash(password).decode("utf-8")
+    avatar_url = _save_avatar(avatar_file) if avatar_file and avatar_file.filename else ""
 
     try:
         user = User(
@@ -95,6 +114,7 @@ def signup():
             prenom=prenom,
             email=email,
             password=hashed_password,
+            avatarUrl=avatar_url,
             role=role,
             status="active",
         ).save()
@@ -148,6 +168,29 @@ def login():
 @jwt_required()
 def me():
     return get_current_user_response()
+
+
+@auth_bp.get("/uploads/avatars/<path:filename>")
+def get_uploaded_avatar(filename: str):
+    return send_from_directory(current_app.config["AVATAR_UPLOAD_FOLDER"], filename, as_attachment=False)
+
+
+@auth_bp.post("/avatar")
+@jwt_required()
+def update_avatar():
+    user_id = get_jwt_identity()
+    user = User.objects(id=user_id).first()
+    if not user:
+        return jsonify(message="User not found"), 404
+
+    avatar_file = request.files.get("avatar")
+    if not avatar_file or not avatar_file.filename:
+        return jsonify(message="avatar is required"), 400
+
+    user.avatarUrl = _save_avatar(avatar_file)
+    user.save()
+
+    return jsonify(user=serialize_user(user)), 200
 
 
 @auth_public_bp.get("/me")

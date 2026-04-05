@@ -79,6 +79,7 @@ def _serialize_freelancer(user: User, profile: FreelancerProfile | None, include
         "nom": user.nom,
         "prenom": user.prenom,
         "email": user.email,
+        "avatarUrl": user.avatarUrl or "",
         "role": user.role,
         "status": user.status,
         "bio": profile.bio if profile else "",

@@ -5,37 +5,60 @@
         <h1 class="auth-title">S'inscrire</h1>
 
         <form (ngSubmit)="signup()">
+          <div class="avatar-picker">
+            <div class="avatar-preview" *ngIf="avatarPreview; else initialsFallback">
+              <img [src]="avatarPreview" alt="Apercu avatar">
+            </div>
+            <ng-template #initialsFallback>
+              <div class="avatar-preview initials">
+                {{ (fullName.trim().split(' ')[0]?.charAt(0) || '?') + (fullName.trim().split(' ').slice(1).join(' ')?.charAt(0) || '') }}
+              </div>
+            </ng-template>
+
+            <label class="avatar-upload-label" for="avatarInput">
+              Choisir une photo de profil
+            </label>
+            <input id="avatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
+            <p class="avatar-help">Optionnel. Si vous ne choisissez pas d image, vos initiales seront affichees.</p>
+          </div>
+
           <div class="field-group">
             <label class="field-label" for="fullName">Nom complet</label>
-            <ion-input
+            <input
+              class="auth-native-input"
               id="fullName"
               name="fullName"
               [(ngModel)]="fullName"
               type="text"
               placeholder="Nom et prenom"
-            ></ion-input>
+              autocomplete="name"
+            />
           </div>
 
           <div class="field-group">
             <label class="field-label" for="email">Email</label>
-            <ion-input
+            <input
+              class="auth-native-input"
               id="email"
               name="email"
               [(ngModel)]="email"
               type="email"
               placeholder="votre@email.com"
-            ></ion-input>
+              autocomplete="email"
+            />
           </div>
 
           <div class="field-group">
             <label class="field-label" for="password">Mot de passe</label>
-            <ion-input
+            <input
+              class="auth-native-input"
               id="password"
               name="password"
               [(ngModel)]="password"
               type="password"
               placeholder="********"
-            ></ion-input>
+              autocomplete="new-password"
+            />
           </div>
 
           <div class="field-group">

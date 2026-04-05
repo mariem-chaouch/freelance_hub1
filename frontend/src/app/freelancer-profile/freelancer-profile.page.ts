@@ -37,6 +37,7 @@ export class FreelancerProfilePage {
   isLoading = false;
   isContactLoading = false;
   isSubmittingReview = false;
+  isUploadingAvatar = false;
   errorMessage = '';
   reviewErrorMessage = '';
   reviewComment = '';
@@ -57,8 +58,14 @@ export class FreelancerProfilePage {
   }
 
   get avatarUrl(): string {
-    const seed = this.freelancer?.id || 'freelancer';
-    return `https://i.pravatar.cc/240?u=${seed}`;
+    return this.freelancer?.avatarUrl || '';
+  }
+
+  get initials(): string {
+    const parts = this.fullName.split(' ').filter(Boolean);
+    const first = parts[0]?.charAt(0) || 'F';
+    const second = parts[1]?.charAt(0) || '';
+    return `${first}${second}`.toUpperCase();
   }
 
   get fullName(): string {
@@ -126,6 +133,25 @@ export class FreelancerProfilePage {
   saveFreelancer(): void {}
 
   reportFreelancer(): void {}
+
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || !this.isOwnProfile || this.isUploadingAvatar) {
+      return;
+    }
+
+    this.isUploadingAvatar = true;
+    this.authService
+      .uploadAvatar(file)
+      .pipe(finalize(() => (this.isUploadingAvatar = false)))
+      .subscribe({
+        next: () => this.loadFreelancer(),
+        error: (error) => {
+          this.errorMessage = error?.error?.message || "Impossible de mettre a jour la photo.";
+        },
+      });
+  }
 
   submitReview(): void {
     const freelancerId = this.freelancer?.id;
