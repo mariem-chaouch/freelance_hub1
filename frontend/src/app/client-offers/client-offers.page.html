@@ -25,7 +25,7 @@
         <ion-card-content>
           <div class="offer-top">
             <span class="status-pill">{{ offer.status }}</span>
-            <strong>{{ offer.budget | number:'1.0-0' }} EUR</strong>
+            <strong>{{ offer.budget | number:'1.0-0' }} TND</strong>
           </div>
           <h2>{{ offer.title }}</h2>
           <p>{{ offer.description }}</p>
@@ -80,7 +80,7 @@
                     </button>
                     <span class="proposal-status">{{ proposal.status }}</span>
                   </div>
-                  <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} EUR</div>
+                  <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} TND</div>
                   <p>{{ proposal.message }}</p>
                   <div class="proposal-actions">
                     <span *ngIf="proposal.createdAt">{{ proposal.createdAt | date:'dd/MM/yyyy' }}</span>

@@ -78,7 +78,7 @@
           <ion-card-content>
             <div class="offer-top">
               <span class="offer-status">{{ getOfferStatusLabel(offer.status) }}</span>
-              <span class="offer-budget">{{ offer.budget | number:'1.0-0' }} EUR</span>
+              <span class="offer-budget">{{ offer.budget | number:'1.0-0' }} TND</span>
             </div>
             <h3>{{ offer.title }}</h3>
             <p class="offer-description">{{ offer.description }}</p>
@@ -306,7 +306,7 @@
                       {{ proposal.freelancerName }}
                     </button>
                   </td>
-                  <td>{{ proposal.amount | number:'1.0-0' }} EUR</td>
+                  <td>{{ proposal.amount | number:'1.0-0' }} TND</td>
                   <td>
                     <span class="proposal-status-chip" [class.accepted]="proposal.status === 'acceptee'" [class.rejected]="proposal.status === 'refusee'">
                       {{ getProposalStatusLabel(proposal.status) }}
@@ -332,7 +332,7 @@
                 </button>
                 <span class="proposal-status-chip pending">{{ getProposalStatusLabel(proposal.status) }}</span>
               </div>
-              <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} EUR</div>
+              <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} TND</div>
               <p>{{ proposal.message }}</p>
               <div class="proposal-actions">
                 <span *ngIf="proposal.createdAt">{{ proposal.createdAt | date:'dd/MM/yyyy' }}</span>
@@ -374,7 +374,7 @@
               </div>
               <div class="offer-detail-row">
                 <span>Budget</span>
-                <strong>{{ currentOffer.budget | number:'1.0-0' }} EUR</strong>
+                <strong>{{ currentOffer.budget | number:'1.0-0' }} TND</strong>
               </div>
               <div class="offer-detail-row">
                 <span>Statut</span>

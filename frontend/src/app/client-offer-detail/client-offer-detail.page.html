@@ -20,7 +20,7 @@
       <div class="hero-meta">
         <div class="meta-item">
           <span>Budget</span>
-          <strong>{{ currentOffer.budget | number:'1.0-0' }} EUR</strong>
+          <strong>{{ currentOffer.budget | number:'1.0-0' }} TND</strong>
         </div>
         <div class="meta-item">
           <span>Propositions</span>
@@ -72,7 +72,7 @@
                 </button>
                 <span class="proposal-status">{{ proposal.status }}</span>
               </div>
-              <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} EUR</div>
+              <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} TND</div>
               <p>{{ proposal.message }}</p>
               <div class="proposal-actions">
                 <span *ngIf="proposal.createdAt">{{ proposal.createdAt | date:'dd/MM/yyyy' }}</span>

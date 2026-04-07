@@ -313,10 +313,10 @@ export class GigsPage implements OnInit {
   getPriceLabel(): string {
     const labels: Record<string, string> = {
       '': 'Tous les prix',
-      '0-20': 'Moins de 20 EUR',
-      '20-50': '20 EUR - 50 EUR',
-      '50-100': '50 EUR - 100 EUR',
-      '100+': '100 EUR et plus',
+      '0-20': 'Moins de 20 TND',
+      '20-50': '20 TND - 50 TND',
+      '50-100': '50 TND - 100 TND',
+      '100+': '100 TND et plus',
     };
     return labels[this.selectedPriceRange] || 'Tous les prix';
   }

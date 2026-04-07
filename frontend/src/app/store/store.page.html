@@ -6,14 +6,24 @@
       <div class="filters-header">
         <div class="filters-copy">
           <h2>Explorer les <span class="highlight">produits</span></h2>
-          <p>Le store affiche vos produits depuis la base de donnees avec une presentation plus epuree.</p>
+          <p>Parcourez les produits, ajustez vos filtres et trouvez rapidement la bonne ressource.</p>
+        </div>
+      </div>
+
+      <div class="filters-toolbar">
+        <div class="filters-status">
+          <span class="results-badge">{{ filteredProducts.length || totalProducts }} resultat{{ (filteredProducts.length || totalProducts) > 1 ? 's' : '' }}</span>
         </div>
 
         <div class="filter-buttons">
           <ion-button fill="clear" (click)="toggleFilters()" class="filter-toggle" [class.active]="showFilters">
-            <ion-icon slot="icon-only" name="options-outline"></ion-icon>
+            <ion-icon slot="start" name="options-outline"></ion-icon>
             <span>Filtres</span>
+            <span class="filter-toggle-count" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
             <ion-icon [name]="showFilters ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron"></ion-icon>
+          </ion-button>
+          <ion-button *ngIf="hasActiveFilters" fill="clear" class="filter-reset-btn" (click)="resetFilters()">
+            Reinitialiser
           </ion-button>
         </div>
       </div>
@@ -21,6 +31,7 @@
       <div class="search-bar">
         <ion-searchbar
           placeholder="Rechercher un produit, un template ou une ressource..."
+          [value]="searchQuery"
           (ionInput)="onSearch($event)"
           animated
           showCancelButton="focus"
@@ -29,13 +40,25 @@
         </ion-searchbar>
       </div>
 
+      <div class="active-filters" *ngIf="hasActiveFilters">
+        <button
+          type="button"
+          class="active-filter-tag"
+          *ngFor="let tag of activeFilterTags"
+          (click)="removeFilter(tag.type)"
+        >
+          <span>{{ tag.label }}</span>
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
       <div class="filters-dropdown" *ngIf="showFilters">
         <div class="filter-group">
           <div class="filter-label-modern">
             <ion-icon name="grid-outline"></ion-icon>
             <span>Categorie</span>
           </div>
-          <div class="custom-select-modern">
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
             <div class="select-trigger" (click)="toggleCategoryDropdown()">
               <span class="select-value">{{ selectedCategory || 'Toutes les categories' }}</span>
               <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showCategoryDropdown"></ion-icon>
@@ -60,7 +83,7 @@
             <ion-icon name="cash-outline"></ion-icon>
             <span>Prix</span>
           </div>
-          <div class="custom-select-modern">
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
             <div class="select-trigger" (click)="togglePriceDropdown()">
               <span class="select-value">{{ getPriceLabel() }}</span>
               <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showPriceDropdown"></ion-icon>
@@ -70,16 +93,16 @@
                 <span>Tous les prix</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('0-20')">
-                <span>Moins de 20 EUR</span>
+                <span>Moins de 20 TND</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('20-50')">
-                <span>20 EUR - 50 EUR</span>
+                <span>20 TND - 50 TND</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('50-100')">
-                <span>50 EUR - 100 EUR</span>
+                <span>50 TND - 100 TND</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('100+')">
-                <span>100 EUR et plus</span>
+                <span>100 TND et plus</span>
               </div>
             </div>
           </div>
@@ -90,7 +113,7 @@
             <ion-icon name="funnel-outline"></ion-icon>
             <span>Trier par</span>
           </div>
-          <div class="custom-select-modern">
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
             <div class="select-trigger" (click)="toggleSortDropdown()">
               <span class="select-value">{{ getSortLabel() }}</span>
               <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showSortDropdown"></ion-icon>
@@ -138,19 +161,29 @@
 
     <div class="products-grid" *ngIf="!loadError && displayedProducts.length > 0">
       <div class="product-card" *ngFor="let product of displayedProducts" (click)="openProductDetails(product)">
-        <div class="product-content">
-          <h3 class="product-title">{{ product.title }}</h3>
+        <div class="product-visual">
+          <img [src]="product.image" [alt]="product.title" class="product-image">
+        </div>
 
-          <div class="product-price">
-            <span class="price-unit">a partir de</span>
-            <span class="price-amount">{{ product.price }} EUR</span>
+        <div class="product-content">
+          <div class="product-card-topline">
+            <button
+              type="button"
+              class="product-favorite-btn"
+              (click)="toggleWishlist(product); $event.stopPropagation()"
+              aria-label="Ajouter aux favoris">
+              <ion-icon [name]="product.isWishlisted ? 'heart' : 'heart-outline'" [class.wishlisted]="product.isWishlisted"></ion-icon>
+            </button>
           </div>
 
-          <div class="product-open-inline">
-            <span>
-              Voir details
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
+          <h3 class="product-title">{{ product.title }}</h3>
+          <p class="product-seller">{{ product.sellerName }}</p>
+
+          <div class="product-card-footer">
+            <div class="product-price">
+              <span class="price-unit">A partir de</span>
+              <span class="price-amount">{{ product.price }} TND</span>
+            </div>
           </div>
         </div>
       </div>
@@ -182,7 +215,7 @@
             <ion-icon [name]="getCategoryIcon(selectedProduct.category)"></ion-icon>
             {{ selectedProduct.category }}
           </span>
-          <span class="product-modal-price">{{ selectedProduct.price }} EUR</span>
+          <span class="product-modal-price">{{ selectedProduct.price }} TND</span>
         </div>
 
         <h2>{{ selectedProduct.title }}</h2>

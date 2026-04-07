@@ -273,7 +273,7 @@
               </div>
               <span class="table-compact-meta">{{ item.freelancerName }}</span>
               <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
-              <span class="table-compact-meta">{{ item.price }} EUR - {{ item.tags.length }} tags</span>
+              <span class="table-compact-meta">{{ item.price }} TND - {{ item.tags.length }} tags</span>
               <div class="table-actions">
                 <ion-button size="small" class="action-btn primary" (click)="updateGigStatus(item.id, 'approved')"><ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>Approuver</ion-button>
                 <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateGigStatus(item.id, 'pending')"><ion-icon slot="start" name="time-outline"></ion-icon>Attente</ion-button>
@@ -296,7 +296,7 @@
             </div>
           </div>
           <div class="meta-strip">
-            <span class="meta-cell">{{ item.price }} EUR</span>
+            <span class="meta-cell">{{ item.price }} TND</span>
             <span class="meta-cell">{{ item.categories.length }} categories</span>
             <span class="meta-cell">{{ item.tags.length }} tags</span>
           </div>
@@ -326,7 +326,7 @@
               </div>
               <span class="table-compact-meta">{{ item.freelancerName }} - {{ item.version }}</span>
               <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
-              <span class="table-compact-meta">{{ item.price }} EUR - {{ item.license }}</span>
+              <span class="table-compact-meta">{{ item.price }} TND - {{ item.license }}</span>
               <div class="table-actions">
                 <ion-button size="small" class="action-btn primary" (click)="updateProductStatus(item.id, 'approved')"><ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>Approuver</ion-button>
                 <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateProductStatus(item.id, 'pending')"><ion-icon slot="start" name="time-outline"></ion-icon>Attente</ion-button>
@@ -349,7 +349,7 @@
             </div>
           </div>
           <div class="meta-strip">
-            <span class="meta-cell">{{ item.price }} EUR</span>
+            <span class="meta-cell">{{ item.price }} TND</span>
             <span class="meta-cell">{{ item.license }}</span>
             <span class="meta-cell">{{ item.tags.length }} tags</span>
           </div>

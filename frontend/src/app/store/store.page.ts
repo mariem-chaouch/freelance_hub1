@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ProductsService, StoreProductDto } from '../services/products.service';
@@ -65,6 +65,14 @@ export class StorePage implements OnInit {
       this.updateProfileRoute();
       this.loadProducts();
     });
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.custom-select-modern')) {
+      this.closeDropdowns();
+    }
   }
 
   navigateTo(route: string): void {
@@ -299,13 +307,33 @@ export class StorePage implements OnInit {
     this.applyFilters();
   }
 
+  removeFilter(type: ActiveFilterType) {
+    switch (type) {
+      case 'search':
+        this.searchQuery = '';
+        break;
+      case 'category':
+        this.selectedCategory = '';
+        this.selectedQuickCategory = 'all';
+        break;
+      case 'price':
+        this.selectedPriceRange = '';
+        break;
+      case 'sort':
+        this.sortBy = 'recent';
+        break;
+    }
+
+    this.applyFilters();
+  }
+
   getPriceLabel(): string {
     const labels: Record<string, string> = {
       '': 'Tous les prix',
-      '0-20': 'Moins de 20 EUR',
-      '20-50': '20 EUR - 50 EUR',
-      '50-100': '50 EUR - 100 EUR',
-      '100+': '100 EUR et plus',
+      '0-20': 'Moins de 20 TND',
+      '20-50': '20 TND - 50 TND',
+      '50-100': '50 TND - 100 TND',
+      '100+': '100 TND et plus',
     };
     return labels[this.selectedPriceRange] || 'Tous les prix';
   }
@@ -318,6 +346,44 @@ export class StorePage implements OnInit {
       popular: 'Les plus populaires',
     };
     return labels[this.sortBy] || 'Trier par';
+  }
+
+  get hasActiveFilters(): boolean {
+    return !!(
+      this.searchQuery.trim() ||
+      this.selectedCategory ||
+      this.selectedPriceRange ||
+      this.selectedQuickCategory !== 'all' ||
+      this.sortBy !== 'recent'
+    );
+  }
+
+  get activeFilterTags(): Array<{ type: ActiveFilterType; label: string }> {
+    const tags: Array<{ type: ActiveFilterType; label: string }> = [];
+
+    if (this.searchQuery.trim()) {
+      tags.push({ type: 'search', label: `Recherche: ${this.searchQuery.trim()}` });
+    }
+
+    if (this.selectedCategory) {
+      tags.push({ type: 'category', label: `Categorie: ${this.selectedCategory}` });
+    } else if (this.selectedQuickCategory !== 'all') {
+      tags.push({ type: 'category', label: `Categorie: ${this.selectedQuickCategory}` });
+    }
+
+    if (this.selectedPriceRange) {
+      tags.push({ type: 'price', label: `Prix: ${this.getPriceLabel()}` });
+    }
+
+    if (this.sortBy !== 'recent') {
+      tags.push({ type: 'sort', label: `Tri: ${this.getSortLabel()}` });
+    }
+
+    return tags;
+  }
+
+  get activeFiltersCount(): number {
+    return this.activeFilterTags.length;
   }
 
   closeDropdowns() {
@@ -439,3 +505,5 @@ interface QuickCategory {
   name: string;
   icon: string;
 }
+
+type ActiveFilterType = 'search' | 'category' | 'price' | 'sort';

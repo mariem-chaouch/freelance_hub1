@@ -112,7 +112,7 @@ def _build_download_archive(product: Product, purchase: Purchase) -> BytesIO:
                     f"Produit: {product.title}",
                     f"Version: {product.version}",
                     f"Licence: {product.license}",
-                    f"Prix simule: {purchase.amount} EUR",
+                    f"Prix simule: {purchase.amount} TND",
                     f"Achat le: {purchase.purchaseDate.isoformat() if purchase.purchaseDate else ''}",
                     "",
                     product.description,

@@ -139,7 +139,7 @@
                 <div class="portfolio-overlay">
                   <span class="portfolio-title">{{ item.title }}</span>
                   <span class="portfolio-category">
-                    {{ item.price ? (item.price | number:'1.0-0') + ' EUR' : (item.tags[0] || 'Voir les details') }}
+                    {{ item.price ? (item.price | number:'1.0-0') + ' TND' : (item.tags[0] || 'Voir les details') }}
                   </span>
                 </div>
               </div>
@@ -333,7 +333,7 @@
                   <div>
                     <strong>{{ gig.title }}</strong>
                     <div class="gig-editor-meta">
-                      <span>{{ gig.price | number:'1.0-0' }} EUR</span>
+                      <span>{{ gig.price | number:'1.0-0' }} TND</span>
                       <span>{{ gig.category || (gig.categories?.[0] || 'Autres') }}</span>
                       <span class="validation-badge" [ngClass]="gig.status">{{ gig.status }}</span>
                     </div>

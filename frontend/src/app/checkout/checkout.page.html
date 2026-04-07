@@ -33,7 +33,7 @@
             </div>
             <div class="detail-row">
               <span>Prix</span>
-              <strong>{{ currentProduct.price | number:'1.0-0' }} EUR</strong>
+              <strong>{{ currentProduct.price | number:'1.0-0' }} TND</strong>
             </div>
             <div class="detail-row">
               <span>Vendeur</span>
@@ -56,7 +56,7 @@
         <ion-card-content>
           <div class="summary-total">
             <span>Total</span>
-            <strong>{{ currentProduct.price | number:'1.0-0' }} EUR</strong>
+            <strong>{{ currentProduct.price | number:'1.0-0' }} TND</strong>
           </div>
 
           <div class="summary-note" *ngIf="currentUserRole !== 'client'">

@@ -274,7 +274,7 @@ export class ProjectDetailPage {
       source: 'offer',
       title: project.title,
       description: project.description,
-      amountLabel: `${this.formatCurrency(project.budget)} EUR`,
+      amountLabel: `${this.formatCurrency(project.budget)} TND`,
       statusLabel: this.formatStatus(project.status),
       ownerLabel: 'Client',
       ownerValue: project.clientName,
@@ -285,7 +285,7 @@ export class ProjectDetailPage {
       deadline: project.deadline,
       chips: project.acceptedProposalId ? ['Proposition acceptee'] : [],
       asideTitle: 'Budget',
-      asideValue: `${this.formatCurrency(project.budget)} EUR`,
+      asideValue: `${this.formatCurrency(project.budget)} TND`,
     };
   }
 
@@ -295,7 +295,7 @@ export class ProjectDetailPage {
       source: 'gig',
       title: project.title,
       description: project.description,
-      amountLabel: `${this.formatCurrency(project.price)} EUR`,
+      amountLabel: `${this.formatCurrency(project.price)} TND`,
       statusLabel: this.formatStatus(project.status),
       ownerLabel: 'Freelance',
       ownerValue: project.freelancerName,
@@ -306,7 +306,7 @@ export class ProjectDetailPage {
       deadline: null,
       chips: [...(project.tags || []).slice(0, 5)],
       asideTitle: 'Tarif',
-      asideValue: `${this.formatCurrency(project.price)} EUR`,
+      asideValue: `${this.formatCurrency(project.price)} TND`,
     };
   }
 
@@ -316,7 +316,7 @@ export class ProjectDetailPage {
       source: 'product',
       title: project.title,
       description: project.description,
-      amountLabel: `${this.formatCurrency(project.price)} EUR`,
+      amountLabel: `${this.formatCurrency(project.price)} TND`,
       statusLabel: this.formatStatus(project.status),
       ownerLabel: 'Vendeur',
       ownerValue: project.sellerName,
@@ -332,7 +332,7 @@ export class ProjectDetailPage {
         ...(project.tags || []).slice(0, 3),
       ].filter(Boolean),
       asideTitle: 'Prix',
-      asideValue: `${this.formatCurrency(project.price)} EUR`,
+      asideValue: `${this.formatCurrency(project.price)} TND`,
     };
   }
 

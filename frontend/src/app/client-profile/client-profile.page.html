@@ -103,7 +103,7 @@
               <div class="activity-item clickable offer-item" *ngFor="let offer of currentClient.recentOffers" (click)="openOfferProject(offer.id)">
                 <div class="activity-main">
                   <div class="activity-title">{{ offer.title }}</div>
-                  <div class="activity-meta">{{ getOfferStatusLabel(offer.status) }} - {{ offer.budget }} EUR</div>
+                  <div class="activity-meta">{{ getOfferStatusLabel(offer.status) }} - {{ offer.budget }} TND</div>
                 </div>
                 <div class="activity-side">
                   <div class="activity-date">{{ offer.createdAt ? (offer.createdAt | date:'dd/MM/yyyy') : '' }}</div>
@@ -135,7 +135,7 @@
               <div class="activity-item" *ngFor="let purchase of currentClient.recentPurchases">
                 <div>
                   <div class="activity-title">{{ purchase.productTitle || 'Produit' }}</div>
-                  <div class="activity-meta">{{ purchase.amount }} EUR</div>
+                  <div class="activity-meta">{{ purchase.amount }} TND</div>
                 </div>
                 <div class="activity-date">{{ purchase.purchaseDate ? (purchase.purchaseDate | date:'dd/MM/yyyy') : '' }}</div>
               </div>
