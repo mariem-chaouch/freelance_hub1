@@ -90,6 +90,12 @@ const routes: Routes = [
       import('./project-detail/project-detail.module').then((m) => m.ProjectDetailPageModule)
   },
   {
+    path: 'notifications',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./notifications-page/notifications-page.module').then((m) => m.NotificationsPageModule)
+  },
+  {
     path: 'checkout/:id',
     canActivate: [AuthGuard],
     loadChildren: () =>

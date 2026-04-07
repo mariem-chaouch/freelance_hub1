@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface NotificationDto {
@@ -26,10 +26,62 @@ export class NotificationsService {
   constructor(private http: HttpClient) {}
 
   getNotifications(): Observable<NotificationsResponse> {
-    return this.http.get<NotificationsResponse>(`${this.api}/notifications`);
+    return this.getWithApiFallback<NotificationsResponse>('/notifications');
   }
 
   markAllAsRead(): Observable<{ success: boolean }> {
-    return this.http.post<{ success: boolean }>(`${this.api}/notifications/read-all`, {});
+    return this.postWithApiFallback<{ success: boolean }>('/notifications/read-all', {});
+  }
+
+  private getWithApiFallback<T>(path: string): Observable<T> {
+    return this.requestWithApiFallback<T>('get', path);
+  }
+
+  private postWithApiFallback<T>(path: string, body: unknown): Observable<T> {
+    return this.requestWithApiFallback<T>('post', path, body);
+  }
+
+  private requestWithApiFallback<T>(method: 'get' | 'post', path: string, body?: unknown): Observable<T> {
+    const tried = new Set<string>();
+    const baseList = [
+      this.api,
+      'http://localhost:8000',
+      'http://127.0.0.1:8000',
+      'http://10.0.2.2:8000',
+    ];
+
+    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
+      baseList.push(`http://${currentHost}:8000`);
+    }
+
+    const endpoints = baseList
+      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
+      .filter((url) => {
+        if (tried.has(url)) {
+          return false;
+        }
+        tried.add(url);
+        return true;
+      });
+
+    const attempt = (index: number): Observable<T> => {
+      const request$ = method === 'get'
+        ? this.http.get<T>(endpoints[index])
+        : this.http.post<T>(endpoints[index], body);
+
+      return request$.pipe(
+        catchError((error) => {
+          const isNetworkError = error?.status === 0;
+          const hasNext = index < endpoints.length - 1;
+          if (isNetworkError && hasNext) {
+            return attempt(index + 1);
+          }
+          return throwError(() => error);
+        })
+      );
+    };
+
+    return attempt(0);
   }
 }
