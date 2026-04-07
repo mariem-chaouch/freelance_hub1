@@ -12,7 +12,6 @@ import { NotificationDto, NotificationsService } from '../../services/notificati
 export class AuthShellHeaderComponent implements OnInit {
   notifications: NotificationDto[] = [];
   unreadNotificationsCount = 0;
-  isNotificationsOpen = false;
 
   constructor(
     private router: Router,
@@ -30,24 +29,11 @@ export class AuthShellHeaderComponent implements OnInit {
   }
 
   openNotifications(): void {
-    this.isNotificationsOpen = !this.isNotificationsOpen;
-    if (!this.isNotificationsOpen) {
-      return;
-    }
-
-    this.loadNotifications();
-    if (this.unreadNotificationsCount > 0) {
-      this.notificationsService.markAllAsRead().subscribe({
-        next: () => {
-          this.unreadNotificationsCount = 0;
-          this.notifications = this.notifications.map((item) => ({ ...item, isRead: true }));
-        },
-      });
-    }
+    void this.router.navigateByUrl('/notifications');
   }
 
   closeNotifications(): void {
-    this.isNotificationsOpen = false;
+    return;
   }
 
   openNotification(item: NotificationDto): void {
