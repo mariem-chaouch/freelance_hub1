@@ -13,6 +13,7 @@ def create_app(config_object: type[Config] = Config) -> Flask:
     app.config.from_object(config_object)
     Path(app.config["MESSAGE_UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
     Path(app.config["AVATAR_UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
+    Path(app.config["CV_UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
 
     init_extensions(app)
     init_db(app)

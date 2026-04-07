@@ -231,7 +231,13 @@
               <ion-avatar class="seller-avatar large">
                 <img [src]="selectedProduct.sellerAvatar" [alt]="selectedProduct.sellerName">
               </ion-avatar>
-              <span>{{ selectedProduct.sellerName }}</span>
+              <button
+                type="button"
+                class="seller-profile-link"
+                (click)="openFreelancerProfile(selectedProduct.sellerId, $event)"
+              >
+                {{ selectedProduct.sellerName }}
+              </button>
             </div>
           </div>
         </div>

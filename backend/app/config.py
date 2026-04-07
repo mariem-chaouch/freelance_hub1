@@ -37,5 +37,6 @@ class Config:
     BASE_DIR = Path(__file__).resolve().parents[1]
     UPLOAD_FOLDER = str(BASE_DIR / "uploads")
     AVATAR_UPLOAD_FOLDER = str(BASE_DIR / "uploads" / "avatars")
+    CV_UPLOAD_FOLDER = str(BASE_DIR / "uploads" / "cv")
     MESSAGE_UPLOAD_FOLDER = str(BASE_DIR / "uploads" / "messages")
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024

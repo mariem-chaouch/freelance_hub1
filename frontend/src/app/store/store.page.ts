@@ -134,6 +134,9 @@ export class StorePage implements OnInit {
       isWishlisted: false,
       status: product.status || 'approved',
       downloadUrl: product.downloadUrl || '',
+      isPurchased: !!product.isPurchased,
+      purchaseId: product.purchaseId || null,
+      userDownloadUrl: product.userDownloadUrl || '',
       createdAt: product.createdAt ? new Date(product.createdAt) : new Date(0),
       updatedAt: product.updatedAt ? new Date(product.updatedAt) : new Date(0),
     };
@@ -345,6 +348,15 @@ export class StorePage implements OnInit {
     this.selectedProduct = product;
   }
 
+  openFreelancerProfile(freelancerId: string, event?: Event) {
+    event?.stopPropagation();
+    if (!freelancerId) {
+      return;
+    }
+
+    void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
   closeProductDetails(): void {
     this.selectedProduct = null;
   }
@@ -399,6 +411,9 @@ interface Product {
   isWishlisted: boolean;
   status: string;
   downloadUrl: string;
+  isPurchased: boolean;
+  purchaseId: string | null;
+  userDownloadUrl: string;
   createdAt: Date;
   updatedAt: Date;
 }

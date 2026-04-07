@@ -30,6 +30,11 @@ ion-content {
   color: #b91c1c;
 }
 
+.info-state.success {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
 ion-toolbar {
   --background: rgba(255, 255, 255, 0.85);
   --border-width: 0;
@@ -250,6 +255,53 @@ ion-toolbar ion-button {
   background: #f2fff8;
 }
 
+.validation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.validation-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #eef2ff;
+  color: #3753a4;
+}
+
+.validation-badge.pending {
+  background: #fff7e6;
+  color: #b76e00;
+}
+
+.validation-badge.approved {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.validation-badge.rejected {
+  background: #fef2f2;
+  color: #b42318;
+}
+
+.submit-validation-btn {
+  --background: #ffffff;
+  --color: var(--accent);
+  --border-color: rgba(18, 99, 241, 0.16);
+  --border-style: solid;
+  --border-width: 1px;
+  --box-shadow: 0 8px 18px rgba(18, 99, 241, 0.1);
+  --border-radius: 999px;
+  font-weight: 700;
+}
+
 .quick-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -284,7 +336,7 @@ ion-toolbar ion-button {
 
 .profile-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 
@@ -407,6 +459,108 @@ ion-toolbar ion-button {
   overflow-wrap: anywhere;
 }
 
+.profile-link-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: #f8fbff;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.editor-intro {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.edit-form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.profile-field {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-field ion-textarea {
+  --background: #f8fbff;
+  --color: #111827;
+  --placeholder-color: #94a3b8;
+  --border-radius: 16px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  border: 1px solid #dce6f8;
+  border-radius: 16px;
+}
+
+.profile-field__label {
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.profile-field__hint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.cv-upload-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f9fbff 0%, #ffffff 100%);
+}
+
+.cv-upload-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.cv-upload-copy strong {
+  color: var(--text-main);
+}
+
+.cv-upload-copy span {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.cv-upload-card input {
+  display: none;
+}
+
+.cv-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(18, 99, 241, 0.12);
+}
+
+.editor-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
 @media (min-width: 768px) {
   ion-content {
     --padding-start: 24px;
@@ -420,6 +574,10 @@ ion-toolbar ion-button {
 
   .portfolio-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .editor-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

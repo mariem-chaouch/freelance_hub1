@@ -38,10 +38,21 @@ export class FreelancerProfilePage {
   isContactLoading = false;
   isSubmittingReview = false;
   isUploadingAvatar = false;
+  isUploadingCv = false;
+  isSavingProfile = false;
+  isSubmittingProfile = false;
   errorMessage = '';
   reviewErrorMessage = '';
+  profileErrorMessage = '';
+  profileSuccessMessage = '';
   reviewComment = '';
   selectedTab = 'portfolio';
+  editForm = {
+    bio: '',
+    skillsText: '',
+    portfolioText: '',
+  };
+  selectedCvName = '';
 
   freelancer: FreelancerViewModel | null = null;
 
@@ -87,6 +98,24 @@ export class FreelancerProfilePage {
   get canLeaveReview(): boolean {
     const currentUser = this.authService.currentUserSnapshot();
     return !!this.freelancer?.id && !this.isOwnProfile && currentUser?.role === 'client';
+  }
+
+  get validationStatusLabel(): string {
+    const status = this.freelancer?.validationStatus || 'draft';
+    return {
+      draft: 'Brouillon',
+      pending: 'En attente',
+      approved: 'Approuve',
+      rejected: 'Refuse',
+    }[status] || status;
+  }
+
+  get canSubmitProfile(): boolean {
+    if (!this.isOwnProfile || !this.freelancer) {
+      return false;
+    }
+
+    return this.freelancer.validationStatus !== 'pending' && this.freelancer.validationStatus !== 'approved';
   }
 
   contactFreelancer(): void {
@@ -149,6 +178,91 @@ export class FreelancerProfilePage {
         next: () => this.loadFreelancer(),
         error: (error) => {
           this.errorMessage = error?.error?.message || "Impossible de mettre a jour la photo.";
+        },
+      });
+  }
+
+  onCvSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || !this.isOwnProfile || this.isUploadingCv) {
+      return;
+    }
+
+    this.profileErrorMessage = '';
+    this.profileSuccessMessage = '';
+
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      this.profileErrorMessage = 'Le CV doit etre un fichier PDF.';
+      input.value = '';
+      return;
+    }
+
+    this.isUploadingCv = true;
+    this.freelancersService
+      .uploadMyCv(file)
+      .pipe(finalize(() => (this.isUploadingCv = false)))
+      .subscribe({
+        next: ({ freelancer }) => {
+          this.selectedCvName = file.name;
+          this.profileSuccessMessage = 'CV mis a jour avec succes.';
+          this.applyFreelancer(freelancer);
+          input.value = '';
+        },
+        error: (error) => {
+          this.profileErrorMessage = error?.error?.message || 'Impossible de televerser le CV.';
+          input.value = '';
+        },
+      });
+  }
+
+  saveProfile(): void {
+    if (!this.isOwnProfile || !this.freelancer || this.isSavingProfile) {
+      return;
+    }
+
+    this.isSavingProfile = true;
+    this.profileErrorMessage = '';
+    this.profileSuccessMessage = '';
+
+    this.freelancersService
+      .updateMyProfile({
+        bio: this.editForm.bio.trim(),
+        skills: this.parseTextareaList(this.editForm.skillsText),
+        portfolioLinks: this.parseTextareaList(this.editForm.portfolioText),
+      })
+      .pipe(finalize(() => (this.isSavingProfile = false)))
+      .subscribe({
+        next: ({ freelancer }) => {
+          this.profileSuccessMessage = 'Profil freelance enregistre.';
+          this.applyFreelancer(freelancer);
+          this.selectedTab = 'about';
+        },
+        error: (error) => {
+          this.profileErrorMessage = error?.error?.message || 'Impossible de sauvegarder le profil.';
+        },
+      });
+  }
+
+  submitProfileForReview(): void {
+    if (!this.canSubmitProfile || this.isSubmittingProfile) {
+      return;
+    }
+
+    this.isSubmittingProfile = true;
+    this.profileErrorMessage = '';
+    this.profileSuccessMessage = '';
+
+    this.freelancersService
+      .submitMyProfile()
+      .pipe(finalize(() => (this.isSubmittingProfile = false)))
+      .subscribe({
+        next: ({ freelancer }) => {
+          this.profileSuccessMessage = 'Profil envoye a l admin pour validation.';
+          this.applyFreelancer(freelancer);
+        },
+        error: (error) => {
+          this.profileErrorMessage = error?.error?.message || 'Impossible de soumettre le profil.';
         },
       });
   }
@@ -225,8 +339,7 @@ export class FreelancerProfilePage {
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ freelancer }) => {
-          this.freelancer = this.toViewModel(freelancer);
-          this.syncOwnProfileState();
+          this.applyFreelancer(freelancer);
         },
         error: (error) => {
           this.errorMessage = error?.error?.message || 'Impossible de charger le profil.';
@@ -311,5 +424,35 @@ export class FreelancerProfilePage {
   private syncOwnProfileState(): void {
     const currentUser = this.authService.currentUserSnapshot();
     this.isOwnProfile = !!currentUser?.id && currentUser.id === this.freelancer?.id;
+  }
+
+  private applyFreelancer(freelancer: FreelancerProfileDto): void {
+    this.freelancer = this.toViewModel(freelancer);
+    this.syncOwnProfileState();
+    this.editForm = {
+      bio: freelancer.bio || '',
+      skillsText: (freelancer.skills || []).join(', '),
+      portfolioText: (freelancer.portfolioLinks || []).join('\n'),
+    };
+    this.selectedCvName = this.extractFileName(freelancer.cvUrl);
+  }
+
+  private parseTextareaList(value: string): string[] {
+    return value
+      .split(/\n|,|;/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  private extractFileName(url: string | null | undefined): string {
+    if (!url) {
+      return '';
+    }
+
+    try {
+      return decodeURIComponent(url.split('/').pop() || '');
+    } catch {
+      return url.split('/').pop() || '';
+    }
   }
 }

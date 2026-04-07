@@ -90,6 +90,12 @@ const routes: Routes = [
       import('./project-detail/project-detail.module').then((m) => m.ProjectDetailPageModule)
   },
   {
+    path: 'checkout/:id',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./checkout/checkout.module').then((m) => m.CheckoutPageModule)
+  },
+  {
     path: 'messages',
     canActivate: [AuthGuard],
     loadChildren: () => import('./messages/messages.module').then((m) => m.MessagesPageModule),

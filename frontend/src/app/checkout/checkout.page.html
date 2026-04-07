@@ -1,0 +1,88 @@
+<app-auth-shell-header></app-auth-shell-header>
+
+<ion-content class="checkout-page ion-padding">
+  <div class="info-state" *ngIf="isLoading">Chargement du produit...</div>
+  <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+
+  <ng-container *ngIf="!isLoading && product as currentProduct">
+    <section class="checkout-hero">
+      <div class="checkout-copy">
+        <p class="eyebrow">Store</p>
+        <h1>Confirmer l'achat</h1>
+        <p>Terminez l'achat simule du produit puis telechargez votre fichier depuis cette page.</p>
+      </div>
+      <button type="button" class="back-link" (click)="goBack()">Retour au store</button>
+    </section>
+
+    <section class="checkout-grid">
+      <ion-card class="surface-card product-card">
+        <ion-card-header>
+          <ion-card-title>{{ currentProduct.title }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="product-description">{{ currentProduct.description }}</p>
+
+          <div class="detail-list">
+            <div class="detail-row">
+              <span>Version</span>
+              <strong>{{ currentProduct.version }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Licence</span>
+              <strong>{{ currentProduct.license }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Prix</span>
+              <strong>{{ currentProduct.price | number:'1.0-0' }} EUR</strong>
+            </div>
+            <div class="detail-row">
+              <span>Vendeur</span>
+              <strong>{{ currentProduct.sellerName }}</strong>
+            </div>
+          </div>
+
+          <div class="chips-row" *ngIf="currentProduct.tags.length">
+            <ion-chip class="badge-chip" *ngFor="let tag of currentProduct.tags">
+              <ion-label>{{ tag }}</ion-label>
+            </ion-chip>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="surface-card summary-card">
+        <ion-card-header>
+          <ion-card-title>Resume</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="summary-total">
+            <span>Total</span>
+            <strong>{{ currentProduct.price | number:'1.0-0' }} EUR</strong>
+          </div>
+
+          <div class="summary-note" *ngIf="currentUserRole !== 'client'">
+            Seuls les comptes client peuvent acheter un produit.
+          </div>
+
+          <div class="summary-note success" *ngIf="successMessage">{{ successMessage }}</div>
+          <div class="summary-note success" *ngIf="downloadMessage">{{ downloadMessage }}</div>
+
+          <div class="purchase-box" *ngIf="purchase; else purchaseAction">
+            <strong>Achat deja enregistre</strong>
+            <span>{{ purchase.purchaseDate ? (purchase.purchaseDate | date:'dd/MM/yyyy HH:mm') : '' }}</span>
+            <ion-button expand="block" class="primary-btn" (click)="downloadPurchase()">
+              {{ isDownloading ? 'Telechargement...' : 'Telecharger le produit' }}
+            </ion-button>
+          </div>
+
+          <ng-template #purchaseAction>
+            <ion-button expand="block" class="primary-btn" [disabled]="!canPurchase" (click)="confirmPurchase()">
+              {{ isPurchasing ? 'Traitement...' : 'Acheter maintenant' }}
+            </ion-button>
+          </ng-template>
+        </ion-card-content>
+      </ion-card>
+    </section>
+  </ng-container>
+</ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>
