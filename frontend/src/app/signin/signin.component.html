@@ -11,7 +11,7 @@
             </div>
             <ng-template #initialsFallback>
               <div class="avatar-preview initials">
-                {{ (fullName.trim().split(' ')[0]?.charAt(0) || '?') + (fullName.trim().split(' ').slice(1).join(' ')?.charAt(0) || '') }}
+                {{ (fullName.trim().split(' ')[0]?.charAt(0) || '?') + (fullName.trim().split(' ').slice(1).join(' ').charAt(0) || '') }}
               </div>
             </ng-template>
 

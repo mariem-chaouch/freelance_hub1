@@ -110,69 +110,14 @@
           <ion-card-header>
             <div class="section-head">
               <div>
-                <span class="section-kicker">Vue generale</span>
-                <ion-card-title>Informations essentielles</ion-card-title>
+                <span class="section-kicker">Edition</span>
+                <ion-card-title>Modifier mes informations</ion-card-title>
               </div>
-              <p>Les reperes importants de ton compte client.</p>
+              <p>Met a jour les informations principales de ton compte client.</p>
             </div>
           </ion-card-header>
           <ion-card-content>
-            <div class="client-overview-grid">
-              <div class="overview-panel">
-                <div class="overview-icon">
-                  <ion-icon name="person-circle-outline"></ion-icon>
-                </div>
-                <div class="overview-copy">
-                  <span class="overview-label">Nom complet</span>
-                  <strong>{{ currentClient.full_name }}</strong>
-                </div>
-              </div>
-
-              <div class="overview-panel">
-                <div class="overview-icon">
-                  <ion-icon name="mail-open-outline"></ion-icon>
-                </div>
-                <div class="overview-copy">
-                  <span class="overview-label">Email</span>
-                  <strong>{{ currentClient.email }}</strong>
-                </div>
-              </div>
-
-              <div class="overview-panel accent">
-                <div class="overview-icon">
-                  <ion-icon name="wallet-outline"></ion-icon>
-                </div>
-                <div class="overview-copy">
-                  <span class="overview-label">Activite</span>
-                  <strong>{{ currentClient.stats.purchases }} achats et {{ currentClient.stats.offers }} offres</strong>
-                </div>
-              </div>
-            </div>
-
-            <div class="client-note-card">
-              <div class="client-note-copy">
-                <span class="section-kicker">Organisation</span>
-                <h3>Un profil centre sur l action</h3>
-                <p>
-                  Cette page te donne une vue simple sur tes demandes et tes achats. Pour publier ou gerer plus rapidement tes besoins,
-                  ouvre directement l espace dedie aux offres.
-                </p>
-              </div>
-              <ion-button class="workspace-btn subtle" fill="outline" (click)="openOffersWorkspace()">
-                <ion-icon slot="start" name="grid-outline"></ion-icon>
-                Ouvrir mes offres
-              </ion-button>
-            </div>
-
             <div class="client-edit-card">
-              <div class="section-head compact">
-                <div>
-                  <span class="section-kicker">Edition</span>
-                  <ion-card-title>Modifier mes informations</ion-card-title>
-                </div>
-                <p>Met a jour les informations principales de ton compte client.</p>
-              </div>
-
               <div class="client-edit-grid">
                 <ion-input [(ngModel)]="profileEditForm.nom" label="Nom" labelPlacement="stacked" fill="outline"></ion-input>
                 <ion-input [(ngModel)]="profileEditForm.prenom" label="Prenom" labelPlacement="stacked" fill="outline"></ion-input>
@@ -195,6 +140,21 @@
                   {{ isSavingProfile ? 'Enregistrement...' : 'Enregistrer mes informations' }}
                 </ion-button>
               </div>
+            </div>
+
+            <div class="client-note-card">
+              <div class="client-note-copy">
+                <span class="section-kicker">Organisation</span>
+                <h3>Un profil centre sur l action</h3>
+                <p>
+                  Cette page te donne une vue simple sur tes demandes et tes achats. Pour publier ou gerer plus rapidement tes besoins,
+                  ouvre directement l espace dedie aux offres.
+                </p>
+              </div>
+              <ion-button class="workspace-btn subtle" fill="outline" (click)="openOffersWorkspace()">
+                <ion-icon slot="start" name="grid-outline"></ion-icon>
+                Ouvrir mes offres
+              </ion-button>
             </div>
           </ion-card-content>
         </ion-card>
