@@ -28,6 +28,8 @@ export interface FreelancerProfileDto {
     title: string;
     description: string;
     price: number;
+    category: string;
+    categories: string[];
     tags: string[];
     status: string;
     createdAt: string | null;
@@ -63,6 +65,10 @@ interface FreelancerListResponse {
 
 interface FreelancerResponse {
   freelancer: FreelancerProfileDto;
+}
+
+interface FreelancerGigResponse {
+  gig: NonNullable<FreelancerProfileDto['gigs']>[number];
 }
 
 interface ReviewResponse {
@@ -106,6 +112,13 @@ export class FreelancersService {
 
   submitMyProfile(): Observable<FreelancerResponse> {
     return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/submit', {});
+  }
+
+  updateMyGig(
+    gigId: string,
+    payload: { title: string; description: string; price: number; tags: string[]; categories: string[] }
+  ): Observable<FreelancerGigResponse> {
+    return this.patchWithApiFallback<FreelancerGigResponse>(`/freelancers/me/gigs/${gigId}`, payload);
   }
 
   private getWithApiFallback<T>(path: string): Observable<T> {

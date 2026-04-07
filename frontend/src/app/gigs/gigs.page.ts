@@ -1,8 +1,18 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { FreelancersService } from '../services/freelancers.service';
 import { GigDto, GigsService } from '../services/gigs.service';
 import { MessagesService } from '../messages/messages.service';
+
+type GigEditForm = {
+  title: string;
+  description: string;
+  price: string;
+  tagsText: string;
+  categoriesText: string;
+};
 
 @Component({
   selector: 'app-gigs',
@@ -18,6 +28,9 @@ export class GigsPage implements OnInit {
   loadError = '';
   totalServices = 0;
   totalFreelancers = 0;
+  currentUserId = '';
+  currentUserRole = '';
+  showOnlyMyServices = false;
 
   selectedCategory = '';
   selectedPriceRange = '';
@@ -36,7 +49,17 @@ export class GigsPage implements OnInit {
   hasMoreServices = false;
   selectedService: ServiceItem | null = null;
   isStartingConversation = false;
+  isSavingService = false;
   serviceModalError = '';
+  serviceEditSuccess = '';
+  editingServiceId = '';
+  editServiceForm: GigEditForm = {
+    title: '',
+    description: '',
+    price: '',
+    tagsText: '',
+    categoriesText: '',
+  };
 
   categories: Category[] = [];
 
@@ -58,8 +81,10 @@ export class GigsPage implements OnInit {
   ];
 
   constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private auth: AuthService,
+    private freelancersService: FreelancersService,
     private gigsService: GigsService,
     private messagesService: MessagesService
   ) {}
@@ -67,7 +92,14 @@ export class GigsPage implements OnInit {
   ngOnInit(): void {
     void this.auth.init().then(() => {
       this.updateProfileRoute();
+      this.syncCurrentUser();
       this.loadServices();
+    });
+
+    this.route.queryParamMap.subscribe(() => {
+      this.syncCurrentUser();
+      this.syncViewModeFromQuery();
+      this.applyFilters();
     });
   }
 
@@ -113,8 +145,20 @@ export class GigsPage implements OnInit {
     this.applyFilters();
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.custom-select-modern')) {
+      this.closeDropdowns();
+    }
+  }
+
   applyFilters(): void {
     let filtered = [...this.services];
+
+    if (this.showOnlyMyServices && this.currentUserId) {
+      filtered = filtered.filter((service) => service.sellerId === this.currentUserId);
+    }
 
     if (this.searchQuery) {
       const query = this.searchQuery.toLowerCase();
@@ -176,6 +220,28 @@ export class GigsPage implements OnInit {
     this.applyFilters();
   }
 
+  onScopeChange(event: CustomEvent): void {
+    const shouldShowMine = event.detail.value === 'mine';
+    if (shouldShowMine !== this.showOnlyMyServices) {
+      this.toggleMyServicesView();
+    }
+  }
+
+  toggleMyServicesView(): void {
+    if (!this.canViewMyServices) {
+      return;
+    }
+
+    this.showOnlyMyServices = !this.showOnlyMyServices;
+    this.applyFilters();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { mine: this.showOnlyMyServices ? '1' : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   toggleFilters(): void {
     this.showFilters = !this.showFilters;
   }
@@ -224,6 +290,26 @@ export class GigsPage implements OnInit {
     this.applyFilters();
   }
 
+  removeFilter(type: ActiveFilterType): void {
+    switch (type) {
+      case 'search':
+        this.searchQuery = '';
+        break;
+      case 'category':
+        this.selectedCategory = '';
+        this.selectedQuickCategory = 'all';
+        break;
+      case 'price':
+        this.selectedPriceRange = '';
+        break;
+      case 'sort':
+        this.sortBy = 'recent';
+        break;
+    }
+
+    this.applyFilters();
+  }
+
   getPriceLabel(): string {
     const labels: Record<string, string> = {
       '': 'Tous les prix',
@@ -267,11 +353,15 @@ export class GigsPage implements OnInit {
   openServiceDetails(service: ServiceItem): void {
     this.selectedService = service;
     this.serviceModalError = '';
+    this.serviceEditSuccess = '';
+    this.editingServiceId = '';
   }
 
   closeServiceDetails(): void {
     this.selectedService = null;
     this.serviceModalError = '';
+    this.serviceEditSuccess = '';
+    this.editingServiceId = '';
   }
 
   startConversation(service: ServiceItem): void {
@@ -304,6 +394,81 @@ export class GigsPage implements OnInit {
     }
 
     void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
+  isOwnService(service: ServiceItem | null): boolean {
+    return !!service?.sellerId && service.sellerId === this.currentUserId;
+  }
+
+  startEditService(service: ServiceItem, event?: Event): void {
+    event?.stopPropagation();
+    this.selectedService = service;
+    this.editingServiceId = service.id;
+    this.serviceModalError = '';
+    this.serviceEditSuccess = '';
+    this.editServiceForm = {
+      title: service.title,
+      description: service.description,
+      price: `${service.price}`,
+      tagsText: service.tags.join(', '),
+      categoriesText: service.category ? service.category : '',
+    };
+  }
+
+  cancelEditService(): void {
+    this.editingServiceId = '';
+    this.serviceModalError = '';
+    this.serviceEditSuccess = '';
+  }
+
+  saveServiceChanges(): void {
+    const service = this.selectedService;
+    if (!service || !this.isOwnService(service) || this.isSavingService) {
+      return;
+    }
+
+    const price = Number(this.editServiceForm.price);
+    if (!Number.isFinite(price)) {
+      this.serviceModalError = 'Le prix doit etre un nombre valide.';
+      return;
+    }
+
+    this.isSavingService = true;
+    this.serviceModalError = '';
+    this.serviceEditSuccess = '';
+
+    this.freelancersService
+      .updateMyGig(service.id, {
+        title: this.editServiceForm.title.trim(),
+        description: this.editServiceForm.description.trim(),
+        price,
+        tags: this.parseList(this.editServiceForm.tagsText),
+        categories: this.parseList(this.editServiceForm.categoriesText),
+      })
+      .pipe(finalize(() => (this.isSavingService = false)))
+      .subscribe({
+        next: ({ gig }) => {
+          const updatedService: ServiceItem = {
+            ...service,
+            title: gig.title,
+            description: gig.description,
+            price: Number(gig.price) || 0,
+            category: gig.category || gig.categories?.[0] || service.category,
+            tags: gig.tags || [],
+            status: gig.status || service.status,
+            updatedAt: gig.updatedAt ? new Date(gig.updatedAt) : new Date(),
+          };
+
+          this.services = this.services.map((item) => (item.id === updatedService.id ? updatedService : item));
+          this.selectedService = updatedService;
+          this.serviceEditSuccess = 'Service mis a jour. Il repasse en attente de validation.';
+          this.editingServiceId = '';
+          this.applyFilters();
+        },
+        error: (error) => {
+          this.serviceModalError = error?.error?.message || 'Impossible de modifier ce service.';
+        },
+      });
   }
 
   getSellerInitials(fullName: string): string {
@@ -341,12 +506,91 @@ export class GigsPage implements OnInit {
     await this.router.navigateByUrl('/signin', { replaceUrl: true });
   }
 
+  get canViewMyServices(): boolean {
+    return this.currentUserRole === 'freelancer' && !!this.currentUserId;
+  }
+
+  get servicesHeading(): string {
+    return this.showOnlyMyServices ? 'Mes services' : 'Explorer les services';
+  }
+
+  get servicesHeadingPrefix(): string {
+    return this.showOnlyMyServices ? 'Mes' : 'Explorer les';
+  }
+
+  get servicesHeadingHighlight(): string {
+    return 'services';
+  }
+
+  get servicesDescription(): string {
+    return this.showOnlyMyServices
+      ? 'Retrouvez ici uniquement les services publies par votre profil freelance.'
+      : 'Parcourez les services, ajustez vos filtres et basculez rapidement vers vos propres gigs.';
+  }
+
+  get hasActiveFilters(): boolean {
+    return !!(
+      this.searchQuery.trim() ||
+      this.selectedCategory ||
+      this.selectedPriceRange ||
+      this.selectedQuickCategory !== 'all' ||
+      this.sortBy !== 'recent'
+    );
+  }
+
+  get activeFilterTags(): Array<{ type: ActiveFilterType; label: string }> {
+    const tags: Array<{ type: ActiveFilterType; label: string }> = [];
+
+    if (this.searchQuery.trim()) {
+      tags.push({ type: 'search', label: `Recherche: ${this.searchQuery.trim()}` });
+    }
+
+    if (this.selectedCategory) {
+      tags.push({ type: 'category', label: `Categorie: ${this.selectedCategory}` });
+    } else if (this.selectedQuickCategory !== 'all') {
+      tags.push({ type: 'category', label: `Categorie: ${this.selectedQuickCategory}` });
+    }
+
+    if (this.selectedPriceRange) {
+      tags.push({ type: 'price', label: `Prix: ${this.getPriceLabel()}` });
+    }
+
+    if (this.sortBy !== 'recent') {
+      tags.push({ type: 'sort', label: `Tri: ${this.getSortLabel()}` });
+    }
+
+    return tags;
+  }
+
+  get activeFiltersCount(): number {
+    return this.activeFilterTags.length;
+  }
+
+  private parseList(value: string): string[] {
+    return value
+      .split(/\n|,|;/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+
+
   private updateProfileRoute(): void {
     const currentUser = this.auth.currentUserSnapshot();
     this.bottomNavItems[this.bottomNavItems.length - 1].route =
       currentUser?.role === 'freelancer' && currentUser.id
         ? `/freelancer-profile/${currentUser.id}`
         : '/client-profile';
+  }
+
+  private syncCurrentUser(): void {
+    const currentUser = this.auth.currentUserSnapshot();
+    this.currentUserId = currentUser?.id || '';
+    this.currentUserRole = currentUser?.role || '';
+  }
+
+  private syncViewModeFromQuery(): void {
+    this.showOnlyMyServices = this.route.snapshot.queryParamMap.get('mine') === '1' && this.canViewMyServices;
   }
 
   private mapGig(gig: GigDto): ServiceItem {
@@ -450,3 +694,5 @@ interface QuickCategory {
   name: string;
   icon: string;
 }
+
+type ActiveFilterType = 'search' | 'category' | 'price' | 'sort';

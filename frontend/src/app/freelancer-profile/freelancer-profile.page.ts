@@ -17,6 +17,13 @@ type PortfolioItem = {
 };
 type BadgeItem = { name: string; icon: string };
 type ReviewItem = { id: string; authorName: string; comment: string; createdAt: string | null };
+type GigEditForm = {
+  title: string;
+  description: string;
+  price: string;
+  tagsText: string;
+  categoriesText: string;
+};
 
 type FreelancerViewModel = FreelancerProfileDto & {
   portfolio: PortfolioItem[];
@@ -41,10 +48,13 @@ export class FreelancerProfilePage {
   isUploadingCv = false;
   isSavingProfile = false;
   isSubmittingProfile = false;
+  savingGigId = '';
   errorMessage = '';
   reviewErrorMessage = '';
   profileErrorMessage = '';
   profileSuccessMessage = '';
+  gigErrorMessage = '';
+  gigSuccessMessage = '';
   reviewComment = '';
   selectedTab = 'portfolio';
   editForm = {
@@ -53,6 +63,8 @@ export class FreelancerProfilePage {
     portfolioText: '',
   };
   selectedCvName = '';
+  editingGigId = '';
+  gigEditForm: GigEditForm = this.createEmptyGigEditForm();
 
   freelancer: FreelancerViewModel | null = null;
 
@@ -157,6 +169,83 @@ export class FreelancerProfilePage {
     if (nav?.clipboard && profileUrl) {
       await nav.clipboard.writeText(profileUrl);
     }
+  }
+
+  openMyServices(): void {
+    if (!this.isOwnProfile) {
+      return;
+    }
+
+    void this.router.navigate(['/gigs'], { queryParams: { mine: '1' } });
+  }
+
+  startEditingGig(gigId: string): void {
+    const gig = this.freelancer?.gigs?.find((item) => item.id === gigId);
+    if (!gig) {
+      return;
+    }
+
+    this.editingGigId = gigId;
+    this.gigErrorMessage = '';
+    this.gigSuccessMessage = '';
+    this.gigEditForm = {
+      title: gig.title || '',
+      description: gig.description || '',
+      price: `${gig.price ?? ''}`,
+      tagsText: (gig.tags || []).join(', '),
+      categoriesText: (gig.categories || []).join(', '),
+    };
+  }
+
+  cancelGigEdit(): void {
+    this.editingGigId = '';
+    this.savingGigId = '';
+    this.gigErrorMessage = '';
+    this.gigSuccessMessage = '';
+    this.gigEditForm = this.createEmptyGigEditForm();
+  }
+
+  saveGig(gigId: string): void {
+    if (!this.isOwnProfile || this.savingGigId) {
+      return;
+    }
+
+    const price = Number(this.gigEditForm.price);
+    if (!Number.isFinite(price)) {
+      this.gigErrorMessage = 'Le prix doit etre un nombre valide.';
+      return;
+    }
+
+    this.savingGigId = gigId;
+    this.gigErrorMessage = '';
+    this.gigSuccessMessage = '';
+
+    this.freelancersService
+      .updateMyGig(gigId, {
+        title: this.gigEditForm.title.trim(),
+        description: this.gigEditForm.description.trim(),
+        price,
+        tags: this.parseTextareaList(this.gigEditForm.tagsText),
+        categories: this.parseTextareaList(this.gigEditForm.categoriesText),
+      })
+      .pipe(finalize(() => (this.savingGigId = '')))
+      .subscribe({
+        next: ({ gig }) => {
+          this.patchGigInFreelancer(gig);
+          this.gigSuccessMessage = 'Service mis a jour. Il repasse en attente de validation.';
+          this.editingGigId = gigId;
+          this.gigEditForm = {
+            title: gig.title || '',
+            description: gig.description || '',
+            price: `${gig.price ?? ''}`,
+            tagsText: (gig.tags || []).join(', '),
+            categoriesText: (gig.categories || []).join(', '),
+          };
+        },
+        error: (error) => {
+          this.gigErrorMessage = error?.error?.message || 'Impossible de modifier ce service.';
+        },
+      });
   }
 
   saveFreelancer(): void {}
@@ -435,6 +524,28 @@ export class FreelancerProfilePage {
       portfolioText: (freelancer.portfolioLinks || []).join('\n'),
     };
     this.selectedCvName = this.extractFileName(freelancer.cvUrl);
+  }
+
+  private patchGigInFreelancer(updatedGig: NonNullable<FreelancerProfileDto['gigs']>[number]): void {
+    if (!this.freelancer?.gigs) {
+      return;
+    }
+
+    const nextGigs = this.freelancer.gigs.map((gig) => (gig.id === updatedGig.id ? updatedGig : gig));
+    this.applyFreelancer({
+      ...this.freelancer,
+      gigs: nextGigs,
+    });
+  }
+
+  private createEmptyGigEditForm(): GigEditForm {
+    return {
+      title: '',
+      description: '',
+      price: '',
+      tagsText: '',
+      categoriesText: '',
+    };
   }
 
   private parseTextareaList(value: string): string[] {

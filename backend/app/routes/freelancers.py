@@ -7,7 +7,7 @@ from mongoengine.errors import ValidationError
 from werkzeug.utils import secure_filename
 
 from ..notifications import create_notification
-from ..models import Feedback, FreelancerProfile, Gig, Product, User
+from ..models import Category, Feedback, FreelancerProfile, Gig, Product, User
 
 
 freelancers_bp = Blueprint("freelancers", __name__, url_prefix="/freelancers")
@@ -39,6 +39,8 @@ def _serialize_gig(gig: Gig) -> dict:
         "title": gig.title,
         "description": gig.description,
         "price": gig.price,
+        "category": next((category.name for category in gig.category_ids if category), "Autres"),
+        "categories": [category.name for category in gig.category_ids if category],
         "tags": gig.tags or [],
         "status": gig.status,
         "createdAt": gig.createdAt.isoformat() if gig.createdAt else None,
@@ -74,7 +76,7 @@ def _serialize_feedback(feedback: Feedback) -> dict:
 
 def _serialize_profile_response(user: User, profile: FreelancerProfile) -> dict:
     return {
-        "freelancer": _serialize_freelancer(user, profile, include_details=True),
+        "freelancer": _serialize_freelancer(user, profile, include_details=True, include_all_gigs=True),
     }
 
 
@@ -109,6 +111,40 @@ def _parse_list_field(value) -> list[str]:
     return []
 
 
+def _resolve_categories(category_values) -> tuple[list[Category], str | None]:
+    category_names = _parse_list_field(category_values)
+    if not category_names:
+        return [], "Au moins une categorie est requise"
+
+    categories: list[Category] = []
+    missing: list[str] = []
+    seen: set[str] = set()
+
+    for raw_name in category_names:
+        normalized = raw_name.strip()
+        if not normalized:
+            continue
+
+        lowered = normalized.lower()
+        if lowered in seen:
+            continue
+        seen.add(lowered)
+
+        category = Category.objects(name__iexact=normalized).first()
+        if not category:
+            missing.append(normalized)
+            continue
+        categories.append(category)
+
+    if missing:
+        return [], f"Categories introuvables: {', '.join(missing)}"
+
+    if not categories:
+        return [], "Au moins une categorie valide est requise"
+
+    return categories, None
+
+
 def _save_cv(uploaded_file) -> str:
     original_name = secure_filename(uploaded_file.filename or "cv.pdf")
     extension = Path(original_name).suffix.lower() or ".pdf"
@@ -120,8 +156,14 @@ def _save_cv(uploaded_file) -> str:
     return url_for("freelancers.get_uploaded_cv", filename=generated_name, _external=True)
 
 
-def _serialize_freelancer(user: User, profile: FreelancerProfile | None, include_details: bool = False) -> dict:
+def _serialize_freelancer(
+    user: User,
+    profile: FreelancerProfile | None,
+    include_details: bool = False,
+    include_all_gigs: bool = False,
+) -> dict:
     approved_gigs = Gig.objects(freelancer_id=user, status="approved").order_by("-updatedAt")
+    visible_gigs = Gig.objects(freelancer_id=user).order_by("-updatedAt") if include_all_gigs else approved_gigs
     approved_products = Product.objects(freelancer_id=user, status="approved").order_by("-updatedAt")
     reviews = Feedback.objects(target_user_id=user).order_by("-createdAt")
 
@@ -150,7 +192,7 @@ def _serialize_freelancer(user: User, profile: FreelancerProfile | None, include
     }
 
     if include_details:
-        payload["gigs"] = [_serialize_gig(gig) for gig in approved_gigs]
+        payload["gigs"] = [_serialize_gig(gig) for gig in visible_gigs]
         payload["products"] = [_serialize_product(product) for product in approved_products]
         payload["reviews"] = [_serialize_feedback(feedback) for feedback in reviews[:10]]
 
@@ -187,7 +229,14 @@ def get_freelancer(user_id: str):
     if not (_is_publicly_visible(user, profile) or _is_owner(user, identity)):
         return jsonify(message="Freelancer profile is not publicly available"), 404
 
-    return jsonify(freelancer=_serialize_freelancer(user, profile, include_details=True)), 200
+    return jsonify(
+        freelancer=_serialize_freelancer(
+            user,
+            profile,
+            include_details=True,
+            include_all_gigs=_is_owner(user, identity),
+        )
+    ), 200
 
 
 @freelancers_bp.get("/uploads/cv/<path:filename>")
@@ -261,6 +310,54 @@ def submit_my_profile_for_review():
     user.save()
 
     return jsonify(**_serialize_profile_response(user, profile)), 200
+
+
+@freelancers_bp.patch("/me/gigs/<gig_id>")
+@jwt_required()
+def update_my_gig(gig_id: str):
+    user, _profile = _get_current_freelancer()
+    if not user:
+        return jsonify(message="Freelancer not found"), 404
+
+    try:
+        gig = Gig.objects(id=gig_id, freelancer_id=user).first()
+    except ValidationError:
+        gig = None
+
+    if not gig:
+        return jsonify(message="Gig not found"), 404
+
+    data = request.get_json() or {}
+
+    title = (data.get("title") or "").strip()
+    description = (data.get("description") or "").strip()
+    tags = _parse_list_field(data.get("tags"))
+    categories, category_error = _resolve_categories(data.get("categories"))
+
+    price_raw = data.get("price")
+    try:
+        price = float(price_raw)
+    except (TypeError, ValueError):
+        return jsonify(message="Le prix doit etre un nombre valide"), 400
+
+    if not title:
+        return jsonify(message="Le titre est obligatoire"), 400
+    if not description:
+        return jsonify(message="La description est obligatoire"), 400
+    if price < 0:
+        return jsonify(message="Le prix doit etre positif"), 400
+    if category_error:
+        return jsonify(message=category_error), 400
+
+    gig.title = title
+    gig.description = description
+    gig.price = price
+    gig.tags = tags
+    gig.category_ids = categories
+    gig.status = "pending"
+    gig.save()
+
+    return jsonify(gig=_serialize_gig(gig)), 200
 
 
 @freelancers_bp.get("/gigs/<gig_id>")

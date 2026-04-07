@@ -20,16 +20,16 @@
           </div>
         </div>
 
-        <div class="avatar-upload" *ngIf="isOwnProfile">
-          <label class="avatar-upload-label" for="freelancerAvatarInput">
-            {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
-          </label>
-          <input id="freelancerAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
-        </div>
+	        <div class="avatar-upload" *ngIf="isOwnProfile">
+	          <label class="avatar-upload-label" for="freelancerAvatarInput">
+	            {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
+	          </label>
+	          <input id="freelancerAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
+	        </div>
 
-        <div class="profile-info">
-          <h1 class="profile-name">{{ fullName }}</h1>
-          <p class="profile-role">{{ primarySkill }}</p>
+		        <div class="profile-info">
+	          <h1 class="profile-name">{{ fullName }}</h1>
+	          <p class="profile-role">{{ primarySkill }}</p>
 
           <div class="profile-location">
             <ion-icon name="mail-outline"></ion-icon>
@@ -58,11 +58,11 @@
             </div>
           </div>
 
-          <div class="rate-info">
-            <div class="availability" [class.available]="currentFreelancer.validationStatus === 'approved'">
-              <ion-icon name="time-outline"></ion-icon>
-              <span>{{ currentFreelancer.availability }}</span>
-            </div>
+	          <div class="rate-info">
+	            <div class="availability" [class.available]="currentFreelancer.validationStatus === 'approved'">
+	              <ion-icon name="time-outline"></ion-icon>
+	              <span>{{ currentFreelancer.availability }}</span>
+	            </div>
             <div class="validation-banner" *ngIf="isOwnProfile">
               <span class="validation-badge" [ngClass]="currentFreelancer.validationStatus || 'draft'">
                 {{ validationStatusLabel }}
@@ -72,14 +72,20 @@
                 size="small"
                 class="submit-validation-btn"
                 (click)="submitProfileForReview()"
-              >
-                {{ isSubmittingProfile ? 'Envoi...' : 'Envoyer en validation' }}
-              </ion-button>
+	              >
+	                {{ isSubmittingProfile ? 'Envoi...' : 'Envoyer en validation' }}
+	              </ion-button>
+	            </div>
+	          </div>
+
+            <div class="owner-actions" *ngIf="isOwnProfile">
+              <button type="button" class="owner-action-btn" (click)="openMyServices()">
+                Voir mes services
+              </button>
             </div>
-          </div>
-        </div>
-      </ion-card-content>
-    </ion-card>
+	        </div>
+	      </ion-card-content>
+	    </ion-card>
 
     <ion-card class="quick-actions-card" *ngIf="!isOwnProfile">
       <ion-card-content>
@@ -298,18 +304,92 @@
             </div>
           </div>
 
-          <div class="editor-actions">
-            <ion-button class="contact-btn secondary" (click)="saveProfile()">
-              {{ isSavingProfile ? 'Enregistrement...' : 'Enregistrer le profil' }}
-            </ion-button>
-            <ion-button class="contact-btn primary" [disabled]="!canSubmitProfile" (click)="submitProfileForReview()">
-              {{ isSubmittingProfile ? 'Envoi...' : 'Soumettre pour validation' }}
-            </ion-button>
-          </div>
-        </ion-card-content>
-      </ion-card>
-    </div>
-  </ng-container>
-</ion-content>
+	          <div class="editor-actions">
+	            <ion-button class="contact-btn secondary" (click)="saveProfile()">
+	              {{ isSavingProfile ? 'Enregistrement...' : 'Enregistrer le profil' }}
+	            </ion-button>
+	            <ion-button class="contact-btn primary" [disabled]="!canSubmitProfile" (click)="submitProfileForReview()">
+	              {{ isSubmittingProfile ? 'Envoi...' : 'Soumettre pour validation' }}
+	            </ion-button>
+	          </div>
+	        </ion-card-content>
+	      </ion-card>
+
+        <ion-card class="section-card">
+          <ion-card-header>
+            <ion-card-title>Modifier mes services</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p class="editor-intro">
+              Vous pouvez corriger vos services ici. Apres modification, le service repasse en attente de validation.
+            </p>
+
+            <div class="info-state error" *ngIf="gigErrorMessage">{{ gigErrorMessage }}</div>
+            <div class="info-state success" *ngIf="gigSuccessMessage">{{ gigSuccessMessage }}</div>
+
+            <div class="gig-editor-list" *ngIf="currentFreelancer.gigs?.length; else noGigToEdit">
+              <div class="gig-editor-card" *ngFor="let gig of currentFreelancer.gigs">
+                <div class="gig-editor-header">
+                  <div>
+                    <strong>{{ gig.title }}</strong>
+                    <div class="gig-editor-meta">
+                      <span>{{ gig.price | number:'1.0-0' }} EUR</span>
+                      <span>{{ gig.category || (gig.categories?.[0] || 'Autres') }}</span>
+                      <span class="validation-badge" [ngClass]="gig.status">{{ gig.status }}</span>
+                    </div>
+                  </div>
+                  <ion-button fill="outline" size="small" (click)="startEditingGig(gig.id)">
+                    Modifier
+                  </ion-button>
+                </div>
+
+                <div class="gig-editor-form" *ngIf="editingGigId === gig.id">
+                  <label class="profile-field">
+                    <span class="profile-field__label">Titre</span>
+                    <ion-input [(ngModel)]="gigEditForm.title"></ion-input>
+                  </label>
+
+                  <label class="profile-field">
+                    <span class="profile-field__label">Description</span>
+                    <ion-textarea [(ngModel)]="gigEditForm.description" autoGrow="true"></ion-textarea>
+                  </label>
+
+                  <label class="profile-field">
+                    <span class="profile-field__label">Prix</span>
+                    <ion-input [(ngModel)]="gigEditForm.price" type="number" inputmode="decimal"></ion-input>
+                  </label>
+
+                  <label class="profile-field">
+                    <span class="profile-field__label">Categories</span>
+                    <ion-input [(ngModel)]="gigEditForm.categoriesText" placeholder="Design UI/UX, Marketing"></ion-input>
+                    <small class="profile-field__hint">Separez les categories par virgule.</small>
+                  </label>
+
+                  <label class="profile-field">
+                    <span class="profile-field__label">Tags</span>
+                    <ion-input [(ngModel)]="gigEditForm.tagsText" placeholder="logo, branding, figma"></ion-input>
+                    <small class="profile-field__hint">Separez les tags par virgule.</small>
+                  </label>
+
+                  <div class="editor-actions">
+                    <ion-button class="contact-btn secondary" fill="outline" (click)="cancelGigEdit()">
+                      Annuler
+                    </ion-button>
+                    <ion-button class="contact-btn primary" (click)="saveGig(gig.id)">
+                      {{ savingGigId === gig.id ? 'Enregistrement...' : 'Enregistrer le service' }}
+                    </ion-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noGigToEdit>
+              <div class="empty-panel">Aucun service a modifier pour le moment.</div>
+            </ng-template>
+          </ion-card-content>
+        </ion-card>
+	    </div>
+	  </ng-container>
+	</ion-content>
 
 <app-auth-shell-nav></app-auth-shell-nav>
