@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, forkJoin } from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import {
   HomeCategoryDto,
   HomeFeaturedFreelancerDto,
+  HomeOfferDto,
   HomeDataService,
 } from '../services/home-data.service';
 import { OfferDto, OfferProposalDto, OffersService } from '../services/offers.service';
@@ -395,18 +396,41 @@ export class HomePage {
   private loadHomeData(): void {
     this.isLoading = true;
     this.errorMessage = '';
+    let homeDataFailed = false;
+    let offersFailed = false;
 
     forkJoin({
-      homeData: this.homeDataService.getHomeData(),
-      offersData: this.offersService.getOffers(),
+      homeData: this.homeDataService.getHomeData().pipe(
+        catchError((error) => {
+          homeDataFailed = true;
+          console.error('Failed to load discovery data:', error);
+          return of({
+            stats: { freelancers: 0, clients: 0, products: 0 },
+            categories: [],
+            offers: [],
+            proposals: [],
+            featuredFreelancers: [],
+          });
+        })
+      ),
+      offersData: this.offersService.getOffers().pipe(
+        catchError((error) => {
+          offersFailed = true;
+          console.error('Failed to load offers:', error);
+          return of({ offers: [] });
+        })
+      ),
     })
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ homeData, offersData }) => {
           const { categories, featuredFreelancers } = homeData;
+          const fallbackOffers = this.isClient ? [] : (homeData.offers || []).map((offer) => this.mapHomeOfferToOffer(offer));
+
           this.categories = categories;
-          this.offers = offersData.offers;
-          this.featuredFreelancers = featuredFreelancers;
+          this.offers = offersData.offers.length > 0 ? offersData.offers : fallbackOffers;
+          this.featuredFreelancers = featuredFreelancers || [];
+          this.errorMessage = this.getHomeLoadErrorMessage(homeDataFailed, offersFailed);
           this.openOfferFromRouteIfNeeded();
         },
         error: (error) => {
@@ -507,6 +531,39 @@ export class HomePage {
     }
 
     this.openOfferDetailsById(offerId);
+  }
+
+  private mapHomeOfferToOffer(offer: HomeOfferDto): OfferDto {
+    return {
+      id: offer.id,
+      title: offer.title,
+      description: offer.description,
+      budget: offer.budget,
+      status: offer.status,
+      deadline: offer.deadline,
+      createdAt: offer.createdAt,
+      updatedAt: offer.createdAt,
+      clientId: null,
+      clientName: offer.clientName,
+      proposalsCount: offer.proposalsCount,
+      acceptedProposalId: null,
+    };
+  }
+
+  private getHomeLoadErrorMessage(homeDataFailed: boolean, offersFailed: boolean): string {
+    if (!homeDataFailed && !offersFailed) {
+      return '';
+    }
+
+    if (homeDataFailed && offersFailed) {
+      return 'Impossible de charger les donnees de la page d accueil.';
+    }
+
+    if (homeDataFailed) {
+      return 'Certaines sections de l accueil ne sont pas disponibles pour le moment.';
+    }
+
+    return 'Les offres n ont pas pu etre rechargees completement.';
   }
 
   private getProfileRoute(): string {
