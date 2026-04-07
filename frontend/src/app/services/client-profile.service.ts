@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { AuthUser } from './auth.service';
 
 export interface ClientProfileDto {
   id: string;
@@ -40,6 +41,12 @@ interface ClientProfileResponse {
   client: ClientProfileDto;
 }
 
+interface UpdateClientProfileResponse {
+  message: string;
+  user: AuthUser;
+  client: ClientProfileDto;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ClientProfileService {
   private readonly api = environment.apiUrl.replace(/\/+$/, '');
@@ -48,5 +55,9 @@ export class ClientProfileService {
 
   getMyProfile(): Observable<ClientProfileResponse> {
     return this.http.get<ClientProfileResponse>(`${this.api}/clients/me`);
+  }
+
+  updateMyProfile(payload: { nom: string; prenom: string; email: string }): Observable<UpdateClientProfileResponse> {
+    return this.http.patch<UpdateClientProfileResponse>(`${this.api}/clients/me`, payload);
   }
 }

@@ -98,6 +98,10 @@ export class AuthService {
     );
   }
 
+  syncCurrentUser(user: AuthUser) {
+    return from(this.updateStoredUser(user));
+  }
+
   async logout() {
     await this.init();
     await this.storage.remove(this.TOKEN_KEY);

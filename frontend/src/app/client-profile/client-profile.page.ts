@@ -14,10 +14,13 @@ import { OfferDto, OffersService } from '../services/offers.service';
 export class ClientProfilePage {
   client: ClientProfileDto | null = null;
   isLoading = false;
+  isSavingProfile = false;
   isSavingOffer = false;
   deletingOfferId = '';
   isUploadingAvatar = false;
   errorMessage = '';
+  profileErrorMessage = '';
+  profileSuccessMessage = '';
   offerEditErrorMessage = '';
   deleteOfferErrorMessage = '';
   selectedTab = 'overview';
@@ -29,6 +32,11 @@ export class ClientProfilePage {
     budget: null as number | null,
     deadline: '',
     status: 'open',
+  };
+  profileEditForm = {
+    nom: '',
+    prenom: '',
+    email: '',
   };
 
   constructor(
@@ -203,6 +211,47 @@ export class ClientProfilePage {
     void this.router.navigate(['/client-offers']);
   }
 
+  saveProfile(): void {
+    if (!this.client || this.isSavingProfile) {
+      return;
+    }
+
+    const nom = this.profileEditForm.nom.trim();
+    const prenom = this.profileEditForm.prenom.trim();
+    const email = this.profileEditForm.email.trim().toLowerCase();
+
+    if (!nom || !prenom || !email) {
+      this.profileErrorMessage = 'Merci de remplir le nom, le prenom et l email.';
+      this.profileSuccessMessage = '';
+      return;
+    }
+
+    this.isSavingProfile = true;
+    this.profileErrorMessage = '';
+    this.profileSuccessMessage = '';
+
+    this.clientProfileService
+      .updateMyProfile({ nom, prenom, email })
+      .pipe(finalize(() => (this.isSavingProfile = false)))
+      .subscribe({
+        next: ({ client, user, message }) => {
+          this.client = client;
+          this.profileEditForm = {
+            nom: client.nom || '',
+            prenom: client.prenom || '',
+            email: client.email || '',
+          };
+          this.profileSuccessMessage = message || 'Profil mis a jour.';
+          this.profileErrorMessage = '';
+          void this.authService.syncCurrentUser(user);
+        },
+        error: (error) => {
+          this.profileErrorMessage = error?.error?.message || 'Impossible de mettre a jour le profil.';
+          this.profileSuccessMessage = '';
+        },
+      });
+  }
+
   private deleteOffer(offerId: string, closeConfirmation = false): void {
     if (!offerId || this.deletingOfferId) {
       return;
@@ -261,6 +310,13 @@ export class ClientProfilePage {
       .subscribe({
         next: ({ client }) => {
           this.client = client;
+          this.profileEditForm = {
+            nom: client.nom || '',
+            prenom: client.prenom || '',
+            email: client.email || '',
+          };
+          this.profileErrorMessage = '';
+          this.profileSuccessMessage = '';
         },
         error: (error) => {
           this.errorMessage = error?.error?.message || 'Impossible de charger votre profil.';

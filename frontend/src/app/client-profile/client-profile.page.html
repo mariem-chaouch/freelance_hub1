@@ -4,53 +4,78 @@
   <div class="client-profile-shell" [class.blurred]="isOfferEditModalOpen || isDeleteOfferModalOpen">
     <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <ng-container *ngIf="!isLoading && client as currentClient">
-    <ion-card class="profile-card">
-      <ion-card-content>
-        <div class="profile-image-wrapper">
-          <div class="profile-image-container">
-            <ion-avatar class="profile-avatar" *ngIf="avatarUrl; else clientInitialsAvatar">
-              <img [src]="avatarUrl" [alt]="fullName">
-            </ion-avatar>
-            <ng-template #clientInitialsAvatar>
-              <div class="profile-avatar initials-avatar">{{ initials }}</div>
-            </ng-template>
-          </div>
-        </div>
-
-        <div class="avatar-upload">
-          <label class="avatar-upload-label" for="clientAvatarInput">
-            {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
-          </label>
-          <input id="clientAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
-        </div>
-
-          <div class="profile-info">
-            <h1 class="profile-name">{{ fullName }}</h1>
-
-            <div class="badges-container">
-              <ion-chip class="badge-chip">
-                <ion-icon name="person-outline"></ion-icon>
-                <ion-label>{{ currentClient.role }}</ion-label>
-              </ion-chip>
-              <ion-chip class="badge-chip">
-                <ion-icon name="flash-outline"></ion-icon>
-                <ion-label>{{ currentClient.status }}</ion-label>
-              </ion-chip>
+    <ng-container *ngIf="!isLoading && client as currentClient">
+      <ion-card class="profile-card">
+        <ion-card-content>
+          <div class="profile-hero">
+            <div class="profile-image-wrapper">
+              <div class="profile-image-container">
+                <ion-avatar class="profile-avatar" *ngIf="avatarUrl; else clientInitialsAvatar">
+                  <img [src]="avatarUrl" [alt]="fullName">
+                </ion-avatar>
+                <ng-template #clientInitialsAvatar>
+                  <div class="profile-avatar initials-avatar">{{ initials }}</div>
+                </ng-template>
+              </div>
             </div>
 
-            <div class="profile-stats">
-              <div class="stat-item">
-                <span class="stat-value">{{ currentClient.stats.offers }}</span>
-                <span class="stat-label">Offres</span>
+            <div class="profile-info">
+              <div class="profile-kicker">Espace client</div>
+              <h1 class="profile-name">{{ fullName }}</h1>
+              <p class="profile-intro">
+                Gere tes offres, suis tes achats et garde une vue claire sur ton activite depuis un espace plus propre et centralise.
+              </p>
+
+              <div class="badges-container">
+                <ion-chip class="badge-chip">
+                  <ion-icon name="person-outline"></ion-icon>
+                  <ion-label>{{ currentClient.role }}</ion-label>
+                </ion-chip>
+                <ion-chip class="badge-chip">
+                  <ion-icon name="flash-outline"></ion-icon>
+                  <ion-label>{{ currentClient.status }}</ion-label>
+                </ion-chip>
               </div>
-              <div class="stat-item">
-                <span class="stat-value">{{ currentClient.stats.purchases }}</span>
-                <span class="stat-label">Achats</span>
+
+              <div class="profile-actions">
+                <div class="avatar-upload">
+                  <label class="avatar-upload-label" for="clientAvatarInput">
+                    <ion-icon name="camera-outline"></ion-icon>
+                    {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
+                  </label>
+                  <input id="clientAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
+                </div>
+
+                <ion-button class="workspace-btn" fill="solid" (click)="openOffersWorkspace()">
+                  <ion-icon slot="start" name="briefcase-outline"></ion-icon>
+                  Gerer mes offres
+                </ion-button>
               </div>
-              <div class="stat-item">
-                <span class="stat-value">{{ joinedLabel }}</span>
-                <span class="stat-label">Inscrit</span>
+
+              <div class="profile-stats">
+                <div class="stat-item">
+                  <span class="stat-value">{{ currentClient.stats.offers }}</span>
+                  <span class="stat-label">Offres</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">{{ currentClient.stats.purchases }}</span>
+                  <span class="stat-label">Achats</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-value">{{ joinedLabel }}</span>
+                  <span class="stat-label">Inscrit</span>
+                </div>
+              </div>
+
+              <div class="client-summary-strip">
+                <div class="summary-pill">
+                  <ion-icon name="mail-outline"></ion-icon>
+                  <span>{{ currentClient.email }}</span>
+                </div>
+                <div class="summary-pill">
+                  <ion-icon name="sparkles-outline"></ion-icon>
+                  <span>{{ currentClient.stats.offers }} offres actives ou archivees</span>
+                </div>
               </div>
             </div>
           </div>
@@ -59,6 +84,13 @@
 
       <ion-card class="tabs-card">
         <ion-card-content>
+          <div class="tabs-head">
+            <div>
+              <span class="tabs-kicker">Navigation du profil</span>
+              <h2>Ton espace personnel</h2>
+            </div>
+            <p>Passe rapidement entre les informations, les offres et les achats.</p>
+          </div>
           <div class="profile-tabs">
             <button [class.active]="selectedTab === 'overview'" (click)="selectedTab = 'overview'">
               Informations
@@ -76,17 +108,92 @@
       <div *ngIf="selectedTab === 'overview'">
         <ion-card class="section-card">
           <ion-card-header>
-            <ion-card-title>Informations essentielles</ion-card-title>
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">Vue generale</span>
+                <ion-card-title>Informations essentielles</ion-card-title>
+              </div>
+              <p>Les reperes importants de ton compte client.</p>
+            </div>
           </ion-card-header>
           <ion-card-content>
-            <div class="languages-list">
-              <div class="language-item">
-                <span class="language-name">Nom complet</span>
-                <span class="language-level">{{ currentClient.full_name }}</span>
+            <div class="client-overview-grid">
+              <div class="overview-panel">
+                <div class="overview-icon">
+                  <ion-icon name="person-circle-outline"></ion-icon>
+                </div>
+                <div class="overview-copy">
+                  <span class="overview-label">Nom complet</span>
+                  <strong>{{ currentClient.full_name }}</strong>
+                </div>
               </div>
-              <div class="language-item">
-                <span class="language-name">Email</span>
-                <span class="language-level">{{ currentClient.email }}</span>
+
+              <div class="overview-panel">
+                <div class="overview-icon">
+                  <ion-icon name="mail-open-outline"></ion-icon>
+                </div>
+                <div class="overview-copy">
+                  <span class="overview-label">Email</span>
+                  <strong>{{ currentClient.email }}</strong>
+                </div>
+              </div>
+
+              <div class="overview-panel accent">
+                <div class="overview-icon">
+                  <ion-icon name="wallet-outline"></ion-icon>
+                </div>
+                <div class="overview-copy">
+                  <span class="overview-label">Activite</span>
+                  <strong>{{ currentClient.stats.purchases }} achats et {{ currentClient.stats.offers }} offres</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="client-note-card">
+              <div class="client-note-copy">
+                <span class="section-kicker">Organisation</span>
+                <h3>Un profil centre sur l action</h3>
+                <p>
+                  Cette page te donne une vue simple sur tes demandes et tes achats. Pour publier ou gerer plus rapidement tes besoins,
+                  ouvre directement l espace dedie aux offres.
+                </p>
+              </div>
+              <ion-button class="workspace-btn subtle" fill="outline" (click)="openOffersWorkspace()">
+                <ion-icon slot="start" name="grid-outline"></ion-icon>
+                Ouvrir mes offres
+              </ion-button>
+            </div>
+
+            <div class="client-edit-card">
+              <div class="section-head compact">
+                <div>
+                  <span class="section-kicker">Edition</span>
+                  <ion-card-title>Modifier mes informations</ion-card-title>
+                </div>
+                <p>Met a jour les informations principales de ton compte client.</p>
+              </div>
+
+              <div class="client-edit-grid">
+                <ion-input [(ngModel)]="profileEditForm.nom" label="Nom" labelPlacement="stacked" fill="outline"></ion-input>
+                <ion-input [(ngModel)]="profileEditForm.prenom" label="Prenom" labelPlacement="stacked" fill="outline"></ion-input>
+                <ion-input
+                  [(ngModel)]="profileEditForm.email"
+                  type="email"
+                  label="Email"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  class="full-width"
+                ></ion-input>
+              </div>
+
+              <div class="info-state error compact" *ngIf="profileErrorMessage">{{ profileErrorMessage }}</div>
+              <div class="info-state success compact" *ngIf="profileSuccessMessage">{{ profileSuccessMessage }}</div>
+
+              <div class="client-edit-actions">
+                <ion-button class="workspace-btn" (click)="saveProfile()">
+                  <ion-icon slot="start" name="save-outline"></ion-icon>
+                  {{ isSavingProfile ? 'Enregistrement...' : 'Enregistrer mes informations' }}
+                </ion-button>
               </div>
             </div>
           </ion-card-content>
@@ -96,14 +203,26 @@
       <div *ngIf="selectedTab === 'offers'">
         <ion-card class="section-card">
           <ion-card-header>
-            <ion-card-title>Dernieres offres publiees</ion-card-title>
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">Demandes publiees</span>
+                <ion-card-title>Dernieres offres publiees</ion-card-title>
+              </div>
+              <p>Modifie ou supprime tes offres directement depuis cette liste.</p>
+            </div>
           </ion-card-header>
           <ion-card-content>
             <div class="activity-list" *ngIf="currentClient.recentOffers.length; else emptyOffers">
               <div class="activity-item clickable offer-item" *ngFor="let offer of currentClient.recentOffers" (click)="openOfferProject(offer.id)">
                 <div class="activity-main">
+                  <div class="activity-status-row">
+                    <span class="status-pill" [class.closed]="offer.status === 'closed'" [class.draft]="offer.status === 'draft'">
+                      {{ getOfferStatusLabel(offer.status) }}
+                    </span>
+                    <span class="activity-date mobile-date">{{ offer.createdAt ? (offer.createdAt | date:'dd/MM/yyyy') : '' }}</span>
+                  </div>
                   <div class="activity-title">{{ offer.title }}</div>
-                  <div class="activity-meta">{{ getOfferStatusLabel(offer.status) }} - {{ offer.budget }} TND</div>
+                  <div class="activity-meta">{{ offer.budget }} TND</div>
                 </div>
                 <div class="activity-side">
                   <div class="activity-date">{{ offer.createdAt ? (offer.createdAt | date:'dd/MM/yyyy') : '' }}</div>
@@ -128,12 +247,18 @@
       <div *ngIf="selectedTab === 'purchases'">
         <ion-card class="section-card">
           <ion-card-header>
-            <ion-card-title>Achats recents</ion-card-title>
+            <div class="section-head">
+              <div>
+                <span class="section-kicker">Commandes</span>
+                <ion-card-title>Achats recents</ion-card-title>
+              </div>
+              <p>Retrouve ici les derniers produits que tu as achetes.</p>
+            </div>
           </ion-card-header>
           <ion-card-content>
             <div class="activity-list" *ngIf="currentClient.recentPurchases.length; else emptyPurchases">
               <div class="activity-item" *ngFor="let purchase of currentClient.recentPurchases">
-                <div>
+                <div class="activity-main">
                   <div class="activity-title">{{ purchase.productTitle || 'Produit' }}</div>
                   <div class="activity-meta">{{ purchase.amount }} TND</div>
                 </div>
@@ -191,7 +316,6 @@
     <div class="profile-modal-topbar">
       <div class="profile-modal-header">
         <h3>Supprimer cette offre ?</h3>
-
       </div>
       <button type="button" class="profile-modal-close" (click)="closeDeleteOfferModal()" aria-label="Fermer">
         <ion-icon name="close-outline"></ion-icon>
