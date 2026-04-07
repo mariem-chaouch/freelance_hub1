@@ -163,6 +163,15 @@ export class HomePage {
     void this.router.navigate(['/freelancer-profile', freelancerId]);
   }
 
+  getFreelancerInitials(fullName: string): string {
+    return fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'FR';
+  }
+
   closeOfferDetails(): void {
     this.selectedOffer = null;
     this.selectedOfferProposals = [];

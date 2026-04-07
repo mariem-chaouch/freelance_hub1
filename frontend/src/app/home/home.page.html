@@ -124,7 +124,14 @@
           <ion-card-content>
             <div class="freelancer-card-top">
               <div class="freelancer-identity">
-                <img [src]="freelancer.avatarUrl" [alt]="freelancer.fullName" loading="lazy">
+                <ng-container *ngIf="freelancer.avatarUrl; else freelancerCardInitials">
+                  <img [src]="freelancer.avatarUrl" [alt]="freelancer.fullName" loading="lazy">
+                </ng-container>
+                <ng-template #freelancerCardInitials>
+                  <div class="freelancer-avatar-fallback">
+                    {{ getFreelancerInitials(freelancer.fullName) }}
+                  </div>
+                </ng-template>
                 <div class="freelancer-copy">
                   <span class="freelancer-rank">{{ index === 0 ? 'Top freelance' : 'Freelancer recommande' }}</span>
                   <h3>{{ freelancer.fullName }}</h3>

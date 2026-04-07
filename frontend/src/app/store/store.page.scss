@@ -585,6 +585,29 @@ ion-header {
   height: 42px;
 }
 
+.seller-avatar-fallback {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.2), transparent 34%),
+    linear-gradient(180deg, #465f88 0%, #344b73 100%);
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 24px rgba(41, 58, 92, 0.18);
+}
+
+.seller-avatar-fallback.large {
+  width: 42px;
+  height: 42px;
+}
+
 .product-modal-actions {
   display: flex;
   align-items: center;

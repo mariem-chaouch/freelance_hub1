@@ -306,6 +306,15 @@ export class GigsPage implements OnInit {
     void this.router.navigate(['/freelancer-profile', freelancerId]);
   }
 
+  getSellerInitials(fullName: string): string {
+    return fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'FR';
+  }
+
   getCategoryIcon(category: string): string {
     const icons: Record<string, string> = {
       'Developpement Web': 'globe-outline',
@@ -352,7 +361,7 @@ export class GigsPage implements OnInit {
       reviewsCount: Number(gig.reviewsCount) || 0,
       sellerId: gig.sellerId,
       sellerName: gig.sellerName || 'Freelancer inconnu',
-      sellerAvatar: gig.sellerAvatar || `https://i.pravatar.cc/150?u=seller-${gig.sellerId || gig.id}`,
+      sellerAvatar: gig.sellerAvatar || '',
       image: gig.image || `https://picsum.photos/seed/gig-${gig.id}/640/480`,
       isNew: !!gig.isNew,
       isPopular: !!gig.isPopular,

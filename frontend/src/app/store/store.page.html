@@ -228,9 +228,16 @@
           <div class="modal-info-card freelancer-card">
             <span class="modal-info-label">Freelance</span>
             <div class="modal-seller">
-              <ion-avatar class="seller-avatar large">
-                <img [src]="selectedProduct.sellerAvatar" [alt]="selectedProduct.sellerName">
-              </ion-avatar>
+              <ng-container *ngIf="selectedProduct.sellerAvatar; else productSellerInitials">
+                <ion-avatar class="seller-avatar large">
+                  <img [src]="selectedProduct.sellerAvatar" [alt]="selectedProduct.sellerName">
+                </ion-avatar>
+              </ng-container>
+              <ng-template #productSellerInitials>
+                <div class="seller-avatar-fallback large">
+                  {{ getSellerInitials(selectedProduct.sellerName) }}
+                </div>
+              </ng-template>
               <button
                 type="button"
                 class="seller-profile-link"

@@ -127,7 +127,7 @@ export class StorePage implements OnInit {
       purchasesCount: Number(product.purchasesCount) || 0,
       sellerId: product.sellerId,
       sellerName: product.sellerName || 'Freelancer inconnu',
-      sellerAvatar: product.sellerAvatar || `https://i.pravatar.cc/150?u=seller-${product.sellerId || product.id}`,
+      sellerAvatar: product.sellerAvatar || '',
       image: product.image || `https://picsum.photos/seed/product-${product.id}/640/480`,
       isNew: !!product.isNew,
       isPopular: !!product.isPopular,
@@ -355,6 +355,15 @@ export class StorePage implements OnInit {
     }
 
     void this.router.navigate(['/freelancer-profile', freelancerId]);
+  }
+
+  getSellerInitials(fullName: string): string {
+    return fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'FR';
   }
 
   closeProductDetails(): void {
