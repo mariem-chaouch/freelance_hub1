@@ -2,7 +2,9 @@
   <ion-toolbar>
     <div class="header-container">
       <div class="logo-section" routerLink="/" style="cursor: pointer;">
-        <ion-title class="app-title">FreelanceHub</ion-title>
+        <ion-title class="app-title">
+          <span class="app-title-flow">Flow</span><span class="app-title-lancer">Lancer</span>
+        </ion-title>
       </div>
 
       <div class="actions-section">
@@ -24,39 +26,13 @@
         <div class="hero-text-col">
           <div class="hero-text">
             <h1 class="hero-title">
-              Bienvenue sur<br>
-              <span class="highlight">_FreelanceHub</span>
+              Bienvenue sur <br>
+              <span class="highlight brand-word">FlowLancer</span>
             </h1>
-            <p class="hero-subtitle">
-              Une plateforme simple pour decouvrir les services disponibles, comprendre le fonctionnement global
-              et rejoindre rapidement l'application en tant que client ou freelance.
-            </p>
-          </div>
-
-          <div class="stats-strip">
-            <div class="stat-circle-item" *ngFor="let stat of quickStats">
-              <div class="stat-circle">
-                <span class="stat-number">{{ stat.value }}</span>
-              </div>
-              <span class="stat-label">{{ stat.label }}</span>
-            </div>
           </div>
         </div>
 
-        <div class="hero-image-col-centered">
-          <div class="hero-single-avatar">
-            <img
-              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80"
-              alt="Freelance collaboration"
-              loading="lazy">
-            <div class="avatar-overlay">
-              <div class="overlay-content">
-                <ion-icon name="rocket-outline"></ion-icon>
-                <span>Demarrez en quelques minutes</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        
       </div>
     </div>
   </div>
@@ -64,7 +40,7 @@
   <section class="categories-section">
     <div class="section-header">
       <div>
-        <h2>Categories de <span class="highlight">projets</span></h2>
+        <h2>Categories <span class="highlight">disponibles</span></h2>
       </div>
     </div>
 
@@ -132,7 +108,7 @@
         </div>
         <div class="info-card-content" *ngIf="expandedBox === 'services'">
           <p class="service-description">
-            FreelanceHub propose une gamme complete de services pour connecter les talents freelances avec les entreprises et particuliers.
+            FlowLancer propose une gamme complete de services pour connecter les talents freelances avec les entreprises et particuliers.
             Notre plateforme facilite la mise en relation, la gestion de projets et le suivi des collaborations.
           </p>
           <div class="service-highlights">

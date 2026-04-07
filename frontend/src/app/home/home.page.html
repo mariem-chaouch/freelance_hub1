@@ -9,47 +9,31 @@
         <div class="hero-row">
           <div class="hero-text-col">
             <div class="hero-text">
-              <div class="hero-eyebrow">
-                <span class="hero-eyebrow-dot"></span>
-                Marketplace freelance moderne
-              </div>
               <h1 class="hero-title">
-                Tout votre freelance en
-                <span class="highlight">un seul endroit</span>
+                Freelance without 
+                <span class="highlight">the Friction</span>
               </h1>
-              <div class="hero-subtitle-shell">
-                <p class="hero-subtitle">
-                  Parcourez les categories, decouvrez les offres et gerez vos collaborations avec une experience plus claire, plus rapide et plus elegante.
-                </p>
 
-                <div class="hero-points">
-                  <span>
-                    <ion-icon name="sparkles-outline"></ion-icon>
-                    Donnees dynamiques
-                  </span>
-                  <span>
-                    <ion-icon name="shield-checkmark-outline"></ion-icon>
-                    Profils verifies
-                  </span>
+              <div class="hero-simple-stats">
+                <div class="hero-simple-stat">
+                  <strong>{{ homeStats.freelancers }}</strong>
+                  <span>Freelancers</span>
+                </div>
+                <div class="hero-simple-stat">
+                  <strong>{{ homeStats.clients }}</strong>
+                  <span>Clients</span>
+                </div>
+                <div class="hero-simple-stat">
+                  <strong>{{ homeStats.services }}</strong>
+                  <span>Services</span>
+                </div>
+                <div class="hero-simple-stat">
+                  <strong>{{ homeStats.products }}</strong>
+                  <span>Produits</span>
                 </div>
               </div>
             </div>
-
-            <div class="stats-banner-centered">
-              <div class="stat-item">
-                <span class="stat-number">{{ getHeroMetricValue('categories') }}</span>
-                <span class="stat-label">{{ getHeroMetricLabel('categories') }}</span>
-                <span class="stat-caption">Expertises disponibles</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-number">{{ getHeroMetricValue('offers') }}</span>
-                <span class="stat-label">{{ getHeroMetricLabel('offers') }}</span>
-                <span class="stat-caption">Opportunites actives</span>
-              </div>
-            </div>
           </div>
-
-
         </div>
       </div>
     </div>
@@ -62,6 +46,33 @@
     <ng-template #emptyCategories>
       <div class="empty-section" *ngIf="!isLoading">Aucune categorie disponible pour le moment.</div>
     </ng-template>
+
+    <section class="categories-section">
+      <div class="section-header">
+        <div>
+          <h2>Categories <span class="highlight">disponibles</span></h2>
+        </div>
+      </div>
+
+      <div class="horizontal-scroll" *ngIf="categories.length > 0; else emptyCategories">
+        <div class="scroll-item" *ngFor="let category of categories">
+          <ion-card class="category-card clickable" routerLink="/gigs">
+            <div class="category-icon-wrapper">
+              <div class="category-icon">
+                <ion-icon [name]="getCategoryIcon(category.name)"></ion-icon>
+              </div>
+            </div>
+            <ion-card-header>
+              <ion-card-title>{{ category.name }}</ion-card-title>
+              <ion-card-subtitle>{{ category.count }} service{{ category.count > 1 ? 's' : '' }}</ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <p class="category-description">{{ category.description }}</p>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </div>
+    </section>
 
     <section class="offers-section">
       <div class="section-header">
@@ -109,9 +120,6 @@
       <div class="section-header">
         <div>
           <h2>Freelancers <span class="highlight">en vedette</span></h2>
-          <p class="section-lead">
-            Classement dynamique selon les projets publies et les retours clients disponibles en base de donnees.
-          </p>
         </div>
       </div>
 

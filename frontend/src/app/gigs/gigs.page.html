@@ -17,11 +17,9 @@
         (ionChange)="onScopeChange($event)"
       >
         <ion-segment-button value="all">
-          <ion-icon name="apps-outline"></ion-icon>
           <ion-label>Tous les services</ion-label>
         </ion-segment-button>
         <ion-segment-button value="mine">
-          <ion-icon name="briefcase-outline"></ion-icon>
           <ion-label>Mes services</ion-label>
         </ion-segment-button>
       </ion-segment>
@@ -110,16 +108,16 @@
                 <span>Tous les prix</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('0-20')">
-                <span>Moins de 20 EUR</span>
+                <span>Moins de 20 TND</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('20-50')">
-                <span>20 EUR - 50 EUR</span>
+                <span>20 TND - 50 TND</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('50-100')">
-                <span>50 EUR - 100 EUR</span>
+                <span>50 TND - 100 TND</span>
               </div>
               <div class="dropdown-option" (click)="selectPriceRange('100+')">
-                <span>100 EUR et plus</span>
+                <span>100 TND et plus</span>
               </div>
             </div>
           </div>

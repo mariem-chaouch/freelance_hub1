@@ -6,6 +6,7 @@ import {
   HomeCategoryDto,
   HomeFeaturedFreelancerDto,
   HomeOfferDto,
+  HomeStatsDto,
   HomeDataService,
 } from '../services/home-data.service';
 import { OfferDto, OfferProposalDto, OffersService } from '../services/offers.service';
@@ -69,6 +70,12 @@ export class HomePage {
   categories: HomeCategoryDto[] = [];
   offers: OfferDto[] = [];
   featuredFreelancers: HomeFeaturedFreelancerDto[] = [];
+  homeStats: HomeStatsDto = {
+    freelancers: 0,
+    clients: 0,
+    services: 0,
+    products: 0,
+  };
 
   constructor(
     private auth: AuthService,
@@ -414,7 +421,7 @@ export class HomePage {
           homeDataFailed = true;
           console.error('Failed to load discovery data:', error);
           return of({
-            stats: { freelancers: 0, clients: 0, products: 0 },
+            stats: { freelancers: 0, clients: 0, services: 0, products: 0 },
             categories: [],
             offers: [],
             proposals: [],
@@ -433,9 +440,10 @@ export class HomePage {
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ homeData, offersData }) => {
-          const { categories, featuredFreelancers } = homeData;
+          const { stats, categories, featuredFreelancers } = homeData;
           const fallbackOffers = this.isClient ? [] : (homeData.offers || []).map((offer) => this.mapHomeOfferToOffer(offer));
 
+          this.homeStats = stats;
           this.categories = categories;
           this.offers = offersData.offers.length > 0 ? offersData.offers : fallbackOffers;
           this.featuredFreelancers = featuredFreelancers || [];
@@ -444,6 +452,12 @@ export class HomePage {
         },
         error: (error) => {
           console.error('Failed to load home data:', error);
+          this.homeStats = {
+            freelancers: 0,
+            clients: 0,
+            services: 0,
+            products: 0,
+          };
           this.categories = [];
           this.offers = [];
           this.featuredFreelancers = [];

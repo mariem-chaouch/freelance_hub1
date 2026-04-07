@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap');
+
 :host {
   display: block;
 }
@@ -30,12 +32,30 @@ ion-header {
   padding: 0;
 
   .app-title {
-    font-weight: 700;
-    font-size: 20px;
-    color: #4a7db5;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-family: 'Syne', 'Segoe UI', sans-serif;
+    font-weight: 800;
+    font-size: 23px;
     padding: 0;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.08em;
     margin: 0;
+    text-transform: none;
+    line-height: 1;
+  }
+
+  .app-title-flow {
+    color: #1e3958;
+    text-shadow: 0 10px 22px rgba(47, 84, 122, 0.12);
+  }
+
+  .app-title-lancer {
+    background: linear-gradient(135deg, #7fd4ff 0%, #4a7db5 45%, #244f79 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 10px 18px rgba(90, 158, 214, 0.18));
   }
 }
 
@@ -83,6 +103,6 @@ ion-header {
   }
 
   .logo-section .app-title {
-    font-size: 18px;
+    font-size: 20px;
   }
 }
