@@ -183,46 +183,41 @@ ion-header {
   width: auto;
   max-width: 100%;
   margin-bottom: 16px;
-  padding: 5px;
+  padding: 4px;
   border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 249, 253, 0.96) 100%);
-  border: 1px solid rgba(90, 158, 214, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 8px 20px rgba(18, 38, 63, 0.05);
+  background: #fbfdff;
+  border: 1px solid rgba(90, 158, 214, 0.14);
+  box-shadow: 0 6px 18px rgba(18, 38, 63, 0.04);
 
   ion-segment-button {
-    --border-radius: 12px;
-    --color: #607180;
-    --color-checked: #ffffff;
+    --border-radius: 14px;
+    --color: #6f8090;
+    --color-checked: #35679c;
     --indicator-color: transparent;
-    min-height: 36px;
-    min-width: 156px;
-    font-size: 13px;
+    min-height: 32px;
+    min-width: 142px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     text-transform: none;
   }
 
   ion-segment-button::part(native) {
-    gap: 8px;
-    padding: 0 14px;
+    gap: 6px;
+    padding: 0 12px;
   }
 
   ion-segment-button.segment-button-checked {
-    background: linear-gradient(145deg, var(--primary-blue), var(--primary-medium));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 10px 20px rgba(74, 125, 181, 0.2);
+    background: rgba(90, 158, 214, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(90, 158, 214, 0.08);
   }
 
   ion-segment-button:not(.segment-button-checked) {
-    opacity: 0.96;
+    opacity: 1;
   }
 
   ion-icon {
-    font-size: 16px;
+    font-size: 14px;
   }
 }
 
@@ -1067,6 +1062,15 @@ ion-header {
 
   .filters-copy h2 {
     font-size: 20px;
+  }
+
+  .service-scope-segment {
+    width: 100%;
+  }
+
+  .service-scope-segment ion-segment-button {
+    min-width: 0;
+    flex: 1 1 0;
   }
 
   .filters-dropdown {

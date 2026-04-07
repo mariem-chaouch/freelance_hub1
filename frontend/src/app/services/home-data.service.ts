@@ -13,6 +13,7 @@ export interface HomeCategoryDto {
 export interface HomeStatsDto {
   freelancers: number;
   clients: number;
+  services: number;
   products: number;
 }
 

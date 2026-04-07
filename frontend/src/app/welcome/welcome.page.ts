@@ -14,6 +14,7 @@ export class WelcomePage {
   stats: HomeStatsDto = {
     freelancers: 0,
     clients: 0,
+    services: 0,
     products: 0,
   };
   isLoadingCategories = false;
@@ -73,6 +74,12 @@ export class WelcomePage {
         detail: 'Produits disponibles dans la base',
         icon: 'bag-handle-outline',
       },
+      {
+        value: `${this.stats.services}`,
+        label: 'services',
+        detail: 'Services presents dans la base',
+        icon: 'briefcase-outline',
+      },
     ];
   }
 
@@ -105,6 +112,7 @@ export class WelcomePage {
           this.stats = {
             freelancers: stats?.freelancers ?? 0,
             clients: stats?.clients ?? 0,
+            services: stats?.services ?? 0,
             products: stats?.products ?? 0,
           };
           this.categories = categories.map((category) => this.mapCategory(category));
@@ -114,6 +122,7 @@ export class WelcomePage {
           this.stats = {
             freelancers: 0,
             clients: 0,
+            services: 0,
             products: 0,
           };
           this.categories = [];
