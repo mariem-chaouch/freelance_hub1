@@ -3,6 +3,11 @@
 <ion-content class="ion-padding client-profile-page">
   <div class="client-profile-shell" [class.blurred]="isOfferEditModalOpen || isDeleteOfferModalOpen">
     <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="app-loading-overlay" *ngIf="isLoading && !client">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
 
     <ng-container *ngIf="!isLoading && client as currentClient">
       <ion-card class="profile-card">

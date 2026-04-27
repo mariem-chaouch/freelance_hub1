@@ -9,6 +9,11 @@
       </div>
 
       <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="app-loading-overlay" *ngIf="isLoading && filteredConversations.length === 0 && !errorMessage">
+        <div class="app-loading-overlay__card">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+      </div>
       <div class="info-state empty" *ngIf="!isLoading && !errorMessage && filteredConversations.length === 0">
         Aucune conversation trouvee.
       </div>

@@ -2,6 +2,12 @@
 
 <ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
   <div class="services-page-shell" [class.blurred]="selectedService">
+    <div class="app-loading-overlay" *ngIf="isFetchingServices && !displayedServices.length && !loadError">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
+
     <div class="filters-section">
       <div class="filters-header">
         <div class="filters-copy">
@@ -224,7 +230,8 @@
 
     <div class="load-more" *ngIf="!loadError && hasMoreServices">
       <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoadingMore">
-        <span>Voir plus de services</span>
+        <ion-spinner *ngIf="isLoadingMore" name="crescent"></ion-spinner>
+        <span>{{ isLoadingMore ? 'Chargement...' : 'Voir plus de services' }}</span>
       </ion-button>
     </div>
   </div>

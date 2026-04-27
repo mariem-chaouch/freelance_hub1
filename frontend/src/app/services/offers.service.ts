@@ -50,6 +50,7 @@ interface ProposalResponse {
 interface AcceptProposalResponse {
   offer: OfferDto;
   proposal: OfferProposalDto;
+  proposals: OfferProposalDto[];
   conversationId: string;
 }
 

@@ -9,6 +9,11 @@
 
 <ion-content class="ion-padding client-offers-page">
   <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="app-loading-overlay" *ngIf="isLoading && !offers.length">
+    <div class="app-loading-overlay__card">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  </div>
 
   <section class="hero-card">
     <div>
@@ -37,6 +42,11 @@
       </ion-card>
 
       <div class="workspace-panel" *ngIf="selectedOfferId === offer.id">
+        <div class="app-loading-overlay" *ngIf="loadingOfferId === offer.id">
+          <div class="app-loading-overlay__card">
+            <ion-spinner name="crescent"></ion-spinner>
+          </div>
+        </div>
         <div class="workspace-grid" *ngIf="selectedOffer">
           <ion-card class="section-card">
             <ion-card-header>

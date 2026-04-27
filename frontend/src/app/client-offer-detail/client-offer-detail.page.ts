@@ -70,8 +70,16 @@ export class ClientOfferDetailPage {
       .acceptProposal(this.offer.id, proposal.id)
       .pipe(finalize(() => (this.isAccepting = '')))
       .subscribe({
-        next: ({ conversationId }) => {
-          this.loadWorkspace();
+        next: ({ offer, proposals, conversationId }) => {
+          this.offer = offer;
+          this.proposals = proposals;
+          this.form = {
+            title: offer.title,
+            description: offer.description,
+            budget: offer.budget,
+            deadline: offer.deadline ? offer.deadline.slice(0, 10) : '',
+            status: offer.status,
+          };
           void this.router.navigate(['/messages', conversationId]);
         },
         error: (error: any) => {

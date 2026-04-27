@@ -1,7 +1,11 @@
 <app-auth-shell-header></app-auth-shell-header>
 
 <ion-content class="checkout-page ion-padding">
-  <div class="info-state" *ngIf="isLoading">Chargement du produit...</div>
+  <div class="app-loading-overlay" *ngIf="isLoading">
+    <div class="app-loading-overlay__card">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  </div>
   <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
 
   <ng-container *ngIf="!isLoading && product as currentProduct">

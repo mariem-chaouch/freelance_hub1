@@ -8,7 +8,7 @@ core_bp = Blueprint("core", __name__)
 
 @core_bp.get("/")
 def home():
-    return jsonify(message="FreelanceHub auth API is running"), 200
+    return jsonify(message="FlowLancer auth API is running"), 200
 
 
 @core_bp.get("/health")

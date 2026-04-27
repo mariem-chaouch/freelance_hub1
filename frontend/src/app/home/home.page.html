@@ -2,6 +2,12 @@
 
 <ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
   <div class="home-page-shell" [class.blurred]="isOfferModalOpen">
+    <div class="app-loading-overlay" *ngIf="isLoading && !categories.length && !offers.length && !featuredFreelancers.length">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
+
     <div class="hero-section" [class.hero-scrolled]="isScrolled">
       <div class="hero-glow hero-glow-left"></div>
       <div class="hero-glow hero-glow-right"></div>
@@ -256,6 +262,11 @@
     </button>
 
     <div class="offer-detail-state error" *ngIf="offerModalErrorMessage">{{ offerModalErrorMessage }}</div>
+    <div class="app-loading-overlay" *ngIf="isOfferModalLoading">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
 
     <ng-container *ngIf="selectedOffer as currentOffer">
       <div class="offer-detail-grid" *ngIf="canManageSelectedOffer; else offerPublicView">

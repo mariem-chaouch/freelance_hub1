@@ -48,6 +48,11 @@
       {{ categoryErrorMessage }}
       <ion-button fill="clear" size="small" (click)="retryLoadCategories()">Reessayer</ion-button>
     </div>
+    <div class="app-loading-overlay" *ngIf="isLoadingCategories && categories.length === 0 && !categoryErrorMessage">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
 
     <div class="categories-scroll" *ngIf="categories.length > 0; else emptyCategories">
       <div class="category-slide" *ngFor="let category of categories">

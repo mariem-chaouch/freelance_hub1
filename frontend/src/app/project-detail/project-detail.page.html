@@ -9,6 +9,11 @@
 
 <ion-content class="ion-padding project-detail-page">
   <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="app-loading-overlay" *ngIf="isLoading && !project">
+    <div class="app-loading-overlay__card">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  </div>
 
   <ng-container *ngIf="project as currentProject">
     <section class="hero-card">

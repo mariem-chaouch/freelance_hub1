@@ -272,11 +272,12 @@ export class HomePage {
       .acceptProposal(offerId, proposal.id)
       .pipe(finalize(() => (this.isAcceptingProposal = '')))
       .subscribe({
-        next: ({ offer, conversationId }) => {
+        next: ({ offer, proposals, conversationId }) => {
           this.selectedOffer = offer;
+          this.selectedOfferProposals = proposals;
+          this.syncOfferEditForm(offer);
           this.refreshOfferInList(offer);
           this.loadHomeData();
-          this.loadSelectedOfferWorkspace();
           void this.router.navigate(['/messages', conversationId]);
         },
         error: (error: any) => {

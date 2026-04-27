@@ -303,14 +303,36 @@ def accept_proposal(offer_id: str, proposal_id: str):
         return jsonify(message="Proposal not found"), 404
     if str(offer.client_id.id) != str(current_user.id):
         return jsonify(message="Offer not found"), 404
+    if offer.status == "closed" and proposal.status != "acceptee":
+        return jsonify(message="This offer is already closed"), 400
 
-    Proposal.objects(offer_id=offer, id__ne=proposal.id).update(set__status="refusee")
+    accepted_proposal = Proposal.objects(offer_id=offer, status="acceptee").first()
+    if accepted_proposal and str(accepted_proposal.id) != str(proposal.id):
+        return jsonify(message="A proposal has already been accepted for this offer"), 400
+
+    now = datetime.utcnow()
+    other_proposals = Proposal.objects(offer_id=offer, id__ne=proposal.id)
+    for other_proposal in other_proposals:
+        if other_proposal.status == "acceptee":
+            continue
+        if other_proposal.status != "refusee":
+            create_notification(
+                other_proposal.freelancer_id,
+                "proposal_rejected",
+                "Proposition refusee",
+                f"Votre proposition pour l'offre '{offer.title}' n'a pas ete retenue.",
+                "/home",
+            )
+        other_proposal.status = "refusee"
+        other_proposal.updatedAt = now
+        other_proposal.save()
+
     proposal.status = "acceptee"
-    proposal.updatedAt = datetime.utcnow()
+    proposal.updatedAt = now
     proposal.save()
 
     offer.status = "closed"
-    offer.updatedAt = datetime.utcnow()
+    offer.updatedAt = now
     offer.save()
 
     conversation = Conversation.objects(offer_id=offer, proposal_id=proposal).first()
@@ -336,6 +358,7 @@ def accept_proposal(offer_id: str, proposal_id: str):
     return jsonify(
         offer=_serialize_offer(offer),
         proposal=_serialize_proposal(proposal),
+        proposals=[_serialize_proposal(item) for item in Proposal.objects(offer_id=offer).order_by("-createdAt")],
         conversationId=str(conversation.id),
     ), 200
 

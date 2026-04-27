@@ -133,3 +133,33 @@ ion-popover.notifications-popover::part(backdrop) {
     border-radius: 26px;
   }
 }
+
+.app-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(240, 246, 252, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.app-loading-overlay__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.app-loading-overlay ion-spinner {
+  width: 42px;
+  height: 42px;
+  color: #4a7db5;
+}

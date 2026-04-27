@@ -102,9 +102,10 @@ def home_data():
     )
 
     stats = {
-        "freelancers": len(featured_freelancers),
-        "clients": User.objects(role="client", status="active").count(),
-        "products": Product.objects(status="approved").count(),
+        "freelancers": User.objects(role="freelancer").count(),
+        "clients": User.objects(role="client").count(),
+        "services": Gig.objects.count(),
+        "products": Product.objects.count(),
     }
 
     return jsonify(
