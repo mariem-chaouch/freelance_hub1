@@ -1,0 +1,13 @@
+node_modules
+dist
+.angular
+.vscode
+.browserslistrc
+.editorconfig
+.eslintrc.json
+.gitignore
+karma.conf.js
+tsconfig.spec.json
+src/test.ts
+src/**/*.spec.ts
+
