@@ -1,0 +1,112 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/client-offers"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestion de l offre</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding workspace-page">
+  <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="app-loading-overlay" *ngIf="isLoading && !offer">
+    <div class="app-loading-overlay__card">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  </div>
+
+  <ng-container *ngIf="offer as currentOffer">
+    <section class="hero-card">
+      <div>
+        <div class="kicker">Pilotage client</div>
+        <h1>{{ currentOffer.title }}</h1>
+        <p>{{ currentOffer.description }}</p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-item">
+          <span>Budget</span>
+          <strong>{{ currentOffer.budget | number:'1.0-0' }} TND</strong>
+        </div>
+        <div class="meta-item">
+          <span>Propositions</span>
+          <strong>{{ proposals.length }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Modifier l offre</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="form-grid">
+            <ion-input [(ngModel)]="form.title" label="Titre" labelPlacement="stacked" fill="outline"></ion-input>
+            <ion-input [(ngModel)]="form.budget" type="number" label="Budget" labelPlacement="stacked" fill="outline"></ion-input>
+            <ion-input [(ngModel)]="form.deadline" type="date" label="Deadline" labelPlacement="stacked" fill="outline"></ion-input>
+            <ion-select [(ngModel)]="form.status" label="Statut" labelPlacement="stacked" interface="popover" fill="outline">
+              <ion-select-option value="open">Ouverte</ion-select-option>
+              <ion-select-option value="closed">Fermee</ion-select-option>
+              <ion-select-option value="draft">Brouillon</ion-select-option>
+            </ion-select>
+            <ion-textarea
+              [(ngModel)]="form.description"
+              label="Description"
+              labelPlacement="stacked"
+              fill="outline"
+              autoGrow="true"
+              class="full-width"
+            ></ion-textarea>
+            <ion-button class="save-btn" (click)="saveOffer()">
+              {{ isSaving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="section-card">
+        <ion-card-header>
+          <ion-card-title>Propositions recues</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="proposal-list" *ngIf="proposals.length; else emptyProposals">
+            <div class="proposal-card" *ngFor="let proposal of proposals">
+              <div class="proposal-top">
+                <button type="button" class="freelancer-link" (click)="openFreelancerProfile(proposal.freelancerId)">
+                  {{ proposal.freelancerName }}
+                </button>
+                <span class="proposal-status">{{ proposal.status }}</span>
+              </div>
+              <div class="proposal-amount">{{ proposal.amount | number:'1.0-0' }} TND</div>
+              <p>{{ proposal.message }}</p>
+              <div class="proposal-actions">
+                <span *ngIf="proposal.createdAt">{{ proposal.createdAt | date:'dd/MM/yyyy' }}</span>
+                <div class="proposal-buttons">
+                  <ion-button
+                    size="small"
+                    class="reject-btn"
+                    [disabled]="proposal.status === 'acceptee' || proposal.status === 'refusee' || !!offer.acceptedProposalId"
+                    (click)="rejectProposal(proposal)"
+                  >
+                    {{ isRejecting === proposal.id ? 'Refus...' : (proposal.status === 'refusee' ? 'Refusee' : 'Refuser') }}
+                  </ion-button>
+                  <ion-button
+                    size="small"
+                    class="accept-btn"
+                    [disabled]="proposal.status === 'acceptee' || proposal.status === 'refusee' || !!offer.acceptedProposalId"
+                    (click)="acceptProposal(proposal)"
+                  >
+                    {{ isAccepting === proposal.id ? 'Validation...' : (proposal.status === 'acceptee' ? 'Acceptee' : 'Accepter') }}
+                  </ion-button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ng-template #emptyProposals>
+            <div class="empty-panel">Aucune proposition pour le moment.</div>
+          </ng-template>
+        </ion-card-content>
+      </ion-card>
+    </section>
+  </ng-container>
+</ion-content>

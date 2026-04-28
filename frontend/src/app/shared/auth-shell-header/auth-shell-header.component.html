@@ -1,0 +1,21 @@
+<ion-header>
+  <ion-toolbar>
+    <div class="header-container">
+      <button type="button" class="logo-section" (click)="navigateHome()" aria-label="Accueil">
+        <ion-title class="app-title">
+          <span class="app-title-flow">Flow</span><span class="app-title-lancer">Lancer</span>
+        </ion-title>
+      </button>
+
+      <div class="actions-section">
+        <ion-button fill="clear" (click)="openNotifications()" class="notification-btn">
+          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+          <ion-badge *ngIf="unreadNotificationsCount > 0" class="notification-badge">{{ unreadNotificationsCount }}</ion-badge>
+        </ion-button>
+        <ion-button fill="clear" (click)="logout()" class="logout-btn">
+          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>

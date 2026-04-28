@@ -1,0 +1,304 @@
+<app-auth-shell-header></app-auth-shell-header>
+
+<ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
+  <div class="store-page-shell" [class.blurred]="selectedProduct">
+    <div class="app-loading-overlay" *ngIf="isFetchingProducts && !displayedProducts.length && !loadError">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-header">
+        <div class="filters-copy">
+          <h2>Explorer les <span class="highlight">produits</span></h2>
+        </div>
+
+        <div class="filter-buttons">
+          <ion-button fill="clear" (click)="toggleFilters()" class="filter-toggle" [class.active]="showFilters">
+            <ion-icon slot="start" name="options-outline"></ion-icon>
+            <span>Filtres</span>
+            <span class="filter-toggle-count" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+            <ion-icon [name]="showFilters ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron"></ion-icon>
+          </ion-button>
+          <ion-button *ngIf="hasActiveFilters" fill="clear" class="filter-reset-btn" (click)="resetFilters()">
+            Reinitialiser
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <ion-searchbar
+          placeholder="Rechercher un produit, un template ou une ressource..."
+          [value]="searchQuery"
+          (ionInput)="onSearch($event)"
+          animated
+          showCancelButton="focus"
+          cancelButtonText="Annuler"
+          class="custom-searchbar">
+        </ion-searchbar>
+      </div>
+
+      <div class="active-filters" *ngIf="hasActiveFilters">
+        <button
+          type="button"
+          class="active-filter-tag"
+          *ngFor="let tag of activeFilterTags"
+          (click)="removeFilter(tag.type)"
+        >
+          <span>{{ tag.label }}</span>
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="filters-dropdown" *ngIf="showFilters">
+        <div class="filter-group">
+          <div class="filter-label-modern">
+            <ion-icon name="grid-outline"></ion-icon>
+            <span>Categorie</span>
+          </div>
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
+            <div class="select-trigger" (click)="toggleCategoryDropdown()">
+              <span class="select-value">{{ selectedCategory || 'Toutes les categories' }}</span>
+              <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showCategoryDropdown"></ion-icon>
+            </div>
+            <div class="select-dropdown" *ngIf="showCategoryDropdown" (click)="$event.stopPropagation()">
+              <div class="dropdown-option" (click)="selectCategory('')">
+                <span>Toutes les categories</span>
+              </div>
+              <div class="dropdown-option" *ngFor="let cat of categories" (click)="selectCategory(cat.name)">
+                <div class="option-icon">
+                  <ion-icon [name]="cat.icon"></ion-icon>
+                </div>
+                <span>{{ cat.name }}</span>
+                <span class="option-count">{{ cat.count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-label-modern">
+            <ion-icon name="cash-outline"></ion-icon>
+            <span>Prix</span>
+          </div>
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
+            <div class="select-trigger" (click)="togglePriceDropdown()">
+              <span class="select-value">{{ getPriceLabel() }}</span>
+              <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showPriceDropdown"></ion-icon>
+            </div>
+            <div class="select-dropdown" *ngIf="showPriceDropdown" (click)="$event.stopPropagation()">
+              <div class="dropdown-option" (click)="selectPriceRange('')">
+                <span>Tous les prix</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('0-20')">
+                <span>Moins de 20 TND</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('20-50')">
+                <span>20 TND - 50 TND</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('50-100')">
+                <span>50 TND - 100 TND</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('100+')">
+                <span>100 TND et plus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-label-modern">
+            <ion-icon name="funnel-outline"></ion-icon>
+            <span>Trier par</span>
+          </div>
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
+            <div class="select-trigger" (click)="toggleSortDropdown()">
+              <span class="select-value">{{ getSortLabel() }}</span>
+              <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showSortDropdown"></ion-icon>
+            </div>
+            <div class="select-dropdown" *ngIf="showSortDropdown" (click)="$event.stopPropagation()">
+              <div class="dropdown-option" (click)="selectSort('recent')">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>Plus recents</span>
+              </div>
+              <div class="dropdown-option" (click)="selectSort('price-asc')">
+                <ion-icon name="arrow-up-outline"></ion-icon>
+                <span>Prix croissant</span>
+              </div>
+              <div class="dropdown-option" (click)="selectSort('price-desc')">
+                <ion-icon name="arrow-down-outline"></ion-icon>
+                <span>Prix decroissant</span>
+              </div>
+              <div class="dropdown-option" (click)="selectSort('popular')">
+                <ion-icon name="trending-up-outline"></ion-icon>
+                <span>Les plus populaires</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-categories">
+        <button
+          *ngFor="let cat of quickCategories"
+          class="category-chip"
+          [class.active]="selectedQuickCategory === cat.id"
+          (click)="selectQuickCategory(cat.id)">
+          <ion-icon [name]="cat.icon"></ion-icon>
+          <span>{{ cat.name }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="loadError">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <h3>Chargement impossible</h3>
+      <p>{{ loadError }}</p>
+      <ion-button fill="clear" (click)="loadProducts()">Reessayer</ion-button>
+    </div>
+
+    <div class="products-grid" *ngIf="!loadError && displayedProducts.length > 0">
+      <div class="product-card" *ngFor="let product of displayedProducts" (click)="openProductDetails(product)">
+        <div class="product-visual">
+          <img [src]="product.image" [alt]="product.title" class="product-image">
+        </div>
+
+        <div class="product-content">
+          <div class="product-card-topline">
+            <button
+              type="button"
+              class="product-favorite-btn"
+              (click)="toggleWishlist(product); $event.stopPropagation()"
+              aria-label="Ajouter aux favoris">
+              <ion-icon [name]="product.isWishlisted ? 'heart' : 'heart-outline'" [class.wishlisted]="product.isWishlisted"></ion-icon>
+            </button>
+          </div>
+
+          <h3 class="product-title">{{ product.title }}</h3>
+          <p class="product-seller">{{ product.sellerName }}</p>
+
+          <div class="product-card-footer">
+            <div class="product-price">
+              <span class="price-unit">A partir de</span>
+              <span class="price-amount">{{ product.price }} TND</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!isFetchingProducts && !loadError && filteredProducts.length === 0">
+      <ion-icon name="search-outline"></ion-icon>
+      <h3>Aucun produit trouve</h3>
+      <p>Essayez de modifier vos filtres ou recherchez autre chose.</p>
+      <ion-button fill="clear" (click)="resetFilters()">Reinitialiser les filtres</ion-button>
+    </div>
+
+    <div class="load-more" *ngIf="!loadError && hasMoreProducts">
+      <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoadingMore">
+        <ion-spinner *ngIf="isLoadingMore" name="crescent"></ion-spinner>
+        <span>{{ isLoadingMore ? 'Chargement...' : 'Voir plus de produits' }}</span>
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="product-modal-layer" *ngIf="selectedProduct" (click)="closeProductDetails()">
+    <div class="product-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="product-modal-close" (click)="closeProductDetails()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+
+      <div class="product-modal-content">
+        <div class="product-modal-topline">
+          <span class="product-modal-category">
+            <ion-icon [name]="getCategoryIcon(selectedProduct.category)"></ion-icon>
+            {{ selectedProduct.category }}
+          </span>
+          <span class="product-modal-price">{{ selectedProduct.price }} TND</span>
+        </div>
+
+        <h2>{{ selectedProduct.title }}</h2>
+        <p class="product-modal-description">{{ selectedProduct.description }}</p>
+
+        <div class="product-modal-tags" *ngIf="selectedProduct.tags.length > 0">
+          <span class="tag" *ngFor="let tag of selectedProduct.tags">{{ tag }}</span>
+        </div>
+
+        <div class="product-modal-infos">
+          <div class="modal-detail-line" *ngIf="selectedProduct.version">
+            <span class="modal-detail-label">Version</span>
+            <div class="modal-inline">
+              <ion-icon name="layers-outline"></ion-icon>
+              <span>{{ selectedProduct.version }}</span>
+            </div>
+          </div>
+
+          <div class="modal-detail-line" *ngIf="selectedProduct.license">
+            <span class="modal-detail-label">Licence</span>
+            <div class="modal-inline">
+              <ion-icon name="document-text-outline"></ion-icon>
+              <span>{{ selectedProduct.license }}</span>
+            </div>
+          </div>
+
+          <div class="modal-detail-line">
+            <span class="modal-detail-label">Popularite</span>
+            <div class="modal-inline">
+              <ion-icon name="download-outline"></ion-icon>
+              <span>{{ selectedProduct.purchasesCount }} achats</span>
+            </div>
+          </div>
+
+          <div class="modal-detail-line">
+            <span class="modal-detail-label">Avis</span>
+            <div class="modal-inline">
+              <ion-icon name="star-outline"></ion-icon>
+              <span>{{ selectedProduct.reviewsCount }} avis</span>
+            </div>
+          </div>
+
+          <div class="modal-info-card freelancer-card">
+            <span class="modal-info-label">Freelance</span>
+            <div class="modal-seller">
+              <ng-container *ngIf="selectedProduct.sellerAvatar; else productSellerInitials">
+                <ion-avatar class="seller-avatar large">
+                  <img [src]="selectedProduct.sellerAvatar" [alt]="selectedProduct.sellerName">
+                </ion-avatar>
+              </ng-container>
+              <ng-template #productSellerInitials>
+                <div class="seller-avatar-fallback large">
+                  {{ getSellerInitials(selectedProduct.sellerName) }}
+                </div>
+              </ng-template>
+              <button
+                type="button"
+                class="seller-profile-link"
+                (click)="openFreelancerProfile(selectedProduct.sellerId, $event)"
+              >
+                {{ selectedProduct.sellerName }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-modal-actions">
+          <button
+            type="button"
+            class="icon-circle-action secondary"
+            (click)="toggleWishlist(selectedProduct)"
+            aria-label="Ajouter aux favoris">
+            <ion-icon [name]="selectedProduct.isWishlisted ? 'heart' : 'heart-outline'" [class.wishlisted]="selectedProduct.isWishlisted"></ion-icon>
+          </button>
+
+          <button type="button" class="product-primary-action" (click)="purchaseProduct(selectedProduct)">
+            <ion-icon name="cart-outline"></ion-icon>
+            <span>Acheter le produit</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>

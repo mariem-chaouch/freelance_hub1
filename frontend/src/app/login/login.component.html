@@ -1,26 +1,47 @@
-﻿<div class="login-page">
-  <ion-card class="login-card">
-    <ion-card-header class="login-card-header">
-      <ion-card-title>Connexion</ion-card-title>
-      <ion-card-subtitle>Connectez-vous à votre compte FreelanceHub</ion-card-subtitle>
-    </ion-card-header>
+<div class="auth-screen">
+  <section class="auth-panel">
+    <ion-card class="auth-card">
+      <ion-card-content class="auth-card-content">
+        <h1 class="auth-title">Connexion</h1>
 
-    <ion-card-content class="login-card-content">
-      <div class="field-group">
-        <label class="field-label" for="email">Email</label>
-        <ion-input  id="email" type="email" placeholder="votre@email.com" fill="outline"></ion-input>
-      </div>
+        <form (ngSubmit)="login()">
+          <div class="field-group">
+            <label class="field-label" for="email">Email</label>
+            <input
+              class="auth-native-input"
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              type="email"
+              placeholder="votre@email.com"
+              autocomplete="email"
+            />
+          </div>
 
-      <div class="field-group">
-        <label class="field-label" for="password">Mot de passe</label>
-        <ion-input  id="password" type="password" placeholder="••••••••" fill="outline"></ion-input>
-      </div>
+          <div class="field-group">
+            <label class="field-label" for="password">Mot de passe</label>
+            <input
+              class="auth-native-input"
+              id="password"
+              name="password"
+              [(ngModel)]="password"
+              type="password"
+              placeholder="********"
+              autocomplete="current-password"
+            />
+          </div>
 
-      <ion-button expand="block" class="submit-btn">Se connecter</ion-button>
+          <ion-text class="auth-error" color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-text>
 
-      <p class="signup-text">
-        Pas encore de compte ? <a href="#" class="signup-link">S'inscrire</a>
-      </p>
-    </ion-card-content>
-  </ion-card>
+          <ion-button expand="block" class="submit-btn" type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Connexion...' : 'Se connecter' }}
+          </ion-button>
+
+          <p class="auth-switch">
+            Pas encore de compte ? <a routerLink="/signin">S'inscrire</a>
+          </p>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </section>
 </div>

@@ -1,0 +1,37 @@
+<app-auth-shell-header></app-auth-shell-header>
+
+<ion-content class="notifications-page">
+  <div class="page-shell">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Centre de notifications</p>
+        <h1>Notifications</h1>
+        <p>Retrouvez ici toutes vos alertes recentes et ouvrez chaque action en un clic.</p>
+      </div>
+      <span class="count-pill">{{ notifications.length }}</span>
+    </div>
+
+    <div class="app-loading-overlay" *ngIf="isLoading && notifications.length === 0">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
+    <div class="info-state error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+
+    <div class="notifications-list" *ngIf="!isLoading && notifications.length > 0">
+      <button type="button" class="notification-card" *ngFor="let item of notifications" (click)="openNotification(item)">
+        <div class="notification-top">
+          <strong>{{ item.title }}</strong>
+          <span *ngIf="item.createdAt">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <p>{{ item.message }}</p>
+      </button>
+    </div>
+
+    <div class="empty-state" *ngIf="!isLoading && !errorMessage && notifications.length === 0">
+      Aucune notification pour le moment.
+    </div>
+  </div>
+</ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>

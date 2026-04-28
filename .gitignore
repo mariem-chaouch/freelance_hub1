@@ -1,5 +1,20 @@
-node_modules
-_pycache__
-*.pyc
+# Python / backend
+__pycache__/
+backend/__pycache__/
+*.py[cod]
 *.pyo
-*.pyd
+
+# Environments
+.env
+backend/.env
+.venv/
+backend/.venv/
+
+# Frontend / Angular / Ionic
+node_modules/
+.angular/
+dist/
+.vscode/
+frontend/proxy.conf.json
+__pycache__/
+*.pyc

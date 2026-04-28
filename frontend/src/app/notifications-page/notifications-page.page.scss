@@ -1,0 +1,125 @@
+:host {
+  --page-bg: linear-gradient(180deg, #f6faff 0%, #ffffff 36%);
+  --text-main: #203449;
+  --text-muted: #5f7488;
+  --accent: #4a8fd8;
+  --border: #e2ebf6;
+}
+
+ion-content.notifications-page {
+  --background: var(--page-bg);
+  --padding-bottom: 90px;
+}
+
+.page-shell {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-head h1 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 2rem;
+}
+
+.page-head p {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.count-pill {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #eaf4ff;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.info-state,
+.empty-state {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #eef5ff;
+  color: var(--text-main);
+  margin-bottom: 16px;
+}
+
+.info-state.error {
+  background: #fff1f2;
+  color: #b42318;
+}
+
+.notifications-list {
+  display: grid;
+  gap: 12px;
+}
+
+.notification-card {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #ffffff;
+  padding: 16px 18px;
+  text-align: left;
+  box-shadow: 0 14px 32px rgba(20, 48, 80, 0.06);
+  cursor: pointer;
+}
+
+.notification-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.notification-top strong {
+  color: var(--text-main);
+  font-size: 0.98rem;
+}
+
+.notification-top span {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.notification-card p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 768px) {
+  .page-head {
+    flex-direction: column;
+  }
+
+  .page-head h1 {
+    font-size: 1.7rem;
+  }
+}

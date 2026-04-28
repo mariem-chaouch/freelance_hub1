@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-
+import { AuthService } from './services/auth.service';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -7,5 +7,9 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  constructor(private auth: AuthService) {}
+
+  async ngOnInit() {
+    await this.auth.init();
+  }
 }

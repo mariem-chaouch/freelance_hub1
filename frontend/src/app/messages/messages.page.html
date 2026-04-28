@@ -1,0 +1,49 @@
+<app-auth-shell-header></app-auth-shell-header>
+
+<ion-content>
+  <div class="messages-page">
+    <section class="messages-panel">
+      <div class="search-bar">
+        <ion-icon name="search-outline"></ion-icon>
+        <input type="text" placeholder="Rechercher une conversation..." [(ngModel)]="query">
+      </div>
+
+      <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="app-loading-overlay" *ngIf="isLoading && filteredConversations.length === 0 && !errorMessage">
+        <div class="app-loading-overlay__card">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+      </div>
+      <div class="info-state empty" *ngIf="!isLoading && !errorMessage && filteredConversations.length === 0">
+        Aucune conversation trouvee.
+      </div>
+
+      <div class="conversation-list" *ngIf="!errorMessage && filteredConversations.length > 0">
+        <button
+          type="button"
+          class="conversation-item"
+          *ngFor="let conversation of filteredConversations"
+          (click)="openConversation(conversation.id)"
+        >
+          <div class="avatar-wrap">
+            <img [src]="getConversationAvatar(conversation)" [alt]="getConversationName(conversation)">
+          </div>
+
+          <div class="conversation-body">
+            <div class="conversation-main-row">
+              <h3>{{ getConversationName(conversation) }}</h3>
+              <span class="time">{{ getConversationTime(conversation) }}</span>
+            </div>
+
+            <div class="conversation-sub-row">
+              <p>{{ getLastMessagePreview(conversation) }}</p>
+              <span class="unread-badge" *ngIf="getUnreadCount(conversation) > 0">{{ getUnreadCount(conversation) }}</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+  </div>
+</ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>

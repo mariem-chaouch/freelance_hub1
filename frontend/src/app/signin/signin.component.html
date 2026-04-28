@@ -1,44 +1,91 @@
-<div class="signin-page">
-  <ion-card class="signin-card">
-    <ion-card-header class="signin-card-header">
-      <ion-card-title>Inscription</ion-card-title>
-      <ion-card-subtitle>Créez votre compte sur FreelanceHub</ion-card-subtitle>
-    </ion-card-header>
+<div class="auth-screen">
+  <section class="auth-panel">
+    <ion-card class="auth-card">
+      <ion-card-content class="auth-card-content">
+        <h1 class="auth-title">S'inscrire</h1>
 
-    <ion-card-content class="signin-card-content">
-      <div class="field-group">
-        <label class="field-label" for="NOM">Nom Complet</label>
-      <ion-input  id="text" type="text" placeholder="Nom et prénom" fill="outline"></ion-input>
-    </div>
-      <div class="field-group">
-          <label class="field-label" for="email">Email</label>
-        <ion-input  id="email" type="email" placeholder="votre@email.com" fill="outline"></ion-input>
-      </div>
+        <form (ngSubmit)="signup()">
+          <div class="avatar-picker">
+            <div class="avatar-preview" *ngIf="avatarPreview; else initialsFallback">
+              <img [src]="avatarPreview" alt="Apercu avatar">
+            </div>
+            <ng-template #initialsFallback>
+              <div class="avatar-preview initials">
+                {{ (fullName.trim().split(' ')[0]?.charAt(0) || '?') + (fullName.trim().split(' ').slice(1).join(' ').charAt(0) || '') }}
+              </div>
+            </ng-template>
 
-      <div class="field-group">
-        <label class="field-label" for="password">Mot de passe</label>
-        <ion-input  id="password" type="password" placeholder="••••••••" fill="outline"></ion-input>
-      </div>
+            <label class="avatar-upload-label" for="avatarInput">
+              Choisir une photo de profil
+            </label>
+            <input id="avatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
+            <p class="avatar-help">Optionnel. Si vous ne choisissez pas d image, vos initiales seront affichees.</p>
+          </div>
 
-      <div class="field-group">
-        <p class="field-label role-title">Je suis un</p>
-        <ion-radio-group value="client" class="role-group">
-          <ion-item lines="none">
-            <ion-radio slot="start" value="client"></ion-radio>
-            <ion-label>Client</ion-label>
-          </ion-item>
-          <ion-item lines="none">
-            <ion-radio slot="start" value="freelancer"></ion-radio>
-            <ion-label>Freelancer</ion-label>
-          </ion-item>
+          <div class="field-group">
+            <label class="field-label" for="fullName">Nom complet</label>
+            <input
+              class="auth-native-input"
+              id="fullName"
+              name="fullName"
+              [(ngModel)]="fullName"
+              type="text"
+              placeholder="Nom et prenom"
+              autocomplete="name"
+            />
+          </div>
 
-        </ion-radio-group>
-      </div>
+          <div class="field-group">
+            <label class="field-label" for="email">Email</label>
+            <input
+              class="auth-native-input"
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              type="email"
+              placeholder="votre@email.com"
+              autocomplete="email"
+            />
+          </div>
 
-      <ion-button expand="block" class="submit-btn">Créer un compte</ion-button>
-      <p class="signup-text">
-        Vous avez déjà un compte ? <a href="#" class="signup-link">Se connecter</a>
-      </p>
-    </ion-card-content>
-  </ion-card>
+          <div class="field-group">
+            <label class="field-label" for="password">Mot de passe</label>
+            <input
+              class="auth-native-input"
+              id="password"
+              name="password"
+              [(ngModel)]="password"
+              type="password"
+              placeholder="********"
+              autocomplete="new-password"
+            />
+          </div>
+
+          <div class="field-group">
+            <p class="field-label">Je suis un</p>
+            <ion-radio-group [(ngModel)]="role" name="role" class="role-grid">
+              <label class="role-inline-option" [class.is-selected]="role === 'client'">
+                <ion-radio value="client"></ion-radio>
+                <span class="role-title">Client</span>
+              </label>
+              <label class="role-inline-option" [class.is-selected]="role === 'freelancer'">
+                <ion-radio value="freelancer"></ion-radio>
+                <span class="role-title">Freelancer</span>
+              </label>
+            </ion-radio-group>
+          </div>
+
+          <ion-text class="auth-error" color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-text>
+
+          <ion-button expand="block" class="submit-btn" type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Creation...' : 'Creer un compte' }}
+          </ion-button>
+
+          <p class="auth-switch">
+            Vous avez deja un compte ? <a routerLink="/login">Se connecter</a>
+          </p>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </section>
 </div>

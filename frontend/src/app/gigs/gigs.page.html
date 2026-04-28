@@ -1,0 +1,365 @@
+<app-auth-shell-header></app-auth-shell-header>
+
+<ion-content [scrollEvents]="true" (ionScroll)="onScroll($event)">
+  <div class="services-page-shell" [class.blurred]="selectedService">
+    <div class="app-loading-overlay" *ngIf="isFetchingServices && !displayedServices.length && !loadError">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-header">
+        <div class="filters-copy">
+          <h2>{{ servicesHeadingPrefix }} <span class="highlight">{{ servicesHeadingHighlight }}</span></h2>
+          <p>{{ servicesDescription }}</p>
+        </div>
+      </div>
+
+      <ion-segment
+        *ngIf="canViewMyServices"
+        class="service-scope-segment"
+        [value]="showOnlyMyServices ? 'mine' : 'all'"
+        (ionChange)="onScopeChange($event)"
+      >
+        <ion-segment-button value="all">
+          <ion-label>Tous les services</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="mine">
+          <ion-label>Mes services</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <div class="filters-toolbar">
+        <div class="filters-status">
+          <span class="results-badge">{{ filteredServices.length || totalServices }} resultat{{ (filteredServices.length || totalServices) > 1 ? 's' : '' }}</span>
+          <span class="scope-badge" *ngIf="showOnlyMyServices">Vue freelancer</span>
+        </div>
+
+        <div class="filter-buttons">
+          <ion-button fill="clear" (click)="toggleFilters()" class="filter-toggle" [class.active]="showFilters">
+            <ion-icon slot="start" name="options-outline"></ion-icon>
+            <span>Filtres</span>
+            <span class="filter-toggle-count" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+            <ion-icon [name]="showFilters ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron"></ion-icon>
+          </ion-button>
+          <ion-button *ngIf="hasActiveFilters" fill="clear" class="filter-reset-btn" (click)="resetFilters()">
+            Reinitialiser
+          </ion-button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <ion-searchbar
+          placeholder="Rechercher un service, une competence ou un freelance..."
+          [value]="searchQuery"
+          (ionInput)="onSearch($event)"
+          animated
+          showCancelButton="focus"
+          cancelButtonText="Annuler"
+          class="custom-searchbar">
+        </ion-searchbar>
+      </div>
+
+      <div class="active-filters" *ngIf="hasActiveFilters">
+        <button
+          type="button"
+          class="active-filter-tag"
+          *ngFor="let tag of activeFilterTags"
+          (click)="removeFilter(tag.type)"
+        >
+          <span>{{ tag.label }}</span>
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="filters-dropdown" *ngIf="showFilters">
+        <div class="filter-group">
+          <div class="filter-label-modern">
+            <ion-icon name="grid-outline"></ion-icon>
+            <span>Categorie</span>
+          </div>
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
+            <div class="select-trigger" (click)="toggleCategoryDropdown()">
+              <span class="select-value">{{ selectedCategory || 'Toutes les categories' }}</span>
+              <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showCategoryDropdown"></ion-icon>
+            </div>
+            <div class="select-dropdown" *ngIf="showCategoryDropdown" (click)="$event.stopPropagation()">
+              <div class="dropdown-option" (click)="selectCategory('')">
+                <span>Toutes les categories</span>
+              </div>
+              <div class="dropdown-option" *ngFor="let cat of categories" (click)="selectCategory(cat.name)">
+                <div class="option-icon">
+                  <ion-icon [name]="cat.icon"></ion-icon>
+                </div>
+                <span>{{ cat.name }}</span>
+                <span class="option-count">{{ cat.count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-label-modern">
+            <ion-icon name="cash-outline"></ion-icon>
+            <span>Prix</span>
+          </div>
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
+            <div class="select-trigger" (click)="togglePriceDropdown()">
+              <span class="select-value">{{ getPriceLabel() }}</span>
+              <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showPriceDropdown"></ion-icon>
+            </div>
+            <div class="select-dropdown" *ngIf="showPriceDropdown" (click)="$event.stopPropagation()">
+              <div class="dropdown-option" (click)="selectPriceRange('')">
+                <span>Tous les prix</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('0-20')">
+                <span>Moins de 20 TND</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('20-50')">
+                <span>20 TND - 50 TND</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('50-100')">
+                <span>50 TND - 100 TND</span>
+              </div>
+              <div class="dropdown-option" (click)="selectPriceRange('100+')">
+                <span>100 TND et plus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-label-modern">
+            <ion-icon name="funnel-outline"></ion-icon>
+            <span>Trier par</span>
+          </div>
+          <div class="custom-select-modern" (click)="$event.stopPropagation()">
+            <div class="select-trigger" (click)="toggleSortDropdown()">
+              <span class="select-value">{{ getSortLabel() }}</span>
+              <ion-icon name="chevron-down-outline" class="select-icon" [class.rotated]="showSortDropdown"></ion-icon>
+            </div>
+            <div class="select-dropdown" *ngIf="showSortDropdown" (click)="$event.stopPropagation()">
+              <div class="dropdown-option" (click)="selectSort('recent')">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>Plus recents</span>
+              </div>
+              <div class="dropdown-option" (click)="selectSort('price-asc')">
+                <ion-icon name="arrow-up-outline"></ion-icon>
+                <span>Prix croissant</span>
+              </div>
+              <div class="dropdown-option" (click)="selectSort('price-desc')">
+                <ion-icon name="arrow-down-outline"></ion-icon>
+                <span>Prix decroissant</span>
+              </div>
+              <div class="dropdown-option" (click)="selectSort('popular')">
+                <ion-icon name="trending-up-outline"></ion-icon>
+                <span>Les plus populaires</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-categories">
+        <button
+          *ngFor="let cat of quickCategories"
+          class="category-chip"
+          [class.active]="selectedQuickCategory === cat.id"
+          (click)="selectQuickCategory(cat.id)">
+          <ion-icon [name]="cat.icon"></ion-icon>
+          <span>{{ cat.name }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="loadError">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <h3>Chargement impossible</h3>
+      <p>{{ loadError }}</p>
+      <ion-button fill="clear" (click)="loadServices()">Reessayer</ion-button>
+    </div>
+
+    <div class="services-grid" *ngIf="!loadError && displayedServices.length > 0">
+      <div class="service-card" *ngFor="let service of displayedServices" (click)="openServiceDetails(service)">
+        <div class="service-visual">
+          <img [src]="service.image" [alt]="service.title" class="service-image">
+          <button
+            *ngIf="isOwnService(service)"
+            type="button"
+            class="service-edit-badge"
+            (click)="startEditService(service, $event)">
+            Modifier
+          </button>
+        </div>
+
+        <div class="service-content">
+          <div class="service-card-topline">
+            <button
+              type="button"
+              class="service-favorite-btn"
+              (click)="toggleWishlist(service); $event.stopPropagation()"
+              aria-label="Ajouter aux favoris">
+              <ion-icon [name]="service.isWishlisted ? 'heart' : 'heart-outline'" [class.wishlisted]="service.isWishlisted"></ion-icon>
+            </button>
+          </div>
+
+          <h3 class="service-title">{{ service.title }}</h3>
+          <p class="service-seller">{{ service.sellerName }}</p>
+
+          <div class="service-card-footer">
+            <div class="service-price">
+              <span class="price-unit">From</span>
+              <span class="price-amount">{{ service.price }} TND</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!isFetchingServices && !loadError && filteredServices.length === 0">
+      <ion-icon name="search-outline"></ion-icon>
+      <h3>{{ showOnlyMyServices ? 'Aucun de vos services trouve' : 'Aucun service trouve' }}</h3>
+      <p>
+        {{ showOnlyMyServices
+          ? 'Vous n avez pas encore de service visible dans cette section.'
+          : 'Essayez de modifier vos filtres ou recherchez autre chose.' }}
+      </p>
+      <ion-button fill="clear" (click)="resetFilters()">Reinitialiser les filtres</ion-button>
+    </div>
+
+    <div class="load-more" *ngIf="!loadError && hasMoreServices">
+      <ion-button fill="clear" (click)="loadMore()" [disabled]="isLoadingMore">
+        <ion-spinner *ngIf="isLoadingMore" name="crescent"></ion-spinner>
+        <span>{{ isLoadingMore ? 'Chargement...' : 'Voir plus de services' }}</span>
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="service-modal-layer" *ngIf="selectedService" (click)="closeServiceDetails()">
+    <div class="service-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="service-modal-close" (click)="closeServiceDetails()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+
+      <div class="service-modal-content">
+        <div class="service-modal-topline">
+          <span class="service-modal-category">
+            <ion-icon [name]="getCategoryIcon(selectedService.category)"></ion-icon>
+            {{ selectedService.category }}
+          </span>
+          <span class="service-modal-price">{{ selectedService.price }} TND</span>
+        </div>
+
+        <h2>{{ selectedService.title }}</h2>
+        <p class="service-modal-description">{{ selectedService.description }}</p>
+
+        <div class="service-modal-tags" *ngIf="selectedService.tags.length > 0">
+          <span class="tag" *ngFor="let tag of selectedService.tags">{{ tag }}</span>
+        </div>
+
+        <div class="service-modal-infos">
+          <div class="modal-detail-line">
+            <span class="modal-detail-label">Delai</span>
+            <div class="modal-inline">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>{{ selectedService.deliveryTime }}</span>
+            </div>
+          </div>
+
+          <div class="modal-info-card freelancer-card">
+            <span class="modal-info-label">Freelance</span>
+            <div class="modal-seller">
+              <ng-container *ngIf="selectedService.sellerAvatar; else serviceSellerInitials">
+                <ion-avatar class="seller-avatar large">
+                  <img [src]="selectedService.sellerAvatar" [alt]="selectedService.sellerName">
+                </ion-avatar>
+              </ng-container>
+              <ng-template #serviceSellerInitials>
+                <div class="seller-avatar-fallback large">
+                  {{ getSellerInitials(selectedService.sellerName) }}
+                </div>
+              </ng-template>
+              <button
+                type="button"
+                class="seller-profile-link"
+                (click)="openFreelancerProfile(selectedService.sellerId, $event)"
+              >
+                {{ selectedService.sellerName }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-modal-actions">
+          <ng-container *ngIf="!isOwnService(selectedService); else ownServiceActions">
+            <button
+              type="button"
+              class="icon-circle-action"
+              [disabled]="isStartingConversation"
+              (click)="startConversation(selectedService)"
+              aria-label="Contacter le freelance">
+              <ion-icon [name]="isStartingConversation ? 'hourglass-outline' : 'chatbubble-ellipses-outline'"></ion-icon>
+            </button>
+
+            <button
+              type="button"
+              class="icon-circle-action secondary"
+              (click)="toggleWishlist(selectedService)"
+              aria-label="Ajouter aux favoris">
+              <ion-icon [name]="selectedService.isWishlisted ? 'heart' : 'heart-outline'" [class.wishlisted]="selectedService.isWishlisted"></ion-icon>
+            </button>
+          </ng-container>
+          <ng-template #ownServiceActions>
+            <ion-button fill="solid" class="service-owner-btn" (click)="startEditService(selectedService)">
+              Modifier le service
+            </ion-button>
+          </ng-template>
+        </div>
+
+        <div class="service-edit-panel" *ngIf="editingServiceId === selectedService.id">
+          <label class="service-edit-field">
+            <span>Titre</span>
+            <ion-input [(ngModel)]="editServiceForm.title"></ion-input>
+          </label>
+
+          <label class="service-edit-field">
+            <span>Description</span>
+            <ion-textarea [(ngModel)]="editServiceForm.description" autoGrow="true"></ion-textarea>
+          </label>
+
+          <div class="service-edit-grid">
+            <label class="service-edit-field">
+              <span>Prix</span>
+              <ion-input [(ngModel)]="editServiceForm.price" type="number" inputmode="decimal"></ion-input>
+            </label>
+
+            <label class="service-edit-field">
+              <span>Categorie</span>
+              <ion-input [(ngModel)]="editServiceForm.categoriesText" placeholder="Design UI/UX"></ion-input>
+            </label>
+          </div>
+
+          <label class="service-edit-field">
+            <span>Tags</span>
+            <ion-input [(ngModel)]="editServiceForm.tagsText" placeholder="logo, branding"></ion-input>
+          </label>
+
+          <div class="service-edit-actions">
+            <ion-button fill="outline" class="service-owner-btn secondary" (click)="cancelEditService()">
+              Annuler
+            </ion-button>
+            <ion-button class="service-owner-btn" [disabled]="isSavingService" (click)="saveServiceChanges()">
+              {{ isSavingService ? 'Enregistrement...' : 'Enregistrer' }}
+            </ion-button>
+          </div>
+        </div>
+
+        <p class="service-modal-error" *ngIf="serviceModalError">{{ serviceModalError }}</p>
+        <p class="service-modal-success" *ngIf="serviceEditSuccess">{{ serviceEditSuccess }}</p>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<app-auth-shell-nav></app-auth-shell-nav>

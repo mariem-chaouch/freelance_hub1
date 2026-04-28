@@ -1,0 +1,202 @@
+<ion-header>
+  <ion-toolbar>
+    <div class="header-container">
+      <div class="logo-section" routerLink="/" style="cursor: pointer;">
+        <ion-title class="app-title">
+          <span class="app-title-flow">Flow</span><span class="app-title-lancer">Lancer</span>
+        </ion-title>
+      </div>
+
+      <div class="actions-section">
+        <ion-button fill="clear" routerLink="/login" size="small" class="auth-btn login-btn">
+          Se connecter
+        </ion-button>
+        <ion-button fill="solid" routerLink="/signin" size="small" class="auth-btn signup-btn">
+          S'inscrire
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="hero-section">
+    <div class="hero-content">
+      <div class="hero-row">
+        <div class="hero-text-col">
+          <div class="hero-text">
+            <h1 class="hero-title">
+              Bienvenue sur <br>
+              <span class="highlight brand-word">FlowLancer</span>
+            </h1>
+          </div>
+        </div>
+
+        
+      </div>
+    </div>
+  </div>
+
+  <section class="categories-section">
+    <div class="section-header">
+      <div>
+        <h2>Categories <span class="highlight">disponibles</span></h2>
+      </div>
+    </div>
+
+    <div class="info-state error" *ngIf="categoryErrorMessage">
+      {{ categoryErrorMessage }}
+      <ion-button fill="clear" size="small" (click)="retryLoadCategories()">Reessayer</ion-button>
+    </div>
+    <div class="app-loading-overlay" *ngIf="isLoadingCategories && categories.length === 0 && !categoryErrorMessage">
+      <div class="app-loading-overlay__card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </div>
+
+    <div class="categories-scroll" *ngIf="categories.length > 0; else emptyCategories">
+      <div class="category-slide" *ngFor="let category of categories">
+        <ion-card class="category-card" routerLink="/login">
+          <div class="category-icon-wrapper">
+            <div class="category-icon">
+              <ion-icon [name]="category.icon"></ion-icon>
+            </div>
+          </div>
+          <ion-card-header>
+            <ion-card-title>{{ category.name }}</ion-card-title>
+            <ion-card-subtitle>{{ category.description }}</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <ng-template #emptyCategories>
+      <div class="empty-section" *ngIf="!isLoadingCategories && !categoryErrorMessage">
+        Aucune categorie disponible pour le moment.
+      </div>
+    </ng-template>
+  </section>
+
+  <section class="info-boxes-section">
+    <div class="info-boxes-container">
+      <div class="info-card" [class.expanded]="expandedBox === 'how-it-works'">
+        <div class="info-card-header" (click)="toggleBox('how-it-works')">
+          <div class="info-icon-wrapper">
+            <ion-icon name="cog-outline"></ion-icon>
+          </div>
+          <h3>Comment ca fonctionne</h3>
+          <ion-icon [name]="expandedBox === 'how-it-works' ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron-icon"></ion-icon>
+        </div>
+        <div class="info-card-content" *ngIf="expandedBox === 'how-it-works'">
+          <div class="steps-list">
+            <div class="step-item" *ngFor="let step of workflowSteps; let i = index">
+              <div class="step-number-mini" [class]="'step-' + ((i % 3) + 1)">{{ step.number }}</div>
+              <div class="step-info">
+                <h4>{{ step.title }}</h4>
+                <p>{{ step.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" [class.expanded]="expandedBox === 'services'">
+        <div class="info-card-header" (click)="toggleBox('services')">
+          <div class="info-icon-wrapper">
+            <ion-icon name="briefcase-outline"></ion-icon>
+          </div>
+          <h3>Nos services</h3>
+          <ion-icon [name]="expandedBox === 'services' ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron-icon"></ion-icon>
+        </div>
+        <div class="info-card-content" *ngIf="expandedBox === 'services'">
+          <p class="service-description">
+            FlowLancer propose une gamme complete de services pour connecter les talents freelances avec les entreprises et particuliers.
+            Notre plateforme facilite la mise en relation, la gestion de projets et le suivi des collaborations.
+          </p>
+          <div class="service-highlights">
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Mise en relation qualifiee</span>
+            </div>
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Gestion de projets simplifiee</span>
+            </div>
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Paiement securise</span>
+            </div>
+            <div class="highlight-item">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Support dedie 7j/7</span>
+            </div>
+          </div>
+          <div class="read-more-container">
+            <ion-button fill="clear" class="read-more-btn" (click)="redirectToLogin($event)">
+              Lire plus
+              <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" [class.expanded]="expandedBox === 'products'">
+        <div class="info-card-header" (click)="toggleBox('products')">
+          <div class="info-icon-wrapper">
+            <ion-icon name="cube-outline"></ion-icon>
+          </div>
+          <h3>Nos produits</h3>
+          <ion-icon [name]="expandedBox === 'products' ? 'chevron-up-outline' : 'chevron-down-outline'" class="chevron-icon"></ion-icon>
+        </div>
+        <div class="info-card-content" *ngIf="expandedBox === 'products'">
+          <p class="product-description">
+            Decouvrez notre marketplace de produits numeriques : templates, kits de demarrage, plugins et ressources
+            pretes a l'emploi pour accelerer vos projets.
+          </p>
+          <div class="product-categories">
+            <span class="product-tag">Templates web</span>
+            <span class="product-tag">Starter kits</span>
+            <span class="product-tag">Plugins</span>
+            <span class="product-tag">Design systems</span>
+            <span class="product-tag">Formations</span>
+            <span class="product-tag">E-books</span>
+          </div>
+          <div class="read-more-container">
+            <ion-button fill="clear" class="read-more-btn" (click)="redirectToLogin($event)">
+              Lire plus
+              <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-shell">
+      <ion-card class="cta-card">
+        <ion-card-content>
+          <span class="cta-eyebrow">Demarrez maintenant</span>
+          <h2>
+            Pret a donner vie a votre
+            <span class="highlight">prochain projet</span> ?
+          </h2>
+          <p>
+            Creez votre compte, publiez un besoin ou rejoignez la plateforme comme freelance en quelques clics.
+          </p>
+
+          <div class="cta-buttons single">
+            <ion-button class="cta-btn primary" routerLink="/signin" size="large">
+              <ion-icon name="person-add-outline" slot="start"></ion-icon>
+              Créer compte
+              <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </section>
+</ion-content>
