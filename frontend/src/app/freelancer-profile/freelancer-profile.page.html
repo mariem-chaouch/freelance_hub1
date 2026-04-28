@@ -63,7 +63,7 @@
             </div>
           </div>
 
-	          <div class="rate-info">
+          <div class="rate-info">
 	            <div class="availability" [class.available]="currentFreelancer.validationStatus === 'approved'">
 	              <ion-icon name="time-outline"></ion-icon>
 	              <span>{{ currentFreelancer.availability }}</span>
@@ -82,6 +82,17 @@
 	              </ion-button>
 	            </div>
 	          </div>
+
+            <div class="subscription-banner" *ngIf="isOwnProfile && currentFreelancer.subscription as subscription" [class.is-expired]="subscription.needsPayment">
+              <div class="subscription-copy">
+                <span class="subscription-pill" [ngClass]="subscription.status">{{ subscriptionStatusLabel }}</span>
+                <strong>{{ subscriptionAccessDeadlineLabel }}</strong>
+                <p>{{ subscriptionDescription }}</p>
+              </div>
+              <ion-button class="subscription-btn" (click)="renewSubscription()">
+                {{ isRenewingSubscription ? 'Activation...' : (subscription.needsPayment ? 'Activer a ' + subscription.monthlyPriceTnd + ' TND/mois' : 'Prolonger de 30 jours') }}
+              </ion-button>
+            </div>
 
             <div class="owner-actions" *ngIf="isOwnProfile">
               <button type="button" class="owner-action-btn" (click)="openMyServices()">
@@ -274,7 +285,7 @@
           </div>
 
 	          <div class="editor-actions">
-	            <ion-button class="contact-btn secondary" (click)="saveProfile()">
+	            <ion-button class="contact-btn secondary" [disabled]="!canManageFreelancerSpace" (click)="saveProfile()">
 	              {{ isSavingProfile ? 'Enregistrement...' : 'Enregistrer le profil' }}
 	            </ion-button>
 	            <ion-button class="contact-btn primary" [disabled]="!canSubmitProfile" (click)="submitProfileForReview()">
@@ -307,7 +318,7 @@
                       <span class="validation-badge" [ngClass]="gig.status">{{ gig.status }}</span>
                     </div>
                   </div>
-                  <ion-button fill="outline" size="small" (click)="startEditingGig(gig.id)">
+                  <ion-button fill="outline" size="small" [disabled]="!canManageFreelancerSpace" (click)="startEditingGig(gig.id)">
                     Modifier
                   </ion-button>
                 </div>
@@ -344,7 +355,7 @@
                     <ion-button class="contact-btn secondary" fill="outline" (click)="cancelGigEdit()">
                       Annuler
                     </ion-button>
-                    <ion-button class="contact-btn primary" (click)="saveGig(gig.id)">
+                    <ion-button class="contact-btn primary" [disabled]="!canManageFreelancerSpace" (click)="saveGig(gig.id)">
                       {{ savingGigId === gig.id ? 'Enregistrement...' : 'Enregistrer le service' }}
                     </ion-button>
                   </div>

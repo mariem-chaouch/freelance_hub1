@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { FreelancerSubscription } from './auth.service';
 
 export interface FreelancerProfileDto {
   id: string;
@@ -17,6 +18,7 @@ export interface FreelancerProfileDto {
   cvUrl: string;
   portfolioLinks: string[];
   validationStatus: string | null;
+  subscription?: FreelancerSubscription | null;
   stats?: {
     skills: number;
     projects: number;
@@ -112,6 +114,10 @@ export class FreelancersService {
 
   submitMyProfile(): Observable<FreelancerResponse> {
     return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/submit', {});
+  }
+
+  renewMySubscription(): Observable<FreelancerResponse> {
+    return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/subscription/renew', {});
   }
 
   updateMyGig(

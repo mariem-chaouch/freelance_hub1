@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from ..notifications import create_notification
 from ..models import Category, Feedback, FreelancerProfile, Gig, Product, User
+from ..subscriptions import build_subscription_payload, require_freelancer_subscription, renew_freelancer_subscription
 
 
 freelancers_bp = Blueprint("freelancers", __name__, url_prefix="/freelancers")
@@ -76,7 +77,13 @@ def _serialize_feedback(feedback: Feedback) -> dict:
 
 def _serialize_profile_response(user: User, profile: FreelancerProfile) -> dict:
     return {
-        "freelancer": _serialize_freelancer(user, profile, include_details=True, include_all_gigs=True),
+        "freelancer": _serialize_freelancer(
+            user,
+            profile,
+            include_details=True,
+            include_all_gigs=True,
+            include_subscription=True,
+        ),
     }
 
 
@@ -161,6 +168,7 @@ def _serialize_freelancer(
     profile: FreelancerProfile | None,
     include_details: bool = False,
     include_all_gigs: bool = False,
+    include_subscription: bool = False,
 ) -> dict:
     approved_gigs = Gig.objects(freelancer_id=user, status="approved").order_by("-updatedAt")
     visible_gigs = Gig.objects(freelancer_id=user).order_by("-updatedAt") if include_all_gigs else approved_gigs
@@ -181,6 +189,7 @@ def _serialize_freelancer(
         "cvUrl": profile.cvUrl if profile else "",
         "portfolioLinks": profile.portfolioLinks if profile else [],
         "validationStatus": profile.validationStatus if profile else None,
+        "subscription": build_subscription_payload(user) if include_subscription else None,
         "stats": {
             "skills": len(profile.skills) if profile and profile.skills else 0,
             "projects": approved_gigs.count(),
@@ -235,6 +244,7 @@ def get_freelancer(user_id: str):
             profile,
             include_details=True,
             include_all_gigs=_is_owner(user, identity),
+            include_subscription=_is_owner(user, identity),
         )
     ), 200
 
@@ -250,6 +260,9 @@ def update_my_profile():
     user, profile = _get_current_freelancer()
     if not user or not profile:
         return jsonify(message="Freelancer not found"), 404
+    subscription_error = require_freelancer_subscription(user)
+    if subscription_error:
+        return subscription_error
 
     data = request.get_json() or {}
 
@@ -273,6 +286,9 @@ def upload_my_cv():
     user, profile = _get_current_freelancer()
     if not user or not profile:
         return jsonify(message="Freelancer not found"), 404
+    subscription_error = require_freelancer_subscription(user)
+    if subscription_error:
+        return subscription_error
 
     uploaded_file = request.files.get("cv")
     if not uploaded_file or not uploaded_file.filename:
@@ -296,6 +312,9 @@ def submit_my_profile_for_review():
     user, profile = _get_current_freelancer()
     if not user or not profile:
         return jsonify(message="Freelancer not found"), 404
+    subscription_error = require_freelancer_subscription(user)
+    if subscription_error:
+        return subscription_error
 
     if not (profile.bio or "").strip():
         return jsonify(message="La bio est obligatoire avant soumission"), 400
@@ -318,6 +337,9 @@ def update_my_gig(gig_id: str):
     user, _profile = _get_current_freelancer()
     if not user:
         return jsonify(message="Freelancer not found"), 404
+    subscription_error = require_freelancer_subscription(user)
+    if subscription_error:
+        return subscription_error
 
     try:
         gig = Gig.objects(id=gig_id, freelancer_id=user).first()
@@ -358,6 +380,17 @@ def update_my_gig(gig_id: str):
     gig.save()
 
     return jsonify(gig=_serialize_gig(gig)), 200
+
+
+@freelancers_bp.post("/me/subscription/renew")
+@jwt_required()
+def renew_my_subscription():
+    user, profile = _get_current_freelancer()
+    if not user or not profile:
+        return jsonify(message="Freelancer not found"), 404
+
+    renew_freelancer_subscription(user)
+    return jsonify(**_serialize_profile_response(user, profile)), 200
 
 
 @freelancers_bp.get("/gigs/<gig_id>")

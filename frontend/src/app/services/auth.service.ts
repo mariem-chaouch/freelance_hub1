@@ -21,6 +21,24 @@ interface SignupPayload {
   avatar?: File | null;
 }
 
+export interface FreelancerSubscription {
+  isRequired: boolean;
+  status: 'trial' | 'active' | 'expired' | 'not_applicable';
+  planName: string;
+  monthlyPriceTnd: number;
+  trialDays: number;
+  renewalDays: number;
+  isTrial: boolean;
+  needsPayment: boolean;
+  canAccessFeatures: boolean;
+  daysLeft: number;
+  startedAt: string | null;
+  lastPaymentAt: string | null;
+  trialEndsAt: string | null;
+  currentPeriodEndsAt: string | null;
+  accessEndsAt: string | null;
+}
+
 export interface AuthUser {
   id: string;
   nom?: string;
@@ -30,6 +48,7 @@ export interface AuthUser {
   avatarUrl?: string;
   role?: string;
   status?: string;
+  subscription?: FreelancerSubscription | null;
 }
 
 @Injectable({ providedIn: 'root' })

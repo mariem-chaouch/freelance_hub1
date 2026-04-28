@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from ..extensions import bcrypt
 from ..models import FreelancerProfile, User
+from ..subscriptions import build_subscription_payload, ensure_freelancer_subscription
 
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -34,6 +35,7 @@ def build_auth_claims(user: User) -> dict:
 
 
 def serialize_user(user: User) -> dict:
+    ensure_freelancer_subscription(user)
     return {
         "id": str(user.id),
         "nom": user.nom,
@@ -43,6 +45,7 @@ def serialize_user(user: User) -> dict:
         "avatarUrl": user.avatarUrl or "",
         "role": user.role,
         "status": user.status,
+        "subscription": build_subscription_payload(user),
         "createdAt": user.createdAt.isoformat() if user.createdAt else None,
         "updatedAt": user.updatedAt.isoformat() if user.updatedAt else None,
     }
@@ -160,6 +163,7 @@ def login():
     if not user.password or not bcrypt.check_password_hash(user.password, password):
         return jsonify(message="Invalid credentials"), 401
 
+    ensure_freelancer_subscription(user)
     access_token = create_access_token(identity=str(user.id), additional_claims=build_auth_claims(user))
     return jsonify(access_token=access_token, user=serialize_user(user)), 200
 

@@ -48,6 +48,7 @@ export class FreelancerProfilePage {
   isUploadingCv = false;
   isSavingProfile = false;
   isSubmittingProfile = false;
+  isRenewingSubscription = false;
   savingGigId = '';
   errorMessage = '';
   reviewErrorMessage = '';
@@ -127,7 +128,71 @@ export class FreelancerProfilePage {
       return false;
     }
 
-    return this.freelancer.validationStatus !== 'pending' && this.freelancer.validationStatus !== 'approved';
+    return (
+      this.canManageFreelancerSpace &&
+      this.freelancer.validationStatus !== 'pending' &&
+      this.freelancer.validationStatus !== 'approved'
+    );
+  }
+
+  get subscriptionStatusLabel(): string {
+    const status = this.freelancer?.subscription?.status || 'expired';
+    return {
+      trial: 'Essai gratuit',
+      active: 'Abonnement actif',
+      expired: 'Paiement requis',
+      not_applicable: 'Non applicable',
+    }[status] || status;
+  }
+
+  get canManageFreelancerSpace(): boolean {
+    if (!this.isOwnProfile) {
+      return true;
+    }
+
+    return !!this.freelancer?.subscription?.canAccessFeatures;
+  }
+
+  get isSubscriptionExpired(): boolean {
+    return this.isOwnProfile && !!this.freelancer?.subscription?.needsPayment;
+  }
+
+  get subscriptionAccessDeadlineLabel(): string {
+    const subscription = this.freelancer?.subscription;
+    if (!subscription) {
+      return '';
+    }
+
+    if (subscription.status === 'active') {
+      return subscription.currentPeriodEndsAt
+        ? `Actif jusqu'au ${this.formatShortDate(subscription.currentPeriodEndsAt)}`
+        : 'Abonnement actif';
+    }
+
+    if (subscription.status === 'trial') {
+      return subscription.trialEndsAt
+        ? `Essai jusqu'au ${this.formatShortDate(subscription.trialEndsAt)}`
+        : `Essai gratuit de ${subscription.trialDays} jours`;
+    }
+
+    return "L'essai gratuit est termine.";
+  }
+
+  get subscriptionDescription(): string {
+    const subscription = this.freelancer?.subscription;
+    if (!subscription) {
+      return '';
+    }
+
+    if (subscription.status === 'active') {
+      return `Votre formule ${subscription.planName} est active. Les outils freelancer restent disponibles pendant ${subscription.daysLeft} jour(s).`;
+    }
+
+    if (subscription.status === 'trial') {
+      return `Vous testez l'application gratuitement pendant un mois. Il vous reste ${subscription.daysLeft} jour(s) avant de passer a l'abonnement.`;
+    }
+
+    return `Pour continuer a modifier votre profil, vos services et envoyer des propositions, activez ${subscription.planName} a ${subscription.monthlyPriceTnd} TND par mois.`;
   }
 
   contactFreelancer(): void {
@@ -207,6 +272,10 @@ export class FreelancerProfilePage {
 
   saveGig(gigId: string): void {
     if (!this.isOwnProfile || this.savingGigId) {
+      return;
+    }
+    if (!this.canManageFreelancerSpace) {
+      this.gigErrorMessage = "Votre essai gratuit est termine. Activez l'abonnement pour modifier vos services.";
       return;
     }
 
@@ -309,6 +378,10 @@ export class FreelancerProfilePage {
     if (!this.isOwnProfile || !this.freelancer || this.isSavingProfile) {
       return;
     }
+    if (!this.canManageFreelancerSpace) {
+      this.profileErrorMessage = "Votre essai gratuit est termine. Activez l'abonnement pour mettre a jour votre profil.";
+      return;
+    }
 
     this.isSavingProfile = true;
     this.profileErrorMessage = '';
@@ -352,6 +425,29 @@ export class FreelancerProfilePage {
         },
         error: (error) => {
           this.profileErrorMessage = error?.error?.message || 'Impossible de soumettre le profil.';
+        },
+      });
+  }
+
+  renewSubscription(): void {
+    if (!this.isOwnProfile || this.isRenewingSubscription) {
+      return;
+    }
+
+    this.isRenewingSubscription = true;
+    this.profileErrorMessage = '';
+    this.profileSuccessMessage = '';
+
+    this.freelancersService
+      .renewMySubscription()
+      .pipe(finalize(() => (this.isRenewingSubscription = false)))
+      .subscribe({
+        next: ({ freelancer }) => {
+          this.profileSuccessMessage = 'Abonnement active pour 30 jours supplementaires.';
+          this.applyFreelancer(freelancer);
+        },
+        error: (error) => {
+          this.profileErrorMessage = error?.error?.message || "Impossible d'activer l'abonnement.";
         },
       });
   }
@@ -518,6 +614,12 @@ export class FreelancerProfilePage {
   private applyFreelancer(freelancer: FreelancerProfileDto): void {
     this.freelancer = this.toViewModel(freelancer);
     this.syncOwnProfileState();
+    if (this.isOwnProfile) {
+      void this.authService.syncCurrentUser({
+        id: freelancer.id,
+        subscription: freelancer.subscription || null,
+      });
+    }
     this.editForm = {
       bio: freelancer.bio || '',
       skillsText: (freelancer.skills || []).join(', '),
@@ -565,5 +667,22 @@ export class FreelancerProfilePage {
     } catch {
       return url.split('/').pop() || '';
     }
+  }
+
+  private formatShortDate(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+
+    return new Intl.DateTimeFormat('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(date);
   }
 }
