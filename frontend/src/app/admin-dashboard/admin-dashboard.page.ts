@@ -87,10 +87,10 @@ export class AdminDashboardPage {
   get pendingProducts() { return this.products.filter((i) => i.status === 'pending'); }
   get openReports() { return this.reports.filter((i) => ['open', 'reviewing'].includes(i.status)); }
 
-  loadDashboard(): void {
+  loadDashboard(forceRefresh = false): void {
     this.isLoading = true;
     this.errorMessage = '';
-    this.adminService.getDashboard().pipe(finalize(() => (this.isLoading = false))).subscribe({
+    this.adminService.getDashboard(forceRefresh).pipe(finalize(() => (this.isLoading = false))).subscribe({
       next: (dashboard) => {
         this.dashboard = dashboard;
         this.reportNoteById = (dashboard.reports || []).reduce((acc, report) => { acc[report.id] = report.reviewNote || ''; return acc; }, {} as Record<string, string>);
@@ -111,7 +111,7 @@ export class AdminDashboardPage {
     this.adminService.updateFreelancerValidation(id, validationStatus).pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: () => {
         void this.presentToast('Statut freelancer mis a jour.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Mise a jour freelancer impossible.'),
     });
@@ -126,7 +126,7 @@ export class AdminDashboardPage {
     this.adminService.updateGigStatus(id, status).pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: () => {
         void this.presentToast('Statut du gig mis a jour.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Mise a jour gig impossible.'),
     });
@@ -141,7 +141,7 @@ export class AdminDashboardPage {
     this.adminService.updateProductStatus(id, status).pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: () => {
         void this.presentToast('Statut du produit mis a jour.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Mise a jour produit impossible.'),
     });
@@ -163,7 +163,7 @@ export class AdminDashboardPage {
         this.categoryDescription = '';
         this.editingCategoryId = '';
         void this.presentToast('Categorie enregistree.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Enregistrement categorie impossible.'),
     });
@@ -187,7 +187,7 @@ export class AdminDashboardPage {
         this.tagSource = '';
         this.tagTarget = '';
         void this.presentToast('Tag renomme.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Renommage tag impossible.'),
     });
@@ -200,7 +200,7 @@ export class AdminDashboardPage {
     this.adminService.deleteCategory(id).pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: () => {
         void this.presentToast('Categorie supprimee.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Suppression categorie impossible.'),
     });
@@ -213,7 +213,7 @@ export class AdminDashboardPage {
     this.adminService.deleteTag(name).pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: () => {
         void this.presentToast('Tag supprime.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Suppression tag impossible.'),
     });
@@ -228,7 +228,7 @@ export class AdminDashboardPage {
     this.adminService.updateReportStatus(id, status, this.reportNoteById[id] || '').pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: () => {
         void this.presentToast('Signalement mis a jour.', 'success');
-        this.loadDashboard();
+        this.loadDashboard(true);
       },
       error: (error) => this.handleActionError(error, 'Mise a jour signalement impossible.'),
     });

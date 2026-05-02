@@ -341,7 +341,7 @@ export class ConversationPage implements OnDestroy {
 
   private startAutoRefresh(): void {
     this.stopAutoRefresh();
-    this.refreshSubscription = interval(5000).subscribe(() => {
+    this.refreshSubscription = interval(15000).subscribe(() => {
       this.loadConversation(false);
     });
   }

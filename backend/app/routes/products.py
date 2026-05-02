@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import datetime, timedelta
 from io import BytesIO
 from pathlib import Path
@@ -62,14 +63,16 @@ def _serialize_purchase(purchase: Purchase | None) -> dict | None:
     }
 
 
-def _serialize_product(product: Product) -> dict:
-    current_user = _get_optional_user()
+def _serialize_product(
+    product: Product,
+    current_user: User | None = None,
+    user_purchase: Purchase | None = None,
+    reviews_count: int = 0,
+    purchases_count: int = 0,
+) -> dict:
     freelancer = product.freelancer_id
     seller_id = str(freelancer.id) if freelancer else ""
     category_names = [category.name for category in product.category_ids if category]
-    reviews_count = Feedback.objects(product_id=product).count()
-    purchases_count = Purchase.objects(product_id=product).count()
-    user_purchase = _purchase_for_user(product, current_user)
 
     return {
         "id": str(product.id),
@@ -136,9 +139,35 @@ def _build_download_archive(product: Product, purchase: Purchase) -> BytesIO:
 
 @products_bp.get("")
 def list_products():
+    current_user = _get_optional_user()
+    products = list(Product.objects.order_by("-createdAt"))
+    reviews_by_product = Counter(
+        str(feedback.product_id.id)
+        for feedback in Feedback.objects(product_id__in=products).only("product_id")
+        if feedback.product_id
+    )
+    purchases_by_product = Counter(
+        str(purchase.product_id.id)
+        for purchase in Purchase.objects(product_id__in=products).only("product_id")
+        if purchase.product_id
+    )
+    user_purchases_by_product_id = {}
+    if current_user and current_user.role == "client":
+        user_purchases_by_product_id = {
+            str(purchase.product_id.id): purchase
+            for purchase in Purchase.objects(client_id=current_user, product_id__in=products)
+            if purchase.product_id
+        }
+
     serialized_products = [
-        _serialize_product(product)
-        for product in Product.objects.order_by("-createdAt")
+        _serialize_product(
+            product,
+            current_user=current_user,
+            user_purchase=user_purchases_by_product_id.get(str(product.id)),
+            reviews_count=reviews_by_product.get(str(product.id), 0),
+            purchases_count=purchases_by_product.get(str(product.id), 0),
+        )
+        for product in products
     ]
 
     popular_ids = {

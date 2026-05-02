@@ -407,7 +407,7 @@ export class MessagesPage implements OnDestroy {
     this.errorMessage = '';
 
     this.messagesService
-      .getConversations()
+      .getConversations(!showLoader)
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ conversations }) => {
@@ -425,7 +425,7 @@ export class MessagesPage implements OnDestroy {
 
   private startAutoRefresh(): void {
     this.stopAutoRefresh();
-    this.refreshSubscription = interval(10000).subscribe(() => {
+    this.refreshSubscription = interval(30000).subscribe(() => {
       this.loadConversations(false);
     });
   }

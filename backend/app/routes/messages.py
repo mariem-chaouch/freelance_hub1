@@ -1,5 +1,6 @@
 import os
 import uuid
+from collections import Counter
 from datetime import timezone
 from pathlib import Path
 
@@ -52,17 +53,16 @@ def _serialize_last_message(last_message: LastMessage | None) -> dict | None:
     }
 
 
-def _serialize_conversation(conversation: Conversation, current_user: User) -> dict:
+def _serialize_conversation(
+    conversation: Conversation,
+    current_user: User,
+    unread_count: int = 0,
+) -> dict:
     participants = [_serialize_user(user) for user in conversation.participants]
     other_participants = [
         participant for participant in conversation.participants if str(participant.id) != str(current_user.id)
     ]
     counterpart = other_participants[0] if other_participants else current_user
-    unread_count = Message.objects(
-        conversation_id=conversation,
-        isRead=False,
-        sender_id__ne=current_user,
-    ).count()
 
     return {
         "id": str(conversation.id),
@@ -155,6 +155,15 @@ def list_conversations():
         return jsonify(message="User not found"), 404
 
     conversations = list(Conversation.objects(participants=current_user))
+    unread_by_conversation_id = Counter(
+        str(message.conversation_id.id)
+        for message in Message.objects(
+            conversation_id__in=conversations,
+            isRead=False,
+            sender_id__ne=current_user,
+        ).only("conversation_id")
+        if message.conversation_id
+    )
     conversations.sort(
         key=lambda item: (
             item.lastMessage.sentAt
@@ -163,7 +172,16 @@ def list_conversations():
         ),
         reverse=True,
     )
-    return jsonify(conversations=[_serialize_conversation(item, current_user) for item in conversations]), 200
+    return jsonify(
+        conversations=[
+            _serialize_conversation(
+                item,
+                current_user,
+                unread_by_conversation_id.get(str(item.id), 0),
+            )
+            for item in conversations
+        ]
+    ), 200
 
 
 @messages_bp.post("/conversations")

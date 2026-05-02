@@ -38,6 +38,7 @@ export class NotificationsPage {
           if (unreadCount > 0) {
             this.notificationsService.markAllAsRead().subscribe({
               next: () => {
+                this.notificationsService.clearCache();
                 this.unreadCount = 0;
                 this.notifications = this.notifications.map((item) => ({ ...item, isRead: true }));
               },

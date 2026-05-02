@@ -5,11 +5,10 @@
   "env": {
     "ENVIRONMENT": "production"
   },
-  "routes": [
+  "rewrites": [
     {
-      "src": "^/(?!assets).*",
-      "destination": "/index.html",
-      "status": 200
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

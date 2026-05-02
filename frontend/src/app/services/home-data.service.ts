@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, catchError, shareReplay, throwError } from 'rxjs';
+import { buildApiUrl, getApiBaseCandidates, getPrimaryApiBase } from './api-config';
 
 export interface HomeCategoryDto {
   id: string;
@@ -64,37 +64,31 @@ export interface HomeDataResponse {
 
 @Injectable({ providedIn: 'root' })
 export class HomeDataService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private readonly cacheTtlMs = 30_000;
+  private cache$?: Observable<HomeDataResponse>;
+  private cacheExpiresAt = 0;
 
   constructor(private http: HttpClient) {}
 
-  getHomeData(): Observable<HomeDataResponse> {
-    return this.getWithApiFallback<HomeDataResponse>('/discover/home-data');
+  getHomeData(forceRefresh = false): Observable<HomeDataResponse> {
+    const now = Date.now();
+    if (!forceRefresh && this.cache$ && now < this.cacheExpiresAt) {
+      return this.cache$;
+    }
+
+    this.cache$ = this.getWithApiFallback<HomeDataResponse>('/discover/home-data').pipe(shareReplay(1));
+    this.cacheExpiresAt = now + this.cacheTtlMs;
+    return this.cache$;
+  }
+
+  clearCache(): void {
+    this.cache$ = undefined;
+    this.cacheExpiresAt = 0;
   }
 
   private getWithApiFallback<T>(path: string): Observable<T> {
-    const tried = new Set<string>();
-    const baseList = [
-      this.api,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://10.0.2.2:8000',
-    ];
-
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-      baseList.push(`http://${currentHost}:8000`);
-    }
-
-    const endpoints = baseList
-      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
-      .filter((url) => {
-        if (tried.has(url)) {
-          return false;
-        }
-        tried.add(url);
-        return true;
-      });
+    const endpoints = getApiBaseCandidates().map((base) => buildApiUrl(base, path));
 
     const attempt = (index: number): Observable<T> =>
       this.http.get<T>(endpoints[index]).pipe(

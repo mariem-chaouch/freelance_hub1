@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, shareReplay, tap } from 'rxjs';
+import { getPrimaryApiBase } from './api-config';
 
 export interface OfferDto {
   id: string;
@@ -64,12 +64,24 @@ interface DeleteOfferResponse {
 
 @Injectable({ providedIn: 'root' })
 export class OffersService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private readonly cacheTtlMs = 15_000;
+  private offersCache$?: Observable<OfferListResponse>;
+  private offersCacheExpiresAt = 0;
 
   constructor(private http: HttpClient) {}
 
-  getOffers(): Observable<OfferListResponse> {
-    return this.http.get<OfferListResponse>(`${this.api}/offers`);
+  getOffers(forceRefresh = false): Observable<OfferListResponse> {
+    const now = Date.now();
+    if (!forceRefresh && this.offersCache$ && now < this.offersCacheExpiresAt) {
+      return this.offersCache$;
+    }
+
+    this.offersCache$ = this.http
+      .get<OfferListResponse>(`${this.api}/offers`)
+      .pipe(shareReplay(1));
+    this.offersCacheExpiresAt = now + this.cacheTtlMs;
+    return this.offersCache$;
   }
 
   getMyOffers(): Observable<OfferListResponse> {
@@ -87,7 +99,7 @@ export class OffersService {
     deadline: string;
     status?: string;
   }): Observable<OfferResponse> {
-    return this.http.post<OfferResponse>(`${this.api}/offers`, payload);
+    return this.http.post<OfferResponse>(`${this.api}/offers`, payload).pipe(tap(() => this.clearOffersCache()));
   }
 
   updateOffer(
@@ -100,11 +112,11 @@ export class OffersService {
       status: string;
     }>
   ): Observable<OfferResponse> {
-    return this.http.patch<OfferResponse>(`${this.api}/offers/${id}`, payload);
+    return this.http.patch<OfferResponse>(`${this.api}/offers/${id}`, payload).pipe(tap(() => this.clearOffersCache()));
   }
 
   deleteOffer(id: string): Observable<DeleteOfferResponse> {
-    return this.http.delete<DeleteOfferResponse>(`${this.api}/offers/${id}`);
+    return this.http.delete<DeleteOfferResponse>(`${this.api}/offers/${id}`).pipe(tap(() => this.clearOffersCache()));
   }
 
   getOfferProposals(id: string): Observable<OfferProposalsResponse> {
@@ -116,10 +128,19 @@ export class OffersService {
   }
 
   acceptProposal(offerId: string, proposalId: string): Observable<AcceptProposalResponse> {
-    return this.http.post<AcceptProposalResponse>(`${this.api}/offers/${offerId}/proposals/${proposalId}/accept`, {});
+    return this.http.post<AcceptProposalResponse>(`${this.api}/offers/${offerId}/proposals/${proposalId}/accept`, {}).pipe(
+      tap(() => this.clearOffersCache())
+    );
   }
 
   rejectProposal(offerId: string, proposalId: string): Observable<RejectProposalResponse> {
-    return this.http.post<RejectProposalResponse>(`${this.api}/offers/${offerId}/proposals/${proposalId}/reject`, {});
+    return this.http.post<RejectProposalResponse>(`${this.api}/offers/${offerId}/proposals/${proposalId}/reject`, {}).pipe(
+      tap(() => this.clearOffersCache())
+    );
+  }
+
+  clearOffersCache(): void {
+    this.offersCache$ = undefined;
+    this.offersCacheExpiresAt = 0;
   }
 }

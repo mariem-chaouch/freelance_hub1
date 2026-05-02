@@ -41,8 +41,9 @@
  *  (window as any).__Zone_enable_cross_context_check = true;
  *
  */
- 
-import './zone-flags';
+// Prevent Angular change detection from running with custom elements callbacks.
+// Keeping this inline avoids an extra module resolution edge case in Vercel builds.
+(window as any).__Zone_disable_customElements = true;
 
 /***************************************************************************************************
  * Zone JS is required by default for Angular itself.

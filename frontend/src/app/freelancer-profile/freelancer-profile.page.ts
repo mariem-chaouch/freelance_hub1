@@ -264,7 +264,7 @@ export class FreelancerProfilePage {
       .uploadAvatar(file)
       .pipe(finalize(() => (this.isUploadingAvatar = false)))
       .subscribe({
-        next: () => this.loadFreelancer(),
+        next: () => this.loadFreelancer(true),
         error: (error) => {
           this.errorMessage = error?.error?.message || "Impossible de mettre a jour la photo.";
         },
@@ -372,7 +372,7 @@ export class FreelancerProfilePage {
       .subscribe({
         next: () => {
           this.reviewComment = '';
-          this.loadFreelancer();
+          this.loadFreelancer(true);
         },
         error: (error) => {
           this.reviewErrorMessage = error?.error?.message || "Impossible d'envoyer votre avis.";
@@ -395,7 +395,7 @@ export class FreelancerProfilePage {
     void this.router.navigate(['/project-detail', 'gig', project.id]);
   }
 
-  private loadFreelancer(): void {
+  private loadFreelancer(forceRefresh = false): void {
     const freelancerId = this.route.snapshot.paramMap.get('id') ?? '';
     const currentUser = this.authService.currentUserSnapshot();
     this.isLoading = true;
@@ -403,7 +403,7 @@ export class FreelancerProfilePage {
 
     if (!freelancerId) {
       if (currentUser?.role === 'freelancer' && currentUser.id) {
-        this.loadFreelancerById(currentUser.id);
+        this.loadFreelancerById(currentUser.id, forceRefresh);
         return;
       }
 
@@ -419,12 +419,12 @@ export class FreelancerProfilePage {
       return;
     }
 
-    this.loadFreelancerById(freelancerId);
+    this.loadFreelancerById(freelancerId, forceRefresh);
   }
 
-  private loadFreelancerById(freelancerId: string): void {
+  private loadFreelancerById(freelancerId: string, forceRefresh = false): void {
     this.freelancersService
-      .getFreelancer(freelancerId)
+      .getFreelancer(freelancerId, forceRefresh)
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ freelancer }) => {
