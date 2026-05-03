@@ -37,7 +37,12 @@ class Config:
     )
     MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "freelancehub_db")
     CORS_ALLOWED_ORIGINS = [
+        r"http://localhost",
         r"http://localhost:\d+",
+        r"https://localhost",
+        r"https://localhost:\d+",
+        r"capacitor://localhost",
+        r"ionic://localhost",
         r"http://127\.0\.0\.1:\d+",
         r"http://10\.0\.2\.2:\d+",
         r"https://.*\.vercel\.app",

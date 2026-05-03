@@ -24,7 +24,7 @@ import { MessagesService } from './messages.service';
               <span class="messages-header-subtitle">{{ getConversationStatus() }}</span>
             </div>
           </div>
-          <div class="messages-header-badge">Chat</div>
+          <div class="messages-header-badge">{{ getConversationBadge() }}</div>
         </div>
       </ion-toolbar>
     </ion-header>
@@ -33,6 +33,31 @@ import { MessagesService } from './messages.service';
       <div class="chat-page">
         <div class="status-banner loading" *ngIf="isLoading">Chargement des messages...</div>
         <div class="status-banner error" *ngIf="!isLoading && errorMessage">{{ errorMessage }}</div>
+        <div class="status-banner warning" *ngIf="conversation?.moderationStatus === 'under_review'">
+          Conversation en revue. Les transactions et les contacts externes sont controles.
+        </div>
+        <div class="status-banner error" *ngIf="conversation?.moderationStatus === 'blocked'">
+          Conversation restreinte. Un accord conforme doit etre valide par l admin.
+        </div>
+        <div class="deal-panel" *ngIf="conversation as currentConversation">
+          <div class="deal-panel__head">
+            <strong>Accord commercial</strong>
+            <span>{{ getDealStatusLabel() }}</span>
+          </div>
+          <p *ngIf="currentConversation.adminReviewNote">{{ currentConversation.adminReviewNote }}</p>
+          <div class="deal-metrics" *ngIf="currentConversation.commercialDeal.status !== 'none'">
+            <span>Montant: {{ currentConversation.commercialDeal.amount | number:'1.0-2' }} TND</span>
+            <span>Commission: {{ currentConversation.commercialDeal.platformFeeAmount | number:'1.0-2' }} TND</span>
+            <span>Net freelance: {{ currentConversation.commercialDeal.sellerNetAmount | number:'1.0-2' }} TND</span>
+          </div>
+          <div class="deal-create" *ngIf="canCreateDeal()">
+            <input type="text" placeholder="Intitule de l'accord" [(ngModel)]="dealTitle">
+            <input type="number" min="0" step="0.01" placeholder="Montant convenu (TND)" [(ngModel)]="dealAmount">
+            <button type="button" class="load-more-btn" (click)="createDeal()" [disabled]="isSavingDeal">
+              {{ isSavingDeal ? 'Enregistrement...' : 'Soumettre a validation admin' }}
+            </button>
+          </div>
+        </div>
         <div class="status-banner empty" *ngIf="!isLoading && !errorMessage && hasLoadedOnce && !hasMessages">
           Aucun message pour le moment. Lance la conversation.
         </div>
@@ -106,9 +131,12 @@ export class ConversationPage implements OnDestroy {
   conversation: ConversationSummary | null = null;
   messages: MessageItem[] = [];
   draft = '';
+  dealTitle = '';
+  dealAmount: number | null = null;
   selectedFile: File | null = null;
   isLoading = false;
   isSending = false;
+  isSavingDeal = false;
   errorMessage = '';
   hasLoadedOnce = false;
   hasMoreMessages = false;
@@ -176,7 +204,17 @@ export class ConversationPage implements OnDestroy {
   }
 
   getConversationStatus(): string {
+    if (this.conversation?.moderationStatus === 'blocked') {
+      return 'Controle renforce';
+    }
+    if (this.conversation?.moderationStatus === 'under_review') {
+      return 'En revue';
+    }
     return 'Disponible';
+  }
+
+  getConversationBadge(): string {
+    return this.conversation?.commercialDeal?.status === 'approved' ? 'Deal approuve' : 'Chat';
   }
 
   getMessageTime(message: MessageItem): string {
@@ -270,8 +308,52 @@ export class ConversationPage implements OnDestroy {
     return this.selectedFile?.name || '';
   }
 
+  canCreateDeal(): boolean {
+    const currentUser = this.authService.currentUserSnapshot();
+    return !!this.conversation?.productId
+      && !!currentUser?.role
+      && (currentUser.role === 'client' || currentUser.role === 'freelancer')
+      && this.conversation.moderationStatus !== 'blocked';
+  }
+
+  getDealStatusLabel(): string {
+    const status = this.conversation?.commercialDeal?.status || 'none';
+    return {
+      none: 'Aucun accord propose',
+      draft: 'Brouillon',
+      pending_admin_review: 'En attente admin',
+      approved: 'Approuve',
+      rejected: 'Rejete',
+    }[status] || status;
+  }
+
   shouldShowMessageText(message: MessageItem): boolean {
     return !message.attachmentUrl || message.content !== this.getAttachmentLabel(message);
+  }
+
+  createDeal(): void {
+    const conversationId = this.route.snapshot.paramMap.get('id') ?? '';
+    const productId = this.conversation?.productId || '';
+    const title = this.dealTitle.trim();
+    const amount = Number(this.dealAmount);
+
+    if (!conversationId || !productId || !title || Number.isNaN(amount) || amount <= 0 || this.isSavingDeal) {
+      return;
+    }
+
+    this.isSavingDeal = true;
+    this.errorMessage = '';
+
+    this.messagesService.createDeal(conversationId, { productId, title, amount }).pipe(
+      finalize(() => (this.isSavingDeal = false)),
+    ).subscribe({
+      next: ({ conversation }) => {
+        this.conversation = conversation;
+      },
+      error: (error) => {
+        this.errorMessage = error?.error?.message || 'Impossible de soumettre cet accord.';
+      },
+    });
   }
 
   private loadConversation(showLoader = true): void {
@@ -291,6 +373,8 @@ export class ConversationPage implements OnDestroy {
       .subscribe({
         next: ({ conversation }) => {
           this.conversation = { ...conversation, unreadCount: 0 };
+          this.dealTitle = conversation.commercialDeal?.title || '';
+          this.dealAmount = conversation.commercialDeal?.amount || null;
         },
         error: (error) => {
           this.errorMessage = error?.error?.message || 'Impossible de charger la conversation.';

@@ -44,6 +44,12 @@ export interface PurchaseDto {
   productId: string | null;
   productTitle: string;
   amount: number;
+  grossAmount: number;
+  platformFeePercent: number;
+  platformFeeAmount: number;
+  sellerNetAmount: number;
+  status: string;
+  conversationId: string | null;
   downloadUrl: string;
   purchaseDate: string | null;
   fileName: string;

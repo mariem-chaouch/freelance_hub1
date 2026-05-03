@@ -10,6 +10,9 @@ export interface AdminStatDto {
   openReports: number;
   categories: number;
   tags: number;
+  pendingDeals: number;
+  approvedDeals: number;
+  platformRevenue: number;
 }
 
 export interface AdminFreelancerDto {
@@ -84,6 +87,27 @@ export interface AdminReportDto {
   updatedAt: string | null;
 }
 
+export interface AdminDealDto {
+  id: string;
+  status: string;
+  title: string;
+  amount: number;
+  platformFeePercent: number;
+  platformFeeAmount: number;
+  sellerNetAmount: number;
+  moderationStatus: string;
+  complianceFlags: string[];
+  adminReviewNote: string;
+  productId: string | null;
+  productTitle: string;
+  clientId: string | null;
+  clientName: string;
+  freelancerId: string | null;
+  freelancerName: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
 export interface AdminDashboardResponse {
   stats: AdminStatDto;
   freelancers: AdminFreelancerDto[];
@@ -92,6 +116,7 @@ export interface AdminDashboardResponse {
   categories: AdminCategoryDto[];
   tags: AdminTagDto[];
   reports: AdminReportDto[];
+  deals: AdminDealDto[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -165,6 +190,12 @@ export class AdminService {
 
   updateReportStatus(reportId: string, status: string, reviewNote: string) {
     return this.patchWithApiFallback<{ report: AdminReportDto }>(`/admin/reports/${reportId}/status`, { status, reviewNote }).pipe(
+      tap(() => this.clearDashboardCache())
+    );
+  }
+
+  updateDealStatus(conversationId: string, status: string, reviewNote: string) {
+    return this.patchWithApiFallback<{ deal: AdminDealDto }>(`/admin/deals/${conversationId}/status`, { status, reviewNote }).pipe(
       tap(() => this.clearDashboardCache())
     );
   }

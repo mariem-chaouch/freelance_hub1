@@ -19,6 +19,19 @@ export interface ConversationSummary {
   offerId: string | null;
   proposalId: string | null;
   gigId: string | null;
+  productId: string | null;
+  moderationStatus: 'clear' | 'under_review' | 'blocked';
+  complianceFlags: string[];
+  adminReviewNote: string;
+  commercialDeal: {
+    status: 'none' | 'draft' | 'pending_admin_review' | 'approved' | 'rejected';
+    title: string;
+    amount: number;
+    platformFeePercent: number;
+    platformFeeAmount: number;
+    sellerNetAmount: number;
+    productId: string | null;
+  };
   unreadCount: number;
   createdAt: string | null;
   updatedAt: string | null;
@@ -38,9 +51,19 @@ export interface MessageItem {
   isRead: boolean;
   isMine: boolean | null;
   status: 'sent' | 'read' | 'received';
+  moderationStatus: 'clear' | 'flagged' | 'blocked';
+  riskLevel: 'low' | 'medium' | 'high';
+  complianceFlags: string[];
+  moderationReason: string;
   sentAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+}
+
+export interface ConversationDealPayload {
+  productId: string;
+  title: string;
+  amount: number;
 }
 
 export interface ConversationListResponse {

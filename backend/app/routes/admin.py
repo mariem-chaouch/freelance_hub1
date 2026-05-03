@@ -4,7 +4,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from mongoengine.errors import ValidationError
 
-from ..models import Category, FreelancerProfile, Gig, Product, Report, User
+from ..models import Category, Conversation, FreelancerProfile, Gig, Product, Purchase, Report, User
 
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -109,6 +109,34 @@ def _serialize_report(report: Report) -> dict:
     }
 
 
+def _serialize_deal(conversation: Conversation) -> dict:
+    participants = [participant for participant in conversation.participants if participant]
+    client = next((participant for participant in participants if participant.role == "client"), None)
+    freelancer = next((participant for participant in participants if participant.role == "freelancer"), None)
+    product = conversation.product_id
+
+    return {
+        "id": str(conversation.id),
+        "status": conversation.dealStatus or "none",
+        "title": conversation.dealTitle or (product.title if product else "Accord commercial"),
+        "amount": float(conversation.dealAmount or 0),
+        "platformFeePercent": float(conversation.platformFeePercent or 0),
+        "platformFeeAmount": float(conversation.platformFeeAmount or 0),
+        "sellerNetAmount": float(conversation.sellerNetAmount or 0),
+        "moderationStatus": conversation.moderationStatus or "clear",
+        "complianceFlags": conversation.complianceFlags or [],
+        "adminReviewNote": conversation.adminReviewNote or "",
+        "productId": str(product.id) if product else None,
+        "productTitle": product.title if product else "",
+        "clientId": str(client.id) if client else None,
+        "clientName": client.full_name if client else "Client",
+        "freelancerId": str(freelancer.id) if freelancer else None,
+        "freelancerName": freelancer.full_name if freelancer else "Freelancer",
+        "updatedAt": conversation.updatedAt.isoformat() if conversation.updatedAt else None,
+        "createdAt": conversation.createdAt.isoformat() if conversation.createdAt else None,
+    }
+
+
 def _build_tags() -> list[dict]:
     tags_counter: Counter[str] = Counter()
 
@@ -153,6 +181,11 @@ def get_dashboard():
     product_items = [_serialize_product(product) for product in Product.objects.order_by("-updatedAt")]
     category_items = [_serialize_category(category) for category in Category.objects.order_by("name")]
     report_items = [_serialize_report(report) for report in Report.objects.order_by("-updatedAt")]
+    deal_items = [
+        _serialize_deal(conversation)
+        for conversation in Conversation.objects(dealStatus__in=["pending_admin_review", "approved", "rejected"]).order_by("-updatedAt")
+    ]
+    purchase_items = list(Purchase.objects.order_by("-purchaseDate"))
 
     stats = {
         "pendingFreelancers": sum(
@@ -163,6 +196,9 @@ def get_dashboard():
         "openReports": sum(1 for item in report_items if item["status"] in {"open", "reviewing"}),
         "categories": len(category_items),
         "tags": len(_build_tags()),
+        "pendingDeals": sum(1 for item in deal_items if item["status"] == "pending_admin_review"),
+        "approvedDeals": sum(1 for item in deal_items if item["status"] == "approved"),
+        "platformRevenue": round(sum(float(item.platformFeeAmount or 0) for item in purchase_items), 2),
     }
 
     return jsonify(
@@ -173,6 +209,7 @@ def get_dashboard():
         categories=category_items,
         tags=_build_tags(),
         reports=report_items,
+        deals=deal_items,
     ), 200
 
 
@@ -422,3 +459,42 @@ def update_report_status(report_id: str):
     report.reviewed_by = admin
     report.save()
     return jsonify(report=_serialize_report(report)), 200
+
+
+@admin_bp.patch("/deals/<conversation_id>/status")
+@jwt_required()
+def update_deal_status(conversation_id: str):
+    admin = _require_admin()
+    data = request.get_json() or {}
+    status = (data.get("status") or "").strip().lower()
+    review_note = (data.get("reviewNote") or "").strip()
+
+    if status not in {"pending_admin_review", "approved", "rejected"}:
+        return jsonify(message="Invalid status"), 400
+
+    try:
+        conversation = Conversation.objects(id=conversation_id).first()
+    except ValidationError:
+        conversation = None
+
+    if not conversation:
+        return jsonify(message="Deal not found"), 404
+    if conversation.dealStatus == "none":
+        return jsonify(message="No deal is attached to this conversation"), 400
+
+    conversation.dealStatus = status
+    conversation.adminReviewNote = review_note or (
+        "Accord valide et pret pour un achat trace par la plateforme."
+        if status == "approved"
+        else "Accord rejete par l administration."
+    )
+    if status == "approved" and conversation.moderationStatus != "blocked":
+        conversation.moderationStatus = "clear"
+    elif status == "rejected" and conversation.moderationStatus != "blocked":
+        conversation.moderationStatus = "under_review"
+    conversation.save()
+
+    return jsonify(
+        deal=_serialize_deal(conversation),
+        reviewedBy=admin.full_name,
+    ), 200

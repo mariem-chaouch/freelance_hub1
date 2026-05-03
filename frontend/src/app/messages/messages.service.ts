@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
 import {
+  ConversationDealPayload,
   ConversationListResponse,
   ConversationResponse,
   MessageListResponse,
@@ -35,8 +36,14 @@ export class MessagesService {
     return this.getWithApiFallback<ConversationResponse>(`/messages/conversations/${conversationId}`);
   }
 
-  createConversation(participantId: string): Observable<ConversationResponse> {
-    return this.postWithApiFallback<ConversationResponse>('/messages/conversations', { participantId }).pipe(
+  createConversation(participantId: string, productId?: string | null): Observable<ConversationResponse> {
+    return this.postWithApiFallback<ConversationResponse>('/messages/conversations', { participantId, productId }).pipe(
+      tap(() => this.clearConversationsCache())
+    );
+  }
+
+  createDeal(conversationId: string, payload: ConversationDealPayload): Observable<ConversationResponse> {
+    return this.postWithApiFallback<ConversationResponse>(`/messages/conversations/${conversationId}/deal`, payload).pipe(
       tap(() => this.clearConversationsCache())
     );
   }

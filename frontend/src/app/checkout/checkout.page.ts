@@ -45,6 +45,14 @@ export class CheckoutPage {
     return !!this.purchase?.id;
   }
 
+  get purchasePlatformFee(): number {
+    return this.purchase?.platformFeeAmount || 0;
+  }
+
+  get purchaseSellerNet(): number {
+    return this.purchase?.sellerNetAmount || 0;
+  }
+
   goBack(): void {
     void this.router.navigateByUrl('/store');
   }

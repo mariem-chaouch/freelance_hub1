@@ -8,7 +8,9 @@ from flask import Blueprint, jsonify, request, send_file, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 from mongoengine.errors import ValidationError
 
-from ..models import Feedback, Product, Purchase, User
+from ..models import Conversation, Feedback, Product, Purchase, User
+
+DEFAULT_PLATFORM_FEE_PERCENT = 12.0
 
 
 products_bp = Blueprint("products", __name__, url_prefix="/products")
@@ -57,10 +59,24 @@ def _serialize_purchase(purchase: Purchase | None) -> dict | None:
         "productId": str(purchase.product_id.id) if purchase.product_id else None,
         "productTitle": purchase.product_id.title if purchase.product_id else "Produit",
         "amount": purchase.amount,
+        "grossAmount": purchase.grossAmount or purchase.amount,
+        "platformFeePercent": purchase.platformFeePercent or DEFAULT_PLATFORM_FEE_PERCENT,
+        "platformFeeAmount": purchase.platformFeeAmount or 0,
+        "sellerNetAmount": purchase.sellerNetAmount or purchase.amount,
+        "status": purchase.status or "completed",
+        "conversationId": str(purchase.conversation_id.id) if purchase.conversation_id else None,
         "downloadUrl": purchase.downloadUrl or "",
         "purchaseDate": purchase.purchaseDate.isoformat() if purchase.purchaseDate else None,
         "fileName": _purchase_filename(purchase.product_id) if purchase.product_id else "download.zip",
     }
+
+
+def _find_approved_conversation_deal(client: User, product: Product) -> Conversation | None:
+    return Conversation.objects(
+        participants=client,
+        product_id=product,
+        dealStatus="approved",
+    ).order_by("-updatedAt").first()
 
 
 def _serialize_product(
@@ -222,16 +238,39 @@ def purchase_product(product_id: str):
     if product.status != "approved":
         return jsonify(message="This product is not available for purchase"), 400
 
+    approved_deal = _find_approved_conversation_deal(current_user, product)
+    gross_amount = round(float(approved_deal.dealAmount), 2) if approved_deal else round(float(product.price), 2)
+    platform_fee_percent = (
+        round(float(approved_deal.platformFeePercent or DEFAULT_PLATFORM_FEE_PERCENT), 2)
+        if approved_deal else DEFAULT_PLATFORM_FEE_PERCENT
+    )
+    platform_fee_amount = round(gross_amount * platform_fee_percent / 100, 2)
+    seller_net_amount = round(gross_amount - platform_fee_amount, 2)
+
     purchase = Purchase.objects(client_id=current_user, product_id=product).first()
     if not purchase:
         purchase = Purchase(
             client_id=current_user,
+            seller_id=product.freelancer_id,
             product_id=product,
-            amount=product.price,
+            conversation_id=approved_deal,
+            amount=gross_amount,
+            grossAmount=gross_amount,
+            platformFeePercent=platform_fee_percent,
+            platformFeeAmount=platform_fee_amount,
+            sellerNetAmount=seller_net_amount,
+            status="completed",
         ).save()
 
     purchase.downloadUrl = url_for("products.download_purchase", purchase_id=str(purchase.id), _external=True)
-    purchase.amount = product.price
+    purchase.seller_id = product.freelancer_id
+    purchase.conversation_id = approved_deal
+    purchase.amount = gross_amount
+    purchase.grossAmount = gross_amount
+    purchase.platformFeePercent = platform_fee_percent
+    purchase.platformFeeAmount = platform_fee_amount
+    purchase.sellerNetAmount = seller_net_amount
+    purchase.status = "completed"
     purchase.save()
 
     return jsonify(

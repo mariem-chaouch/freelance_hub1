@@ -246,7 +246,7 @@ import { MessagesService } from './messages.service';
       --background: #ffffff;
       --border-width: 0;
       --min-height: 70px;
-      padding: 6px 10px 8px;
+      padding: 6px 10px calc(8px + var(--app-safe-area-bottom));
     }
 
     .mobile-bottom-nav-inner {

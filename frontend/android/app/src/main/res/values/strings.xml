@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Flowlancer</string>
+    <string name="title_activity_main">Flowlancer</string>
+    <string name="package_name">com.freelancehub.app</string>
+    <string name="custom_url_scheme">com.freelancehub.app</string>
+</resources>

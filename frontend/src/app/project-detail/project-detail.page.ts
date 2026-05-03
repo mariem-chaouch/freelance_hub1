@@ -113,7 +113,10 @@ export class ProjectDetailPage {
     this.errorMessage = '';
 
     this.messagesService
-      .createConversation(this.project.ownerId)
+      .createConversation(
+        this.project.ownerId,
+        this.project.source === 'product' ? this.project.id : null,
+      )
       .pipe(finalize(() => (this.isContactLoading = false)))
       .subscribe({
         next: ({ conversation }) => {

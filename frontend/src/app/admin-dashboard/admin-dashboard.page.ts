@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AlertController, ToastController } from '@ionic/angular';
 import { AuthService } from '../services/auth.service';
-import { AdminDashboardResponse, AdminService } from '../services/admin.service';
+import { AdminDashboardResponse, AdminDealDto, AdminService } from '../services/admin.service';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -13,8 +13,8 @@ import { AdminDashboardResponse, AdminService } from '../services/admin.service'
   standalone: false,
 })
 export class AdminDashboardPage {
-  readonly sections = ['overview', 'freelancers', 'gigs', 'products', 'taxonomy', 'reports'];
-  readonly statusFilters = ['all', 'draft', 'pending', 'approved', 'rejected', 'open', 'reviewing', 'resolved', 'dismissed'];
+  readonly sections = ['overview', 'freelancers', 'gigs', 'products', 'deals', 'taxonomy', 'reports'];
+  readonly statusFilters = ['all', 'draft', 'pending', 'approved', 'rejected', 'open', 'reviewing', 'resolved', 'dismissed', 'pending_admin_review'];
   readonly pageSize = 8;
   readonly searchInputId = 'admin-dashboard-search';
   selectedSection = 'overview';
@@ -36,12 +36,14 @@ export class AdminDashboardPage {
     freelancers: { key: 'fullName', direction: 'asc' },
     gigs: { key: 'title', direction: 'asc' },
     products: { key: 'title', direction: 'asc' },
+    deals: { key: 'updatedAt', direction: 'desc' },
     reports: { key: 'createdAt', direction: 'desc' },
   };
   pageBySection: Record<string, number> = {
     freelancers: 1,
     gigs: 1,
     products: 1,
+    deals: 1,
     reports: 1,
   };
 
@@ -70,21 +72,25 @@ export class AdminDashboardPage {
   get categories() { return this.dashboard?.categories || []; }
   get tags() { return this.dashboard?.tags || []; }
   get reports() { return this.dashboard?.reports || []; }
+  get deals(): AdminDealDto[] { return this.dashboard?.deals || []; }
   get filteredFreelancers() { return this.sortItems(this.freelancers.filter((i) => this.matchesSearch([i.fullName, i.email, i.bio, ...(i.skills || [])]) && this.matchesStatus(i.validationStatus)), 'freelancers'); }
   get filteredGigs() { return this.sortItems(this.gigs.filter((i) => this.matchesSearch([i.title, i.description, i.freelancerName, ...(i.categories || []), ...(i.tags || [])]) && this.matchesStatus(i.status)), 'gigs'); }
   get filteredProducts() { return this.sortItems(this.products.filter((i) => this.matchesSearch([i.title, i.description, i.freelancerName, i.version, i.license, ...(i.categories || []), ...(i.tags || [])]) && this.matchesStatus(i.status)), 'products'); }
+  get filteredDeals() { return this.sortItems(this.deals.filter((i) => this.matchesSearch([i.title, i.productTitle, i.clientName, i.freelancerName, i.adminReviewNote, ...(i.complianceFlags || [])]) && this.matchesStatus(i.status)), 'deals'); }
   get filteredCategories() { return this.categories.filter((i) => this.matchesSearch([i.name, i.description])); }
   get filteredTags() { return this.tags.filter((i) => this.matchesSearch([i.name])); }
   get filteredReports() { return this.sortItems(this.reports.filter((i) => this.matchesSearch([i.targetLabel, i.reason, i.reporterName, i.targetType, i.reviewNote]) && this.matchesStatus(i.status)), 'reports'); }
   get paginatedFreelancers() { return this.paginate(this.filteredFreelancers, 'freelancers'); }
   get paginatedGigs() { return this.paginate(this.filteredGigs, 'gigs'); }
   get paginatedProducts() { return this.paginate(this.filteredProducts, 'products'); }
+  get paginatedDeals() { return this.paginate(this.filteredDeals, 'deals'); }
   get paginatedTaxonomyCategories() { return this.filteredCategories; }
   get paginatedTaxonomyTags() { return this.filteredTags; }
   get paginatedReports() { return this.paginate(this.filteredReports, 'reports'); }
   get pendingFreelancers() { return this.freelancers.filter((i) => ['draft', 'pending'].includes(i.validationStatus)); }
   get pendingGigs() { return this.gigs.filter((i) => i.status === 'pending'); }
   get pendingProducts() { return this.products.filter((i) => i.status === 'pending'); }
+  get pendingDeals() { return this.deals.filter((i) => i.status === 'pending_admin_review'); }
   get openReports() { return this.reports.filter((i) => ['open', 'reviewing'].includes(i.status)); }
 
   loadDashboard(forceRefresh = false): void {
@@ -234,8 +240,23 @@ export class AdminDashboardPage {
     });
   }
 
+  async updateDealStatus(id: string, status: string): Promise<void> {
+    if (status === 'rejected') {
+      const confirmed = await this.confirmAction('Rejeter cet accord ?', 'La transaction restera bloquee tant qu un accord conforme n est pas repropose.');
+      if (!confirmed) return;
+    }
+    this.startSaving();
+    this.adminService.updateDealStatus(id, status, this.reportNoteById[id] || '').pipe(finalize(() => (this.isSaving = false))).subscribe({
+      next: () => {
+        void this.presentToast('Accord commercial mis a jour.', 'success');
+        this.loadDashboard(true);
+      },
+      error: (error) => this.handleActionError(error, 'Mise a jour accord impossible.'),
+    });
+  }
+
   getStatusLabel(status: string): string {
-    return { draft: 'Brouillon', pending: 'En attente', approved: 'Approuve', rejected: 'Rejete', active: 'Actif', blocked: 'Bloque', open: 'Ouvert', reviewing: 'En revue', resolved: 'Traite', dismissed: 'Ignore' }[status] || status;
+    return { draft: 'Brouillon', pending: 'En attente', approved: 'Approuve', rejected: 'Rejete', active: 'Actif', blocked: 'Bloque', open: 'Ouvert', reviewing: 'En revue', resolved: 'Traite', dismissed: 'Ignore', pending_admin_review: 'Validation admin' }[status] || status;
   }
 
   getStatusClass(status: string): string {
@@ -248,6 +269,7 @@ export class AdminDashboardPage {
       freelancers: 'Freelancers',
       gigs: 'Gigs',
       products: 'Produits',
+      deals: 'Accords',
       taxonomy: 'Taxonomie',
       reports: 'Signalements',
     }[section] || section;
@@ -259,6 +281,7 @@ export class AdminDashboardPage {
       freelancers: 'person-outline',
       gigs: 'briefcase-outline',
       products: 'cube-outline',
+      deals: 'cash-outline',
       taxonomy: 'pricetags-outline',
       reports: 'flag-outline',
     }[section] || 'ellipse-outline';
@@ -270,6 +293,7 @@ export class AdminDashboardPage {
       freelancers: 'Nom, email, bio, competence...',
       gigs: 'Titre, freelance, categorie, tag...',
       products: 'Titre, version, licence, tag...',
+      deals: 'Produit, client, freelancer, note...',
       taxonomy: 'Categorie, description ou tag...',
       reports: 'Cible, raison, reporteur...',
     }[this.selectedSection] || 'Rechercher...';
@@ -331,6 +355,7 @@ export class AdminDashboardPage {
     if (section === 'freelancers') return this.filteredFreelancers.length;
     if (section === 'gigs') return this.filteredGigs.length;
     if (section === 'products') return this.filteredProducts.length;
+    if (section === 'deals') return this.filteredDeals.length;
     if (section === 'taxonomy') return this.filteredCategories.length + this.filteredTags.length;
     if (section === 'reports') return this.filteredReports.length;
     return 0;
@@ -425,7 +450,7 @@ export class AdminDashboardPage {
   }
 
   private normalizePagination(): void {
-    for (const section of ['freelancers', 'gigs', 'products', 'reports']) {
+    for (const section of ['freelancers', 'gigs', 'products', 'deals', 'reports']) {
       const max = this.getSectionTotalPages(section);
       this.pageBySection[section] = Math.min(this.getSectionPage(section), max);
     }

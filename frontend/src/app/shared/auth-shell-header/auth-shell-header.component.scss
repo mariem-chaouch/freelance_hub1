@@ -8,9 +8,9 @@ ion-header {
   ion-toolbar {
     --background: #ffffff;
     --border-width: 0;
-    --min-height: 64px;
+    --min-height: 72px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    padding: 0 16px;
+    padding: 8px 16px 6px;
   }
 }
 
@@ -33,16 +33,17 @@ ion-header {
 
   .app-title {
     display: inline-flex;
-    align-items: baseline;
-    gap: 1px;
+    align-items: center;
+    gap: 0;
     font-family: 'Syne', 'Segoe UI', sans-serif;
     font-weight: 800;
     font-size: 23px;
     padding: 0;
-    letter-spacing: -0.08em;
+    letter-spacing: -0.05em;
     margin: 0;
     text-transform: none;
-    line-height: 1;
+    line-height: 1.08;
+    white-space: nowrap;
   }
 
   .app-title-flow {
@@ -97,12 +98,13 @@ ion-header {
 @media (max-width: 768px) {
   ion-header {
     ion-toolbar {
-      --min-height: 56px;
+      --min-height: 64px;
       padding: 0 12px;
     }
   }
 
   .logo-section .app-title {
-    font-size: 20px;
+    font-size: 19px;
+    line-height: 1.1;
   }
 }

@@ -25,6 +25,15 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
+:root {
+  --app-safe-area-top: max(env(safe-area-inset-top), var(--ion-safe-area-top, 0px));
+  --app-safe-area-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+ion-header {
+  padding-top: var(--app-safe-area-top);
+}
+
 /**
  * Ionic Dark Mode
  * -----------------------------------------------------
