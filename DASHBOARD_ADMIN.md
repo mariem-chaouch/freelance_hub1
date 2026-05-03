@@ -2,16 +2,24 @@
 
 ## Vue d'ensemble
 
-Le dashboard admin sert a moderer et superviser la plateforme. Il centralise :
+Le dashboard admin centralise la moderation et la supervision de la plateforme Flowlancer.
+
+Il couvre :
 
 - les freelancers
 - les gigs
 - les produits
+- les accords commerciaux client/freelancer
 - les categories
 - les tags
 - les signalements
 
-Le frontend principal est dans [frontend/src/app/admin-dashboard/admin-dashboard.page.ts](/c:/Users/marie/Desktop/freelance_hub/frontend/src/app/admin-dashboard/admin-dashboard.page.ts), le template dans [frontend/src/app/admin-dashboard/admin-dashboard.page.html](/c:/Users/marie/Desktop/freelance_hub/frontend/src/app/admin-dashboard/admin-dashboard.page.html), le service API dans [frontend/src/app/services/admin.service.ts](/c:/Users/marie/Desktop/freelance_hub/frontend/src/app/services/admin.service.ts), et le backend dans [backend/app/routes/admin.py](/c:/Users/marie/Desktop/freelance_hub/backend/app/routes/admin.py).
+Les fichiers principaux sont :
+
+- [frontend/src/app/admin-dashboard/admin-dashboard.page.ts](/c:/Users/marie/Desktop/freelance_hub/frontend/src/app/admin-dashboard/admin-dashboard.page.ts)
+- [frontend/src/app/admin-dashboard/admin-dashboard.page.html](/c:/Users/marie/Desktop/freelance_hub/frontend/src/app/admin-dashboard/admin-dashboard.page.html)
+- [frontend/src/app/services/admin.service.ts](/c:/Users/marie/Desktop/freelance_hub/frontend/src/app/services/admin.service.ts)
+- [backend/app/routes/admin.py](/c:/Users/marie/Desktop/freelance_hub/backend/app/routes/admin.py)
 
 ## Architecture
 
@@ -19,44 +27,38 @@ Le frontend principal est dans [frontend/src/app/admin-dashboard/admin-dashboard
 [Admin UI]
   -> AdminDashboardPage
   -> AdminService
-  -> AuthInterceptor ajoute Bearer token
+  -> AuthInterceptor
   -> /admin/*
-  -> backend Flask admin.py
+  -> Flask blueprints
   -> MongoDB
 ```
 
-Le frontend affiche, filtre, trie et pagine.
-Le backend verifie les droits admin et modifie les donnees.
+Le frontend s'occupe de l'affichage, du tri, du filtrage et de la pagination locale.
+Le backend verifie les droits admin, charge les donnees et applique les mutations.
 
 ## Securite
 
-Cote frontend, dans `ionViewWillEnter()`, la page verifie que l'utilisateur courant a le role `admin`. Sinon, elle redirige vers `/home`.
+Protection frontend :
 
-Cote backend, toutes les routes admin utilisent `@jwt_required()` puis `_require_admin()`. Si l'utilisateur n'est pas admin, la route renvoie `403`.
+- `AuthGuard`
+- `AdminGuard`
+- verification de role dans `ionViewWillEnter()`
 
-Donc :
+Protection backend :
 
-- le frontend protege l'acces visuel
-- le backend protege l'acces reel
+- `@jwt_required()`
+- `_require_admin()`
+
+Le frontend protege l'acces visuel.
+Le backend protege l'acces reel.
 
 ## Chargement principal
 
-Quand la page s'ouvre :
-
-```text
-AdminDashboardPage
-  -> loadDashboard()
-  -> AdminService.getDashboard()
-  -> GET /admin/dashboard
-  -> backend assemble toutes les donnees
-  -> frontend stocke la reponse dans dashboard
-```
-
-La route principale est :
+La page appelle :
 
 - `GET /admin/dashboard`
 
-Elle renvoie :
+La reponse contient :
 
 ```text
 {
@@ -64,67 +66,48 @@ Elle renvoie :
   freelancers,
   gigs,
   products,
+  deals,
   categories,
   tags,
   reports
 }
 ```
 
-Le frontend ne charge donc pas chaque bloc separement. Il recupere tout en une seule requete.
+Le dashboard repose donc sur une seule requete d'agregation.
 
-## Donnees renvoyees par le backend
+## Collections impliquees
 
-Le backend lit plusieurs collections :
+Le backend lit ou met a jour principalement :
 
 - `User`
 - `FreelancerProfile`
 - `Gig`
 - `Product`
+- `Conversation`
+- `Purchase`
 - `Category`
 - `Report`
 
-Les fonctions de serialisation principales sont :
-
-- `_serialize_freelancer()`
-- `_serialize_gig()`
-- `_serialize_product()`
-- `_serialize_category()`
-- `_serialize_report()`
-
-Les tags sont reconstruits dynamiquement avec `_build_tags()` a partir des gigs et produits.
-
-## Sections du dashboard
+## Sections fonctionnelles
 
 ### 1. Overview
 
-La section `overview` affiche :
+Affiche :
 
-- les KPI
-- les priorites
-- les compteurs principaux
-
-Les stats sont calculees dans le backend puis affichees dans le hero et les cartes KPI du frontend.
+- KPI
+- priorites de moderation
+- revenu plateforme
+- volume d'accords
 
 ### 2. Freelancers
 
-Cette section permet de moderer les profils freelancers.
+Permet de valider les comptes freelancers.
 
-Le frontend appelle :
-
-- `updateFreelancerStatus(id, validationStatus)`
-
-Le service appelle :
+Route :
 
 - `PATCH /admin/freelancers/<user_id>/validation`
 
-Le backend :
-
-- verifie le role admin
-- met a jour `FreelancerProfile.validationStatus`
-- met a jour `User.status`
-- renvoie le freelancer mis a jour
-
-Statuts de validation possibles :
+Statuts :
 
 - `draft`
 - `pending`
@@ -133,19 +116,13 @@ Statuts de validation possibles :
 
 ### 3. Gigs
 
-Cette section permet de moderer les services.
+Permet de moderer les services.
 
-Le frontend appelle :
-
-- `updateGigStatus(id, status)`
-
-Le service appelle :
+Route :
 
 - `PATCH /admin/gigs/<gig_id>/status`
 
-Le backend met a jour `gig.status`.
-
-Statuts possibles :
+Statuts :
 
 - `pending`
 - `approved`
@@ -153,174 +130,123 @@ Statuts possibles :
 
 ### 4. Products
 
-Cette section permet de moderer les produits du store.
+Permet de moderer les produits du store.
 
-Le frontend appelle :
-
-- `updateProductStatus(id, status)`
-
-Le service appelle :
+Route :
 
 - `PATCH /admin/products/<product_id>/status`
 
-Le backend met a jour `product.status`.
+### 5. Deals
 
-### 5. Taxonomy
+Permet de controler les accords commerciaux issus des conversations.
 
-Cette section sert a gerer :
+Chaque deal expose :
 
-- les categories
-- les tags
+- le client
+- le freelancer
+- le produit
+- le montant total
+- la commission plateforme
+- le net freelancer
+- le statut de moderation
 
-Categories :
+Route :
+
+- `PATCH /admin/deals/<conversation_id>/status`
+
+Statuts :
+
+- `pending_admin_review`
+- `approved`
+- `rejected`
+
+### 6. Taxonomy
+
+Gestion des categories et tags.
+
+Routes :
 
 - `POST /admin/categories`
 - `PATCH /admin/categories/<category_id>`
 - `DELETE /admin/categories/<category_id>`
-
-Tags :
-
 - `PATCH /admin/tags/rename`
 - `DELETE /admin/tags/<tag_name>`
 
-Le backend interdit la suppression d'une categorie si elle est encore utilisee par des gigs ou produits.
+### 7. Reports
 
-### 6. Reports
+Traitement des signalements.
 
-Cette section sert a traiter les signalements.
-
-Creation d'un signalement :
+Routes :
 
 - `POST /admin/reports`
-
-Mise a jour d'un signalement :
-
 - `PATCH /admin/reports/<report_id>/status`
 
-Statuts possibles :
+Statuts :
 
 - `open`
 - `reviewing`
 - `resolved`
 - `dismissed`
 
-Le backend stocke aussi une note admin `reviewNote`.
-
-## Flux complet d'une action
-
-Exemple : approuver un gig
-
-```text
-[Admin clique "Approuver"]
-  -> AdminDashboardPage.updateGigStatus(id, 'approved')
-  -> AdminService.updateGigStatus(...)
-  -> PATCH /admin/gigs/:id/status
-  -> backend verifie admin
-  -> backend modifie Gig.status
-  -> backend renvoie le gig mis a jour
-  -> frontend affiche un toast
-  -> frontend relance loadDashboard()
-```
-
-Meme logique pour :
-
-- freelancers
-- produits
-- categories
-- tags
-- reports
-
 ## Role du frontend
 
-Le frontend s'occupe surtout de :
+Le frontend :
 
-- afficher les sections
-- lancer les requetes
-- filtrer localement
-- rechercher localement
-- trier localement
-- paginer localement
-- afficher les confirmations et toasts
+- charge le dashboard
+- filtre localement
+- trie localement
+- pagine localement
+- affiche confirmations et toasts
 
-Fonctions importantes dans `admin-dashboard.page.ts` :
+Fonctions importantes :
 
 - `loadDashboard()`
 - `matchesSearch()`
 - `matchesStatus()`
-- `paginate()`
 - `sortItems()`
+- `paginate()`
 
 ## Role du backend
 
-Le backend s'occupe de :
+Le backend :
 
-- verifier que l'utilisateur est admin
-- charger les donnees depuis MongoDB
-- construire les stats
-- normaliser les reponses JSON
-- appliquer les changements de statut
-- gerer categories, tags et reports
+- verifie que l'utilisateur est admin
+- construit les stats globales
+- serialise les entites
+- applique les changements de statut
+- calcule le revenu plateforme a partir des achats
 
 ## Points techniques importants
 
-### Tout est charge d'un coup
+### Chargement en bloc
 
-Le dashboard repose surtout sur `GET /admin/dashboard`.
-
-Avantage :
+Avantages :
 
 - implementation simple
-- interface rapide a construire
+- experience admin rapide sur petits et moyens volumes
 
-Limite :
+Limites :
 
-- si beaucoup de donnees, la reponse devient lourde
-- la pagination est seulement frontend
-- le tri et la recherche ne sont pas faits en base
+- la reponse peut devenir lourde
+- tri, recherche et pagination ne sont pas faits en base
 
-### Pagination et recherche
+### Deals et commission
 
-Actuellement :
+Le dashboard admin complete le business plan :
 
-- recherche cote frontend
-- tri cote frontend
-- pagination cote frontend
+1. client et freelancer se mettent d'accord dans une conversation
+2. un deal est cree avec montant et commission
+3. l'admin approuve ou rejette
+4. l'achat final enregistre la commission plateforme
 
-Donc le backend renvoie tout, puis Angular filtre localement.
-
-### Fallback API
-
-`AdminService` utilise un mecanisme de fallback d'URL :
-
-- `environment.apiUrl`
-- `http://localhost:8000`
-- `http://127.0.0.1:8000`
-- `http://10.0.2.2:8000`
-- parfois `http://<hostname>:8000`
-
-Cela aide quand l'app tourne dans des contextes differents.
-
-## Resume simple
-
-Le dashboard admin fonctionne ainsi :
-
-1. l'admin se connecte
-2. le token JWT est stocke
-3. le frontend appelle `/admin/dashboard`
-4. le backend verifie que l'utilisateur est admin
-5. le backend renvoie stats + listes
-6. le frontend affiche, filtre, trie et pagine
-7. quand l'admin agit, le frontend appelle une route `PATCH/POST/DELETE`
-8. le backend modifie la base
-9. le frontend recharge le dashboard
-
-## Endpoints utilises
+## Endpoints admin
 
 ```text
 GET    /admin/dashboard
 PATCH  /admin/freelancers/:id/validation
 PATCH  /admin/gigs/:id/status
 PATCH  /admin/products/:id/status
+PATCH  /admin/deals/:id/status
 POST   /admin/categories
 PATCH  /admin/categories/:id
 DELETE /admin/categories/:id
@@ -330,3 +256,7 @@ POST   /admin/reports
 PATCH  /admin/reports/:id/status
 ```
 
+## Resume
+
+Le dashboard admin est une couche de pilotage transverse.
+Il relie moderation de contenu, validation commerciale et controle de la plateforme dans une seule interface.
