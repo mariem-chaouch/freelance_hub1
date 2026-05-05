@@ -1,24 +1,22 @@
 <ion-header translucent="true" class="admin-header">
   <ion-toolbar>
-    <div class="toolbar-shell">
-      <div class="toolbar-brand">
-        <span class="toolbar-brand__icon">
-          <ion-icon name="grid-outline"></ion-icon>
-        </span>
-        <div class="toolbar-brand__copy">
-          <strong>Dashboard admin</strong>
-          <span>Moderation et supervision</span>
+    <div class="header-container">
+      <div class="logo-section">
+        <div class="logo-copy">
+          <span class="app-title" aria-hidden="true">
+            <span class="app-title-flow">Flow</span><span class="app-title-lancer">lancer</span>
+          </span>
+          <span class="logo-caption">Admin dashboard</span>
         </div>
       </div>
-      <div class="toolbar-actions">
-    <ion-buttons slot="end">
-      <ion-button class="header-icon-btn" fill="clear" (click)="loadDashboard()" [disabled]="isLoading || isSaving" aria-label="Actualiser">
-        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-      </ion-button>
-      <ion-button class="header-icon-btn logout-btn" fill="clear" (click)="logout()" aria-label="Quitter">
-        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
+
+      <div class="actions-section">
+        <ion-button class="notification-btn" fill="clear" (click)="loadDashboard()" [disabled]="isLoading || isSaving" aria-label="Actualiser">
+          <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" (click)="logout()" class="logout-btn" aria-label="Quitter">
+          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+        </ion-button>
       </div>
     </div>
   </ion-toolbar>
@@ -46,10 +44,10 @@
     <ng-container *ngIf="!isLoading && stats">
       <section class="hero-panel">
         <div class="hero-copy">
-          <p class="hero-eyebrow">Administration</p>
-          <h1>Validation Freelancers, Gigs, Produits</h1>
+          <p class="hero-eyebrow">Flowlancer Admin</p>
+          <h1>Moderation, validation et supervision</h1>
           <p class="hero-description">
-            Gere la moderation, les categories, les tags et les signalements depuis une vue plus claire et plus rapide.
+            Gere les profils, services, produits et signalements avec le meme langage visuel que le reste de l experience Flowlancer.
           </p>
           <div class="hero-actions">
             <button type="button" class="hero-action primary" (click)="selectSection('freelancers')">
@@ -64,7 +62,7 @@
         </div>
         <div class="hero-highlight">
           <span class="hero-highlight__label">A traiter</span>
-          <strong class="hero-highlight__value">{{ pendingFreelancers.length + pendingGigs.length + pendingProducts.length + openReports.length }}</strong>
+          <strong class="hero-highlight__value">{{ pendingFreelancers.length + pendingGigs.length + pendingProducts.length + pendingDeals.length + openReports.length }}</strong>
           <span class="hero-highlight__text">elements prioritaires</span>
         </div>
       </section>
@@ -84,6 +82,11 @@
           <div class="kpi-icon"><ion-icon name="cube-outline"></ion-icon></div>
           <strong>{{ stats.pendingProducts }}</strong>
           <span>Produits en attente</span>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon"><ion-icon name="cash-outline"></ion-icon></div>
+          <strong>{{ stats.pendingDeals }}</strong>
+          <span>Accords a valider</span>
         </article>
         <article class="kpi-card">
           <div class="kpi-icon alert"><ion-icon name="flag-outline"></ion-icon></div>
@@ -114,6 +117,10 @@
                 <div><strong>Validation produits</strong><span>Assets, versions et licences</span></div>
                 <em>{{ pendingProducts.length }}</em>
               </button>
+              <button type="button" class="priority-item" (click)="selectSection('deals')">
+                <div><strong>Validation accords</strong><span>Commission, produit et conformite</span></div>
+                <em>{{ pendingDeals.length }}</em>
+              </button>
               <button type="button" class="priority-item" (click)="selectSection('reports')">
                 <div><strong>Moderation signalements</strong><span>Cas ouverts ou en revue</span></div>
                 <em>{{ openReports.length }}</em>
@@ -135,6 +142,8 @@
               <div class="mini-stat"><span>Tags</span><strong>{{ stats.tags }}</strong></div>
               <div class="mini-stat"><span>Freelancers total</span><strong>{{ freelancers.length }}</strong></div>
               <div class="mini-stat"><span>Produits total</span><strong>{{ products.length }}</strong></div>
+              <div class="mini-stat"><span>Deals approuves</span><strong>{{ stats.approvedDeals }}</strong></div>
+              <div class="mini-stat"><span>Revenu plateforme</span><strong>{{ stats.platformRevenue | number:'1.0-2' }} TND</strong></div>
             </div>
           </ion-card-content>
         </ion-card>
@@ -358,6 +367,65 @@
             <ion-button size="small" class="action-btn primary" (click)="updateProductStatus(item.id, 'approved')"><ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>Approuver</ion-button>
             <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateProductStatus(item.id, 'pending')"><ion-icon slot="start" name="time-outline"></ion-icon>Attente</ion-button>
             <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateProductStatus(item.id, 'rejected')"><ion-icon slot="start" name="close-circle-outline"></ion-icon>Rejeter</ion-button>
+          </div>
+        </ion-card-content></ion-card>
+      </section>
+
+      <section *ngIf="selectedSection === 'deals'" class="content-section">
+        <div class="desktop-table">
+          <div class="desktop-table__head desktop-table__row">
+            <button class="desktop-sort" (click)="toggleSort('deals', 'title')"><span class="desktop-col"><ion-icon name="cube-outline"></ion-icon><span>Produit</span></span><span class="sort-indicator">{{ getSortDirection('deals', 'title') === 'desc' ? 'v' : '^' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('deals', 'clientName')"><span class="desktop-col"><ion-icon name="person-outline"></ion-icon><span>Client</span></span><span class="sort-indicator">{{ getSortDirection('deals', 'clientName') === 'desc' ? 'v' : '^' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('deals', 'status')"><span class="desktop-col"><ion-icon name="shield-checkmark-outline"></ion-icon><span>Statut</span></span><span class="sort-indicator">{{ getSortDirection('deals', 'status') === 'desc' ? 'v' : '^' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('deals', 'amount')"><span class="desktop-col"><ion-icon name="cash-outline"></ion-icon><span>Montants</span></span><span class="sort-indicator">{{ getSortDirection('deals', 'amount') === 'desc' ? 'v' : '^' }}</span></button>
+            <span class="desktop-col"><ion-icon name="flash-outline"></ion-icon><span>Actions</span></span>
+          </div>
+          <div class="desktop-table__body">
+            <div class="desktop-table__row" *ngFor="let item of paginatedDeals">
+              <div class="table-cell-main">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.freelancerName }} - {{ item.productTitle || 'Produit relie' }}</small>
+              </div>
+              <span class="table-compact-meta">{{ item.clientName }}</span>
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+              <span class="table-compact-meta">{{ item.amount | number:'1.0-2' }} TND - {{ item.platformFeeAmount | number:'1.0-2' }} TND plateforme</span>
+              <div class="table-actions report-actions">
+                <ion-item class="report-note-field desktop-only-field" lines="none">
+                  <ion-textarea [(ngModel)]="reportNoteById[item.id]" autoGrow="true" placeholder="Note admin"></ion-textarea>
+                </ion-item>
+                <div class="report-actions__buttons">
+                  <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateDealStatus(item.id, 'pending_admin_review')"><ion-icon slot="start" name="eye-outline"></ion-icon>En revue</ion-button>
+                  <ion-button size="small" class="action-btn primary" (click)="updateDealStatus(item.id, 'approved')"><ion-icon slot="start" name="checkmark-done-outline"></ion-icon>Approuver</ion-button>
+                  <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateDealStatus(item.id, 'rejected')"><ion-icon slot="start" name="ban-outline"></ion-icon>Rejeter</ion-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ion-card class="empty-state-card surface-card" *ngIf="!filteredDeals.length"><ion-card-content><ion-icon name="search-outline"></ion-icon><strong>Aucun accord trouve</strong><p>Les accords client-freelancer apparaitront ici pour validation.</p></ion-card-content></ion-card>
+
+        <ion-card *ngFor="let item of paginatedDeals" class="surface-card mobile-card"><ion-card-content>
+          <div class="mobile-card__head">
+            <div class="table-main">
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.clientName }} - {{ item.freelancerName }}</p>
+            </div>
+            <div class="table-meta">
+              <span class="status-pill" [ngClass]="getStatusClass(item.status)">{{ getStatusLabel(item.status) }}</span>
+            </div>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-cell">{{ item.amount | number:'1.0-2' }} TND</span>
+            <span class="meta-cell">{{ item.platformFeePercent | number:'1.0-0' }}%</span>
+            <span class="meta-cell">{{ item.platformFeeAmount | number:'1.0-2' }} TND</span>
+          </div>
+          <p class="muted-copy">{{ item.adminReviewNote || 'Aucune note admin pour le moment.' }}</p>
+          <ion-item lines="none"><ion-textarea [(ngModel)]="reportNoteById[item.id]" label="Note admin" labelPlacement="stacked"></ion-textarea></ion-item>
+          <div class="action-row">
+            <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateDealStatus(item.id, 'pending_admin_review')"><ion-icon slot="start" name="eye-outline"></ion-icon>En revue</ion-button>
+            <ion-button size="small" class="action-btn primary" (click)="updateDealStatus(item.id, 'approved')"><ion-icon slot="start" name="checkmark-done-outline"></ion-icon>Approuver</ion-button>
+            <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateDealStatus(item.id, 'rejected')"><ion-icon slot="start" name="ban-outline"></ion-icon>Rejeter</ion-button>
           </div>
         </ion-card-content></ion-card>
       </section>

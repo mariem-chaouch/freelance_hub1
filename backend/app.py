@@ -1,7 +1,7 @@
 import os
 import sys
 
-from app import create_app
+from server import app
 
 
 def _env_flag(name: str, default: bool) -> bool:
@@ -9,9 +9,6 @@ def _env_flag(name: str, default: bool) -> bool:
     if value is None:
         return default
     return value.strip().lower() in {"1", "true", "yes", "on"}
-
-
-app = create_app()
 
 
 if __name__ == "__main__":

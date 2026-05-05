@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import datetime, timedelta
 
 from flask import Blueprint, jsonify
@@ -16,11 +17,9 @@ def _seller_avatar(avatar_url: str | None, seller_id: str) -> str:
     return avatar_url or f"https://i.pravatar.cc/150?u=freelancer-{seller_id}"
 
 
-def _serialize_gig(gig: Gig) -> dict:
+def _serialize_gig(gig: Gig, profile: FreelancerProfile | None, reviews_count: int) -> dict:
     freelancer = gig.freelancer_id
-    profile = FreelancerProfile.objects(user_id=freelancer).first() if freelancer else None
     category_names = [category.name for category in gig.category_ids if category]
-    reviews_count = Feedback.objects(gig_id=gig).count()
     seller_id = str(freelancer.id) if freelancer else ""
 
     return {
@@ -49,10 +48,30 @@ def _serialize_gig(gig: Gig) -> dict:
 
 @gigs_bp.get("")
 def list_gigs():
-    serialized_gigs = [
-        _serialize_gig(gig)
-        for gig in Gig.objects(status="approved").order_by("-createdAt")
+    approved_gigs = list(Gig.objects(status="approved").order_by("-createdAt"))
+    active_gigs = [
+        gig for gig in approved_gigs
         if gig.freelancer_id and gig.freelancer_id.status == "active"
+    ]
+    freelancer_ids = [gig.freelancer_id for gig in active_gigs if gig.freelancer_id]
+    profiles_by_user_id = {
+        str(profile.user_id.id): profile
+        for profile in FreelancerProfile.objects(user_id__in=freelancer_ids)
+        if profile.user_id
+    }
+    review_counts = Counter(
+        str(feedback.gig_id.id)
+        for feedback in Feedback.objects(gig_id__in=active_gigs).only("gig_id")
+        if feedback.gig_id
+    )
+
+    serialized_gigs = [
+        _serialize_gig(
+            gig,
+            profiles_by_user_id.get(str(gig.freelancer_id.id)) if gig.freelancer_id else None,
+            review_counts.get(str(gig.id), 0),
+        )
+        for gig in active_gigs
     ]
 
     popular_ids = {

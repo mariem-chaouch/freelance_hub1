@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { BehaviorSubject, Observable, catchError, from, switchMap, throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { buildApiUrl, getApiBaseCandidates, getPrimaryApiBase } from './api-config';
 
 interface AuthResponse {
   access_token: string;
@@ -53,7 +53,7 @@ export interface AuthUser {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private API = environment.apiUrl.replace(/\/+$/, '');
+  private API = getPrimaryApiBase();
   private readonly TOKEN_KEY = 'token';
   private readonly USER_KEY = 'current_user';
   private readonly auth$ = new BehaviorSubject<boolean>(false);
@@ -153,26 +153,7 @@ export class AuthService {
   }
 
   private postWithApiFallback<T>(path: string, body: unknown): Observable<T> {
-    const tried = new Set<string>();
-    const baseList = [
-      this.API,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://10.0.2.2:8000',
-    ];
-
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-      baseList.push(`http://${currentHost}:8000`);
-    }
-
-    const endpoints = baseList
-      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
-      .filter((url) => {
-        if (tried.has(url)) return false;
-        tried.add(url);
-        return true;
-      });
+    const endpoints = getApiBaseCandidates().map((base) => buildApiUrl(base, path));
 
     const attempt = (index: number): Observable<T> => {
       return this.http.post<T>(endpoints[index], body).pipe(

@@ -173,7 +173,7 @@ export class ClientProfilePage {
       .subscribe({
         next: () => {
           this.closeOfferEditor();
-          this.loadProfile();
+          this.loadProfile(true);
         },
         error: (error) => {
           this.offerEditErrorMessage = error?.error?.message || "Impossible d'enregistrer les modifications.";
@@ -269,7 +269,7 @@ export class ClientProfilePage {
           if (closeConfirmation) {
             this.closeDeleteOfferModal();
           }
-          this.loadProfile();
+          this.loadProfile(true);
         },
         error: (error) => {
           const message = error?.error?.message || "Impossible de supprimer l'offre.";
@@ -293,19 +293,19 @@ export class ClientProfilePage {
       .uploadAvatar(file)
       .pipe(finalize(() => (this.isUploadingAvatar = false)))
       .subscribe({
-        next: () => this.loadProfile(),
+        next: () => this.loadProfile(true),
         error: (error) => {
           this.errorMessage = error?.error?.message || "Impossible de mettre a jour la photo.";
         },
       });
   }
 
-  private loadProfile(): void {
+  private loadProfile(forceRefresh = false): void {
     this.isLoading = true;
     this.errorMessage = '';
 
     this.clientProfileService
-      .getMyProfile()
+      .getMyProfile(forceRefresh)
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ client }) => {

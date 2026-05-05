@@ -127,6 +127,68 @@ ion-content {
   color: #b91c1c;
 }
 
+.status-banner.warning {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.deal-panel {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  background: #f8fbff;
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+}
+
+.deal-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  strong {
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+
+  span {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.deal-metrics,
+.deal-create {
+  display: grid;
+  gap: 8px;
+}
+
+.deal-metrics span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.deal-create input {
+  width: 100%;
+  border: 1px solid var(--border-light);
+  outline: 0;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
 .messages-list {
   display: flex;
   flex-direction: column;
@@ -231,7 +293,7 @@ ion-toolbar.composer-toolbar {
   --background: #ffffff;
   --border-width: 0;
   border-top: 1px solid var(--border-light);
-  padding: 8px 12px 0;
+  padding: 8px 12px var(--app-safe-area-bottom);
 }
 
 .composer {

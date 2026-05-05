@@ -61,7 +61,14 @@ def upsert_category(name: str, description: str):
     return Category(name=name, description=description).save()
 
 
-def upsert_freelancer_profile(user, bio: str, skills: list[str], cv_url: str, portfolio_links: list[str]):
+def upsert_freelancer_profile(
+    user,
+    bio: str,
+    skills: list[str],
+    cv_url: str,
+    portfolio_links: list[str],
+    validation_status: str = "approved",
+):
     return FreelancerProfile.objects(user_id=user).modify(
         upsert=True,
         new=True,
@@ -69,7 +76,7 @@ def upsert_freelancer_profile(user, bio: str, skills: list[str], cv_url: str, po
         set__skills=skills,
         set__cvUrl=cv_url,
         set__portfolioLinks=portfolio_links,
-        set__validationStatus="approved",
+        set__validationStatus=validation_status,
         set_on_insert__user_id=user,
     )
 
@@ -81,6 +88,7 @@ def upsert_gig(
     price: float,
     tags: list[str],
     categories: list[Category],
+    status: str = "approved",
 ):
     gig = Gig.objects(title=title, freelancer_id=freelancer).first()
     if gig:
@@ -88,7 +96,7 @@ def upsert_gig(
         gig.price = price
         gig.tags = tags
         gig.category_ids = categories
-        gig.status = "approved"
+        gig.status = status
         gig.updatedAt = datetime.utcnow()
         gig.save()
         return gig
@@ -100,7 +108,7 @@ def upsert_gig(
         price=price,
         tags=tags,
         category_ids=categories,
-        status="approved",
+        status=status,
     ).save()
 
 
@@ -114,6 +122,7 @@ def upsert_product(
     file_url: str,
     tags: list[str],
     categories: list[Category],
+    status: str = "approved",
 ):
     product = Product.objects(title=title, freelancer_id=freelancer).first()
     if product:
@@ -124,7 +133,7 @@ def upsert_product(
         product.fileUrl = file_url
         product.tags = tags
         product.category_ids = categories
-        product.status = "approved"
+        product.status = status
         product.updatedAt = datetime.utcnow()
         product.save()
         return product
@@ -139,7 +148,7 @@ def upsert_product(
         fileUrl=file_url,
         tags=tags,
         category_ids=categories,
-        status="approved",
+        status=status,
     ).save()
 
 
@@ -263,6 +272,12 @@ def seed():
     clients = {
         "ben": upsert_user("Ben", "Salah", "client@freelancehub.com", "client"),
         "lina": upsert_user("Lina", "Trabelsi", "lina.client@freelancehub.com", "client"),
+        "sarah": upsert_user("Sarah", "Mejri", "sarah.client@freelancehub.com", "client"),
+        "karim": upsert_user("Karim", "Jebali", "karim.client@freelancehub.com", "client"),
+        "ines": upsert_user("Ines", "Gharbi", "ines.client@freelancehub.com", "client"),
+        "mehdi": upsert_user("Mehdi", "Karray", "mehdi.client@freelancehub.com", "client"),
+        "rim": upsert_user("Rim", "Ayedi", "rim.client@freelancehub.com", "client"),
+        "oussema": upsert_user("Oussema", "Bouazizi", "oussema.client@freelancehub.com", "client"),
     }
 
     freelancers = {
@@ -270,6 +285,13 @@ def seed():
         "yassine": upsert_user("Mansour", "Yassine", "yassine@freelancehub.com", "freelancer"),
         "amira": upsert_user("Khelifi", "Amira", "amira@freelancehub.com", "freelancer"),
         "rayen": upsert_user("Ferjani", "Rayen", "rayen@freelancehub.com", "freelancer"),
+        "nour": upsert_user("Nour", "Brahmi", "nour@freelancehub.com", "freelancer"),
+        "malek": upsert_user("Malek", "Saidi", "malek@freelancehub.com", "freelancer"),
+        "aya": upsert_user("Aya", "Ben Romdhane", "aya@freelancehub.com", "freelancer"),
+        "walid": upsert_user("Walid", "Cherif", "walid@freelancehub.com", "freelancer"),
+        "sami": upsert_user("Sami", "Haddad", "sami@freelancehub.com", "freelancer"),
+        "mariem": upsert_user("Mariem", "Tlili", "mariem@freelancehub.com", "freelancer"),
+        "fares": upsert_user("Fares", "Zouari", "fares@freelancehub.com", "freelancer"),
     }
 
     admin = upsert_user("Admin", "System", "admin@freelancehub.com", "admin")
@@ -301,6 +323,56 @@ def seed():
         ["Automation", "Zapier", "OpenAI", "Prompting", "Analytics"],
         "/uploads/rayen-cv.pdf",
         ["https://github.com/rayen/automation-lab"],
+    )
+    upsert_freelancer_profile(
+        freelancers["nour"],
+        "Product designer orientee mobile avec forte attention aux micro-interactions et aux interfaces premium.",
+        ["Product Design", "Figma", "Mobile UI", "Prototyping", "Design Audit"],
+        "/uploads/nour-cv.pdf",
+        ["https://behance.net/nour-mobile", "https://dribbble.com/nour-ui"],
+    )
+    upsert_freelancer_profile(
+        freelancers["malek"],
+        "Ingenieur full stack specialise plateformes e-commerce, paiements et optimisation de performance.",
+        ["Node.js", "Flask", "Stripe", "React", "Performance"],
+        "/uploads/malek-cv.pdf",
+        ["https://github.com/malek/commerce-suite"],
+    )
+    upsert_freelancer_profile(
+        freelancers["aya"],
+        "Consultante contenu et marketing digital pour lancer, structurer et scaler une presence de marque.",
+        ["SEO", "Content Strategy", "Copywriting", "Analytics", "Email Marketing"],
+        "/uploads/aya-cv.pdf",
+        ["https://aya-content.studio/cases"],
+    )
+    upsert_freelancer_profile(
+        freelancers["walid"],
+        "Freelance IA et data avec experience sur dashboards, automatisation interne et assistants metier.",
+        ["Python", "DataViz", "OpenAI", "ETL", "Automation"],
+        "/uploads/walid-cv.pdf",
+        ["https://github.com/walid/ai-ops"],
+        validation_status="pending",
+    )
+    upsert_freelancer_profile(
+        freelancers["sami"],
+        "Developpeur frontend expert en Angular, animations UI et interfaces d'applications SaaS.",
+        ["Angular", "TypeScript", "SCSS", "Ionic", "Frontend Architecture"],
+        "/uploads/sami-cv.pdf",
+        ["https://github.com/sami/angular-studio"],
+    )
+    upsert_freelancer_profile(
+        freelancers["mariem"],
+        "Freelance branding et communication visuelle pour marques lifestyle, food et e-commerce.",
+        ["Branding", "Illustration", "Social Media", "Packaging", "Figma"],
+        "/uploads/mariem-cv.pdf",
+        ["https://behance.net/mariem-brand"],
+    )
+    upsert_freelancer_profile(
+        freelancers["fares"],
+        "Ingenieur data et automatisation pour dashboards business, analyse ventes et reporting avance.",
+        ["Power BI", "Python", "ETL", "Automation", "Data Analysis"],
+        "/uploads/fares-cv.pdf",
+        ["https://github.com/fares/data-pipelines"],
     )
 
     gigs = [
@@ -367,6 +439,95 @@ def seed():
             430,
             ["funnel", "automation", "crm"],
             [categories["marketing"], categories["ecommerce"]],
+        ),
+        upsert_gig(
+            freelancers["nour"],
+            "Audit UI mobile et recommandations premium",
+            "Analyse complete de votre interface mobile avec priorites UX, captures annotees et recommandations actionnables.",
+            260,
+            ["mobile", "audit", "ui"],
+            [categories["design"], categories["mobile"]],
+        ),
+        upsert_gig(
+            freelancers["malek"],
+            "Boutique e-commerce complete avec paiement",
+            "Creation d'une boutique rapide avec catalogue, panier, paiement et tableau de bord commerçant.",
+            950,
+            ["ecommerce", "stripe", "fullstack"],
+            [categories["ecommerce"], categories["web"]],
+        ),
+        upsert_gig(
+            freelancers["aya"],
+            "Strategie SEO et calendrier editorial",
+            "Recherche mots-cles, plan de contenus et structure SEO pour votre site ou votre blog de marque.",
+            310,
+            ["seo", "content", "marketing"],
+            [categories["marketing"], categories["branding"]],
+        ),
+        upsert_gig(
+            freelancers["walid"],
+            "Assistant IA metier pour equipe interne",
+            "Prototype d'assistant IA branche a vos process internes pour repondre plus vite et mieux.",
+            780,
+            ["ai", "assistant", "workflow"],
+            [categories["ia"], categories["data"]],
+            status="pending",
+        ),
+        upsert_gig(
+            freelancers["nour"],
+            "Design system clair pour application SaaS",
+            "Structuration de composants, tokens visuels et regles d'usage pour garder une interface coherente.",
+            560,
+            ["design-system", "saas", "figma"],
+            [categories["design"], categories["web"]],
+        ),
+        upsert_gig(
+            freelancers["malek"],
+            "Refonte checkout et conversion e-commerce",
+            "Optimisation du tunnel d'achat, du panier et des etapes de paiement pour reduire les abandons.",
+            620,
+            ["checkout", "conversion", "ecommerce"],
+            [categories["ecommerce"], categories["marketing"]],
+        ),
+        upsert_gig(
+            freelancers["sami"],
+            "Interface admin Angular pour dashboard metier",
+            "Creation d'un dashboard admin moderne avec filtres, tableaux et experience fluide sur mobile et desktop.",
+            690,
+            ["angular", "dashboard", "ui"],
+            [categories["web"], categories["design"]],
+        ),
+        upsert_gig(
+            freelancers["sami"],
+            "Refonte visuelle complete d'application Ionic",
+            "Je modernise votre application Ionic en gardant une coherence visuelle et une meilleure lisibilite mobile.",
+            540,
+            ["ionic", "mobile-ui", "scss"],
+            [categories["mobile"], categories["design"]],
+        ),
+        upsert_gig(
+            freelancers["mariem"],
+            "Kit branding reseaux sociaux pour lancement",
+            "Creation de visuels harmonises pour Instagram, Facebook, LinkedIn et campagnes sponsorisees.",
+            340,
+            ["branding", "social-media", "launch"],
+            [categories["branding"], categories["marketing"]],
+        ),
+        upsert_gig(
+            freelancers["fares"],
+            "Pipeline de reporting ventes automatise",
+            "Je mets en place un pipeline de donnees et un reporting automatise pour vos equipes commerciales.",
+            760,
+            ["etl", "reporting", "sales"],
+            [categories["data"], categories["ia"]],
+        ),
+        upsert_gig(
+            freelancers["fares"],
+            "Nettoyage et visualisation de donnees business",
+            "Nettoyage de donnees, consolidation de sources et creation de dashboards lisibles pour decision rapide.",
+            520,
+            ["data-cleaning", "dashboard", "analytics"],
+            [categories["data"], categories["web"]],
         ),
     ]
 
@@ -459,6 +620,117 @@ def seed():
             ["automation", "crm", "zapier"],
             [categories["marketing"], categories["data"]],
         ),
+        upsert_product(
+            freelancers["nour"],
+            "Mobile UI Flow Pack",
+            "Pack Figma avec parcours onboarding, dashboard et parametres pour applications mobiles.",
+            "1.0.0",
+            "Commercial",
+            42,
+            "/files/mobile-ui-flow-pack.zip",
+            ["figma", "mobile", "ux"],
+            [categories["design"], categories["mobile"]],
+        ),
+        upsert_product(
+            freelancers["malek"],
+            "E-commerce Checkout Components",
+            "Bibliotheque de composants checkout et resume de commande prete a integrer.",
+            "1.3.2",
+            "Commercial",
+            48,
+            "/files/checkout-components.zip",
+            ["checkout", "components", "ecommerce"],
+            [categories["ecommerce"], categories["web"]],
+        ),
+        upsert_product(
+            freelancers["aya"],
+            "Pack templates emailing conversion",
+            "Sequences d'emails, relances panier et newsletters pour boutiques et SaaS.",
+            "2.0.1",
+            "MIT",
+            27,
+            "/files/emailing-pack.zip",
+            ["emailing", "crm", "copywriting"],
+            [categories["marketing"], categories["ecommerce"]],
+        ),
+        upsert_product(
+            freelancers["walid"],
+            "Kit dashboard IA interne",
+            "Pack de tableaux de bord et widgets pour suivre prompts, usage et automatisations IA.",
+            "0.9.0",
+            "Commercial",
+            67,
+            "/files/ai-dashboard-kit.zip",
+            ["dashboard", "ai", "analytics"],
+            [categories["ia"], categories["data"]],
+            status="pending",
+        ),
+        upsert_product(
+            freelancers["amira"],
+            "Social Media Brand Scenes",
+            "Mockups et scenes social media pour mettre en avant une marque de facon coherente.",
+            "1.1.0",
+            "Commercial",
+            32,
+            "/files/social-brand-scenes.zip",
+            ["branding", "social", "mockup"],
+            [categories["branding"], categories["marketing"]],
+        ),
+        upsert_product(
+            freelancers["yassine"],
+            "API Auth Roles Starter",
+            "Base backend avec authentification, roles, notifications et structure modulaire.",
+            "1.5.0",
+            "MIT",
+            64,
+            "/files/api-auth-roles.zip",
+            ["auth", "roles", "backend"],
+            [categories["web"], categories["data"]],
+        ),
+        upsert_product(
+            freelancers["sami"],
+            "Admin Dashboard UI Pack",
+            "Pack Angular UI pour dashboards admin avec cartes KPI, tableaux et filtres reutilisables.",
+            "1.0.0",
+            "Commercial",
+            52,
+            "/files/admin-dashboard-ui-pack.zip",
+            ["angular", "dashboard", "admin-ui"],
+            [categories["web"], categories["design"]],
+        ),
+        upsert_product(
+            freelancers["mariem"],
+            "Brand Launch Social Pack",
+            "Templates carrousels, stories et annonces de lancement pour marques digitales.",
+            "1.2.0",
+            "Commercial",
+            31,
+            "/files/brand-launch-social-pack.zip",
+            ["branding", "social", "launch"],
+            [categories["branding"], categories["marketing"]],
+        ),
+        upsert_product(
+            freelancers["fares"],
+            "Sales Analytics Dashboard Kit",
+            "Kit de visualisation de ventes avec KPIs, cohortes et suivi de performance commerciale.",
+            "2.2.0",
+            "MIT",
+            58,
+            "/files/sales-analytics-dashboard-kit.zip",
+            ["analytics", "sales", "dashboard"],
+            [categories["data"], categories["web"]],
+        ),
+        upsert_product(
+            freelancers["sami"],
+            "Ionic Mobile Screens Bundle",
+            "Bundle d'ecrans mobiles prets a adapter pour onboarding, profil, notifications et checkout.",
+            "1.0.4",
+            "Commercial",
+            44,
+            "/files/ionic-mobile-screens-bundle.zip",
+            ["ionic", "mobile", "screens"],
+            [categories["mobile"], categories["design"]],
+        ),
     ]
 
     offers = [
@@ -490,6 +762,56 @@ def seed():
             900,
             25,
         ),
+        upsert_offer(
+            clients["sarah"],
+            "Creation d'un design system pour app fintech",
+            "Nous cherchons un designer pour formaliser les composants, ecrans et regles d'usage.",
+            1600,
+            35,
+        ),
+        upsert_offer(
+            clients["karim"],
+            "Integration paiement et espace client",
+            "Besoin d'un freelance pour connecter Stripe, gerer l'historique de commandes et les factures.",
+            1800,
+            28,
+        ),
+        upsert_offer(
+            clients["ines"],
+            "SEO et contenus pour lancement produit",
+            "Accompagnement sur la structure SEO, pages piliers et calendrier editorial de lancement.",
+            950,
+            22,
+        ),
+        upsert_offer(
+            clients["sarah"],
+            "Dashboard interne pour suivi ventes",
+            "Je veux un dashboard simple pour suivre ventes, paniers abandonnes et campagnes email.",
+            1400,
+            26,
+            status="draft",
+        ),
+        upsert_offer(
+            clients["mehdi"],
+            "Refonte frontend Angular pour portail client",
+            "Je cherche un freelance pour moderniser le portail client, clarifier les parcours et revoir le design.",
+            2100,
+            40,
+        ),
+        upsert_offer(
+            clients["rim"],
+            "Pack branding et lancement social media",
+            "Besoin d'un branding complet avec kit social media pour accompagner un nouveau produit.",
+            1250,
+            24,
+        ),
+        upsert_offer(
+            clients["oussema"],
+            "Dashboard ventes et automatisation reporting",
+            "Je veux centraliser mes donnees ventes et recevoir un reporting automatise chaque semaine.",
+            1700,
+            32,
+        ),
     ]
 
     proposals = [
@@ -517,6 +839,63 @@ def seed():
             850,
             "Je peux mettre en place vos automatisations marketing et tableaux de suivi rapidement.",
         ),
+        upsert_proposal(
+            offers[4],
+            freelancers["nour"],
+            1450,
+            "Je peux construire un design system clair avec base tokens, composants et guidelines d'usage.",
+        ),
+        upsert_proposal(
+            offers[5],
+            freelancers["malek"],
+            1700,
+            "Je propose une integration Stripe fiable avec espace client et suivi des paiements.",
+            status="acceptee",
+        ),
+        upsert_proposal(
+            offers[5],
+            freelancers["yassine"],
+            1750,
+            "Je peux couvrir le backend, la securite et la gestion documentaire autour des paiements.",
+            status="refusee",
+        ),
+        upsert_proposal(
+            offers[6],
+            freelancers["aya"],
+            880,
+            "Je peux livrer une strategie SEO de lancement avec planning editorial et templates de contenu.",
+        ),
+        upsert_proposal(
+            offers[0],
+            freelancers["malek"],
+            1950,
+            "Je peux livrer une plateforme robuste avec espace etudiant, cours et paiements en ligne.",
+        ),
+        upsert_proposal(
+            offers[8],
+            freelancers["sami"],
+            1980,
+            "Je peux reprendre le frontend Angular avec une vraie structure de composants et une UI plus nette.",
+        ),
+        upsert_proposal(
+            offers[9],
+            freelancers["mariem"],
+            1180,
+            "Je propose un systeme de marque complet avec templates social media et assets de lancement.",
+            status="acceptee",
+        ),
+        upsert_proposal(
+            offers[10],
+            freelancers["fares"],
+            1650,
+            "Je peux livrer un dashboard ventes et un reporting automatise fiable pour vos equipes.",
+        ),
+        upsert_proposal(
+            offers[10],
+            freelancers["walid"],
+            1690,
+            "Je peux aussi y ajouter une couche IA pour resumer automatiquement les indicateurs clefs.",
+        ),
     ]
 
     upsert_conversation(
@@ -541,10 +920,85 @@ def seed():
             (clients["lina"], "Merci, j'aimerais voir une premiere direction graphique."),
         ],
     )
+    upsert_conversation(
+        clients["karim"],
+        freelancers["malek"],
+        offer=offers[5],
+        proposal=proposals[5],
+        gig=gigs[9],
+        seed_messages=[
+            (clients["karim"], "Bonjour, votre proposition m'interesse pour la partie paiement."),
+            (freelancers["malek"], "Parfait, je peux aussi structurer l'espace client et les factures."),
+            (clients["karim"], "Allons-y, j'aimerais demarrer rapidement."),
+        ],
+    )
+    upsert_conversation(
+        clients["ines"],
+        freelancers["aya"],
+        offer=offers[6],
+        proposal=proposals[7],
+        gig=gigs[10],
+        seed_messages=[
+            (clients["ines"], "Bonjour, j'ai besoin d'une vraie strategie de lancement."),
+            (freelancers["aya"], "Je peux vous proposer un plan SEO + contenus sur 6 semaines."),
+        ],
+    )
+    upsert_conversation(
+        clients["sarah"],
+        freelancers["nour"],
+        offer=offers[4],
+        proposal=proposals[4],
+        gig=gigs[8],
+        seed_messages=[
+            (freelancers["nour"], "Bonjour, je peux partager une premiere structure de design system."),
+            (clients["sarah"], "Super, j'attends votre proposition detaillee."),
+        ],
+    )
+    upsert_conversation(
+        clients["mehdi"],
+        freelancers["sami"],
+        offer=offers[8],
+        proposal=proposals[8],
+        gig=gigs[14],
+        seed_messages=[
+            (clients["mehdi"], "Bonjour, j'ai besoin d'un frontend plus moderne et plus clair."),
+            (freelancers["sami"], "Je peux vous proposer une refonte Angular structuree avec design system leger."),
+        ],
+    )
+    upsert_conversation(
+        clients["rim"],
+        freelancers["mariem"],
+        offer=offers[9],
+        proposal=proposals[9],
+        gig=gigs[16],
+        seed_messages=[
+            (freelancers["mariem"], "Bonjour, je peux construire un univers de marque complet pour votre lancement."),
+            (clients["rim"], "Parfait, j'aimerais aussi des templates pour les reseaux sociaux."),
+        ],
+    )
+    upsert_conversation(
+        clients["oussema"],
+        freelancers["fares"],
+        offer=offers[10],
+        proposal=proposals[10],
+        gig=gigs[17],
+        seed_messages=[
+            (clients["oussema"], "J'ai besoin d'un reporting ventes fiable et simple a lire."),
+            (freelancers["fares"], "Je peux structurer les sources et automatiser les syntheses hebdomadaires."),
+        ],
+    )
 
     upsert_purchase(clients["ben"], products[0], 49, "/downloads/starter-kit.zip")
     upsert_purchase(clients["ben"], products[4], 45, "/downloads/ui-kit-ecommerce.zip")
     upsert_purchase(clients["lina"], products[6], 29, "/downloads/prompt-pack.zip")
+    upsert_purchase(clients["sarah"], products[8], 42, "/downloads/mobile-ui-flow-pack.zip")
+    upsert_purchase(clients["karim"], products[9], 48, "/downloads/checkout-components.zip")
+    upsert_purchase(clients["ines"], products[10], 27, "/downloads/emailing-pack.zip")
+    upsert_purchase(clients["ben"], products[12], 64, "/downloads/api-auth-roles.zip")
+    upsert_purchase(clients["mehdi"], products[14], 52, "/downloads/admin-dashboard-ui-pack.zip")
+    upsert_purchase(clients["rim"], products[15], 31, "/downloads/brand-launch-social-pack.zip")
+    upsert_purchase(clients["oussema"], products[16], 58, "/downloads/sales-analytics-dashboard-kit.zip")
+    upsert_purchase(clients["sarah"], products[17], 44, "/downloads/ionic-mobile-screens-bundle.zip")
 
     upsert_feedback(
         clients["ben"],
@@ -568,10 +1022,91 @@ def seed():
         product=products[6],
         comment="Pack de prompts tres pratique pour structurer le support client.",
     )
+    upsert_feedback(
+        clients["karim"],
+        target_user=freelancers["malek"],
+        gig=gigs[9],
+        comment="Tres bonne maitrise du checkout et des paiements, implementation rassurante.",
+    )
+    upsert_feedback(
+        clients["sarah"],
+        target_user=freelancers["nour"],
+        gig=gigs[8],
+        comment="Audit mobile tres propre avec recommandations priorisees et faciles a suivre.",
+    )
+    upsert_feedback(
+        clients["ines"],
+        target_user=freelancers["aya"],
+        gig=gigs[10],
+        comment="Strategie editoriale claire, bonne comprehension de la marque et des objectifs SEO.",
+    )
+    upsert_feedback(
+        clients["sarah"],
+        product=products[8],
+        comment="Le pack mobile est tres propre et m'a fait gagner un temps considerable sur Figma.",
+    )
+    upsert_feedback(
+        clients["karim"],
+        product=products[9],
+        comment="Composants checkout bien penses, faciles a adapter a mon contexte.",
+    )
+    upsert_feedback(
+        clients["ines"],
+        product=products[10],
+        comment="Templates emailing simples a personnaliser et tres utiles pour un lancement rapide.",
+    )
+    upsert_feedback(
+        clients["ben"],
+        target_user=freelancers["yassine"],
+        gig=gigs[2],
+        comment="Architecture backend serieuse avec une bonne vision des evolutions a long terme.",
+    )
+    upsert_feedback(
+        clients["mehdi"],
+        target_user=freelancers["sami"],
+        gig=gigs[14],
+        comment="Tres bon travail sur la structure Angular et excellente lisibilite des interfaces.",
+    )
+    upsert_feedback(
+        clients["rim"],
+        target_user=freelancers["mariem"],
+        gig=gigs[16],
+        comment="Univers visuel coherent et contenus de lancement tres bien adaptes a la marque.",
+    )
+    upsert_feedback(
+        clients["oussema"],
+        target_user=freelancers["fares"],
+        gig=gigs[17],
+        comment="Reporting bien organise et vision claire des KPIs a suivre chaque semaine.",
+    )
+    upsert_feedback(
+        clients["mehdi"],
+        product=products[14],
+        comment="Le pack dashboard m'a aide a prototyper tres vite mon back-office.",
+    )
+    upsert_feedback(
+        clients["rim"],
+        product=products[15],
+        comment="Les templates de lancement sont propres, utiles et faciles a personnaliser.",
+    )
+    upsert_feedback(
+        clients["oussema"],
+        product=products[16],
+        comment="Dashboard kit clair et tres pratique pour monitorer mes ventes sans perdre de temps.",
+    )
+    upsert_feedback(
+        clients["sarah"],
+        product=products[17],
+        comment="Bundle mobile cohérent et moderne, parfait pour accelerer une maquette Ionic.",
+    )
+
+    gig_pending = gigs[11]
+    pending_product = products[11]
+    report_client = clients["ben"]
 
     if not Report.objects(target_type="gig", target_id=str(gig_pending.id)).first():
         Report(
-            reporter_id=client,
+            reporter_id=report_client,
             target_type="gig",
             target_id=str(gig_pending.id),
             target_label=gig_pending.title,
@@ -581,7 +1116,7 @@ def seed():
 
     if not Report.objects(target_type="product", target_id=str(pending_product.id)).first():
         Report(
-            reporter_id=client,
+            reporter_id=report_client,
             target_type="product",
             target_id=str(pending_product.id),
             target_label=pending_product.title,

@@ -5,6 +5,7 @@ from mongoengine import (
     CASCADE,
     DateTimeField,
     IntField,
+    ListField,
     ReferenceField,
     StringField,
 )
@@ -27,6 +28,16 @@ class Message(TimestampedDocument):
     attachmentUrl = StringField()
     mimeType = StringField()
     fileSize = IntField()
+    moderationStatus = StringField(
+        choices=["clear", "flagged", "blocked"],
+        default="clear",
+    )
+    riskLevel = StringField(
+        choices=["low", "medium", "high"],
+        default="low",
+    )
+    complianceFlags = ListField(StringField())
+    moderationReason = StringField()
     isRead = BooleanField(default=False)
     sentAt = DateTimeField(default=datetime.utcnow)
     createdAt = DateTimeField(default=datetime.utcnow)
@@ -34,5 +45,12 @@ class Message(TimestampedDocument):
 
     meta = {
         "collection": "messages",
-        "indexes": ["conversation_id", "sender_id", "sentAt", "isRead"],
+        "indexes": [
+            "conversation_id",
+            "sender_id",
+            "sentAt",
+            "isRead",
+            "moderationStatus",
+            "riskLevel",
+        ],
     }

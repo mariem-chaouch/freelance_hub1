@@ -5,9 +5,12 @@ dist
 .browserslistrc
 .editorconfig
 .eslintrc.json
+.git
 .gitignore
 karma.conf.js
 tsconfig.spec.json
 src/test.ts
 src/**/*.spec.ts
-
+npm-debug.log
+README.md
+src/zone-flags.ts

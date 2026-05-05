@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
+import { buildApiUrl, getApiBaseCandidates, getPrimaryApiBase } from './api-config';
 
 export interface StoreProductDto {
   id: string;
@@ -44,6 +44,12 @@ export interface PurchaseDto {
   productId: string | null;
   productTitle: string;
   amount: number;
+  grossAmount: number;
+  platformFeePercent: number;
+  platformFeeAmount: number;
+  sellerNetAmount: number;
+  status: string;
+  conversationId: string | null;
   downloadUrl: string;
   purchaseDate: string | null;
   fileName: string;
@@ -60,12 +66,22 @@ interface PurchasesResponse {
 
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private readonly cacheTtlMs = 30_000;
+  private productsCache$?: Observable<ProductsResponse>;
+  private productsCacheExpiresAt = 0;
 
   constructor(private http: HttpClient) {}
 
-  getProducts(): Observable<ProductsResponse> {
-    return this.getWithApiFallback<ProductsResponse>('/products');
+  getProducts(forceRefresh = false): Observable<ProductsResponse> {
+    const now = Date.now();
+    if (!forceRefresh && this.productsCache$ && now < this.productsCacheExpiresAt) {
+      return this.productsCache$;
+    }
+
+    this.productsCache$ = this.getWithApiFallback<ProductsResponse>('/products').pipe(shareReplay(1));
+    this.productsCacheExpiresAt = now + this.cacheTtlMs;
+    return this.productsCache$;
   }
 
   getProduct(productId: string): Observable<ProductResponse> {
@@ -73,7 +89,9 @@ export class ProductsService {
   }
 
   purchaseProduct(productId: string): Observable<PurchaseResponse> {
-    return this.postWithApiFallback<PurchaseResponse>(`/products/${productId}/purchase`, {});
+    return this.postWithApiFallback<PurchaseResponse>(`/products/${productId}/purchase`, {}).pipe(
+      tap(() => this.clearProductsCache())
+    );
   }
 
   getMyPurchases(): Observable<PurchasesResponse> {
@@ -82,6 +100,11 @@ export class ProductsService {
 
   getDownloadUrl(purchaseId: string): string {
     return `${this.api}/products/purchases/${purchaseId}/download`;
+  }
+
+  clearProductsCache(): void {
+    this.productsCache$ = undefined;
+    this.productsCacheExpiresAt = 0;
   }
 
   private getWithApiFallback<T>(path: string): Observable<T> {
@@ -93,28 +116,7 @@ export class ProductsService {
   }
 
   private requestWithApiFallback<T>(method: 'get' | 'post', path: string, body?: unknown): Observable<T> {
-    const tried = new Set<string>();
-    const baseList = [
-      this.api,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://10.0.2.2:8000',
-    ];
-
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-      baseList.push(`http://${currentHost}:8000`);
-    }
-
-    const endpoints = baseList
-      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
-      .filter((url) => {
-        if (tried.has(url)) {
-          return false;
-        }
-        tried.add(url);
-        return true;
-      });
+    const endpoints = getApiBaseCandidates().map((base) => buildApiUrl(base, path));
 
     const attempt = (index: number): Observable<T> => {
       const request$ = method === 'get'

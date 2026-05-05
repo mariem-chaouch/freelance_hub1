@@ -10,7 +10,53 @@
 }
 
 ion-content { --background: var(--bg); }
-ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-filter: blur(10px); }
+ion-toolbar { --background: rgba(255,255,255,0.92); --border-width: 0; backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(90, 158, 214, 0.05); }
+ion-back-button { --color: var(--text-main); }
+
+.toolbar-shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0 12px;
+}
+
+.toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-brand__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #eef7ff, #dcecf9);
+  color: var(--accent-strong);
+  border: 1px solid rgba(90, 158, 214, 0.14);
+  box-shadow: 0 10px 20px rgba(90, 158, 214, 0.14);
+}
+
+.toolbar-brand__copy {
+  display: grid;
+  gap: 2px;
+}
+
+.toolbar-brand__copy strong {
+  color: var(--text-main);
+  font-size: 0.98rem;
+  letter-spacing: -0.02em;
+}
+
+.toolbar-brand__copy span {
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
 
 .info-state, .empty-panel {
   padding: 14px 16px;
@@ -38,7 +84,20 @@ ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-f
   gap: 16px;
   padding: 22px;
   margin-bottom: 16px;
-  background: linear-gradient(145deg, #ffffff 0%, #f0f7fd 100%);
+  background:
+    radial-gradient(circle at top right, rgba(127, 185, 232, 0.16), transparent 30%),
+    linear-gradient(145deg, #eff7ff 0%, #dcecf9 45%, #edf6ff 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 18px;
+  pointer-events: none;
 }
 
 .hero-kicker {
@@ -73,6 +132,7 @@ ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-f
   color: #fff;
   font-weight: 700;
   white-space: nowrap;
+  box-shadow: 0 10px 20px rgba(90, 158, 214, 0.2);
 }
 
 .offers-stack {
@@ -95,6 +155,7 @@ ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-f
 .offer-card.active {
   transform: translateY(-2px);
   border-color: rgba(90, 158, 214, 0.34);
+  box-shadow: 0 18px 34px rgba(90, 158, 214, 0.14);
 }
 
 .offer-top, .offer-footer {
@@ -147,6 +208,7 @@ ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-f
 
 .section-card {
   margin: 0;
+  overflow: hidden;
 }
 
 .form-grid {
@@ -177,6 +239,7 @@ ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-f
   --border-radius: 14px;
   text-transform: none;
   font-weight: 700;
+  --box-shadow: 0 10px 20px rgba(90, 158, 214, 0.22);
 }
 
 .proposal-list {
@@ -273,6 +336,7 @@ ion-toolbar { --background: rgba(255,255,255,0.9); --border-width: 0; backdrop-f
 }
 
 @media (max-width: 767px) {
+  .toolbar-brand__copy span { display: none; }
   .hero-card,
   .proposal-actions,
   .proposal-top {

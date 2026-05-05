@@ -113,7 +113,10 @@ export class ProjectDetailPage {
     this.errorMessage = '';
 
     this.messagesService
-      .createConversation(this.project.ownerId)
+      .createConversation(
+        this.project.ownerId,
+        this.project.source === 'product' ? this.project.id : null,
+      )
       .pipe(finalize(() => (this.isContactLoading = false)))
       .subscribe({
         next: ({ conversation }) => {
@@ -168,7 +171,7 @@ export class ProjectDetailPage {
         next: () => {
           this.proposalMessage = '';
           this.proposalAmount = null;
-          this.loadProject();
+          this.loadProject(true);
         },
         error: (error: any) => {
           this.proposalErrorMessage = error?.error?.message || "Impossible d'envoyer votre proposition.";
@@ -186,7 +189,7 @@ export class ProjectDetailPage {
     this.loadProject();
   }
 
-  private loadProject(): void {
+  private loadProject(forceRefresh = false): void {
     const source = (this.route.snapshot.paramMap.get('source') || '') as ProjectSource;
     const id = this.route.snapshot.paramMap.get('id') || '';
 
@@ -224,7 +227,7 @@ export class ProjectDetailPage {
 
     if (source === 'offer') {
       this.projectDetailsService
-        .getOfferProject(id)
+        .getOfferProject(id, forceRefresh)
         .pipe(finalize(() => (this.isLoading = false)))
         .subscribe({
           next: ({ offer }: { offer: OfferProjectDetailDto }) => {
@@ -240,7 +243,7 @@ export class ProjectDetailPage {
 
     if (source === 'product') {
       this.projectDetailsService
-        .getProductProject(id)
+        .getProductProject(id, forceRefresh)
         .pipe(finalize(() => (this.isLoading = false)))
         .subscribe({
           next: ({ project }: { project: ProductProjectDetailDto }) => {
@@ -255,7 +258,7 @@ export class ProjectDetailPage {
     }
 
     this.projectDetailsService
-      .getGigProject(id)
+      .getGigProject(id, forceRefresh)
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ project }: { project: GigProjectDetailDto }) => {

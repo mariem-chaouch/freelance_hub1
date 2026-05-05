@@ -246,7 +246,7 @@ import { MessagesService } from './messages.service';
       --background: #ffffff;
       --border-width: 0;
       --min-height: 70px;
-      padding: 6px 10px 8px;
+      padding: 6px 10px calc(8px + var(--app-safe-area-bottom));
     }
 
     .mobile-bottom-nav-inner {
@@ -407,7 +407,7 @@ export class MessagesPage implements OnDestroy {
     this.errorMessage = '';
 
     this.messagesService
-      .getConversations()
+      .getConversations(!showLoader)
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: ({ conversations }) => {
@@ -425,7 +425,7 @@ export class MessagesPage implements OnDestroy {
 
   private startAutoRefresh(): void {
     this.stopAutoRefresh();
-    this.refreshSubscription = interval(10000).subscribe(() => {
+    this.refreshSubscription = interval(30000).subscribe(() => {
       this.loadConversations(false);
     });
   }

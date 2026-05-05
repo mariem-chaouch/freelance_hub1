@@ -90,7 +90,7 @@ export class AuthShellNavComponent implements OnInit, OnDestroy {
 
   private startAutoRefresh(): void {
     this.stopAutoRefresh();
-    this.refreshSubscription = interval(10000).subscribe(() => {
+    this.refreshSubscription = interval(30000).subscribe(() => {
       this.loadUnreadConversationsCount();
     });
   }

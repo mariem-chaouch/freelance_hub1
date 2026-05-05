@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
+import { buildApiUrl, getApiBaseCandidates, getPrimaryApiBase } from './api-config';
 
 export interface NotificationDto {
   id: string;
@@ -21,16 +21,33 @@ interface NotificationsResponse {
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private readonly cacheTtlMs = 15_000;
+  private cache$?: Observable<NotificationsResponse>;
+  private cacheExpiresAt = 0;
 
   constructor(private http: HttpClient) {}
 
-  getNotifications(): Observable<NotificationsResponse> {
-    return this.getWithApiFallback<NotificationsResponse>('/notifications');
+  getNotifications(forceRefresh = false): Observable<NotificationsResponse> {
+    const now = Date.now();
+    if (!forceRefresh && this.cache$ && now < this.cacheExpiresAt) {
+      return this.cache$;
+    }
+
+    this.cache$ = this.getWithApiFallback<NotificationsResponse>('/notifications').pipe(shareReplay(1));
+    this.cacheExpiresAt = now + this.cacheTtlMs;
+    return this.cache$;
   }
 
   markAllAsRead(): Observable<{ success: boolean }> {
-    return this.postWithApiFallback<{ success: boolean }>('/notifications/read-all', {});
+    return this.postWithApiFallback<{ success: boolean }>('/notifications/read-all', {}).pipe(
+      tap(() => this.clearCache())
+    );
+  }
+
+  clearCache(): void {
+    this.cache$ = undefined;
+    this.cacheExpiresAt = 0;
   }
 
   private getWithApiFallback<T>(path: string): Observable<T> {
@@ -42,28 +59,7 @@ export class NotificationsService {
   }
 
   private requestWithApiFallback<T>(method: 'get' | 'post', path: string, body?: unknown): Observable<T> {
-    const tried = new Set<string>();
-    const baseList = [
-      this.api,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://10.0.2.2:8000',
-    ];
-
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-      baseList.push(`http://${currentHost}:8000`);
-    }
-
-    const endpoints = baseList
-      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
-      .filter((url) => {
-        if (tried.has(url)) {
-          return false;
-        }
-        tried.add(url);
-        return true;
-      });
+    const endpoints = getApiBaseCandidates().map((base) => buildApiUrl(base, path));
 
     const attempt = (index: number): Observable<T> => {
       const request$ = method === 'get'

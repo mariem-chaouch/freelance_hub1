@@ -8,11 +8,21 @@
   --shadow: 0 14px 36px rgba(90, 158, 214, 0.1);
 }
 ion-content { --background: var(--bg); }
-ion-toolbar { --background: rgba(255,255,255,.92); --border-width: 0; backdrop-filter: blur(10px); }
+ion-toolbar { --background: rgba(255,255,255,.92); --border-width: 0; backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(90, 158, 214, 0.05); }
+ion-back-button { --color: var(--text-main); }
+
+.toolbar-shell { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:0 12px; }
+.toolbar-brand { display:flex; align-items:center; gap:12px; }
+.toolbar-brand__icon { display:inline-grid; place-items:center; width:42px; height:42px; border-radius:14px; background:linear-gradient(145deg,#eef7ff,#dcecf9); color:var(--accent-strong); border:1px solid rgba(90,158,214,.14); box-shadow:0 10px 20px rgba(90,158,214,.14); }
+.toolbar-brand__copy { display:grid; gap:2px; }
+.toolbar-brand__copy strong { color:var(--text-main); font-size:.98rem; letter-spacing:-.02em; }
+.toolbar-brand__copy span { color:var(--text-muted); font-size:.73rem; text-transform:uppercase; letter-spacing:.06em; }
+
 .info-state,.empty-panel { padding: 14px 16px; border-radius: 16px; background:#eef6fd; color:#35506d; margin-bottom:14px; }
 .info-state.error { background:#fff2f2; color:#b42318; }
 .hero-card,.section-card,.proposal-card { border:1px solid var(--border); border-radius:24px; background:#fff; box-shadow:var(--shadow); }
-.hero-card { display:grid; grid-template-columns:minmax(0,1.3fr) auto; gap:18px; padding:22px; margin-bottom:16px; background:linear-gradient(145deg,#fff 0%,#f1f8fd 100%); }
+.hero-card { display:grid; grid-template-columns:minmax(0,1.3fr) auto; gap:18px; padding:22px; margin-bottom:16px; background:radial-gradient(circle at top right, rgba(127,185,232,.16), transparent 30%), linear-gradient(145deg,#eff7ff 0%,#dcecf9 45%,#edf6ff 100%); position:relative; overflow:hidden; }
+.hero-card::after { content:''; position:absolute; inset:14px; border:1px solid rgba(255,255,255,.38); border-radius:18px; pointer-events:none; }
 .kicker { color:var(--accent-strong); text-transform:uppercase; letter-spacing:.08em; font-size:.78rem; font-weight:700; }
 .hero-card h1 { margin:8px 0 10px; color:var(--text-main); font-size:1.8rem; font-weight:800; }
 .hero-card p { margin:0; color:var(--text-muted); line-height:1.7; }
@@ -38,7 +48,7 @@ ion-toolbar { --background: rgba(255,255,255,.92); --border-width: 0; backdrop-f
   font-weight: 500;
 }
 .full-width { grid-column:1 / -1; }
-.save-btn { margin-top:4px; --background:linear-gradient(145deg,var(--accent),var(--accent-strong)); --border-radius:14px; text-transform:none; font-weight:700; }
+.save-btn { margin-top:4px; --background:linear-gradient(145deg,var(--accent),var(--accent-strong)); --border-radius:14px; text-transform:none; font-weight:700; --box-shadow:0 10px 20px rgba(90,158,214,.22); }
 .proposal-list { display:grid; gap:12px; }
 .proposal-card { padding:16px; }
 .proposal-top,.proposal-actions { display:flex; justify-content:space-between; gap:10px; align-items:center; }
@@ -58,5 +68,6 @@ ion-toolbar { --background: rgba(255,255,255,.92); --border-width: 0; backdrop-f
 }
 
 @media (max-width: 767px) {
+  .toolbar-brand__copy span { display:none; }
   .hero-card { grid-template-columns: 1fr; }
 }
