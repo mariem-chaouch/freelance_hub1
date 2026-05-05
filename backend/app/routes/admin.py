@@ -4,7 +4,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from mongoengine.errors import ValidationError
 
-from ..models import Category, Conversation, FreelancerProfile, Gig, Product, Purchase, Report, User
+from ..models import Category, Conversation, FreelancerProfile, Gig, Offer, Product, Purchase, Report, User
 
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -50,6 +50,23 @@ def _serialize_freelancer(user: User, profile: FreelancerProfile | None) -> dict
         "bio": profile.bio if profile else "",
         "gigsCount": gigs_count,
         "productsCount": products_count,
+        "createdAt": user.createdAt.isoformat() if user.createdAt else None,
+        "updatedAt": user.updatedAt.isoformat() if user.updatedAt else None,
+    }
+
+
+def _serialize_client(user: User) -> dict:
+    offers_count = Offer.objects(client_id=user).count()
+    purchases_count = Purchase.objects(client_id=user).count()
+    conversations_count = Conversation.objects(participants=user).count()
+    return {
+        "id": str(user.id),
+        "fullName": user.full_name,
+        "email": user.email,
+        "accountStatus": user.status,
+        "offersCount": offers_count,
+        "purchasesCount": purchases_count,
+        "conversationsCount": conversations_count,
         "createdAt": user.createdAt.isoformat() if user.createdAt else None,
         "updatedAt": user.updatedAt.isoformat() if user.updatedAt else None,
     }
@@ -169,6 +186,7 @@ def get_dashboard():
     _require_admin()
 
     freelancers = User.objects(role="freelancer").order_by("-updatedAt")
+    clients = User.objects(role="client").order_by("-updatedAt")
     profiles_by_user_id = {
         str(profile.user_id.id): profile for profile in FreelancerProfile.objects if profile.user_id
     }
@@ -176,6 +194,7 @@ def get_dashboard():
         _serialize_freelancer(user, profiles_by_user_id.get(str(user.id)))
         for user in freelancers
     ]
+    client_items = [_serialize_client(user) for user in clients]
 
     gig_items = [_serialize_gig(gig) for gig in Gig.objects.order_by("-updatedAt")]
     product_items = [_serialize_product(product) for product in Product.objects.order_by("-updatedAt")]
@@ -188,6 +207,10 @@ def get_dashboard():
     purchase_items = list(Purchase.objects.order_by("-purchaseDate"))
 
     stats = {
+        "totalFreelancers": len(freelancer_items),
+        "totalClients": User.objects(role="client").count(),
+        "totalServices": len(gig_items),
+        "totalProducts": len(product_items),
         "pendingFreelancers": sum(
             1 for item in freelancer_items if item["validationStatus"] in {"draft", "pending"}
         ),
@@ -204,6 +227,7 @@ def get_dashboard():
     return jsonify(
         stats=stats,
         freelancers=freelancer_items,
+        clients=client_items,
         gigs=gig_items,
         products=product_items,
         categories=category_items,

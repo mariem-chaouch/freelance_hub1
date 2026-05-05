@@ -2,6 +2,9 @@
   <ion-toolbar>
     <div class="header-container">
       <div class="logo-section">
+        <button type="button" class="sidebar-toggle-btn" (click)="toggleNavSidebar()" aria-label="Ouvrir la navigation">
+          <ion-icon name="menu-outline"></ion-icon>
+        </button>
         <div class="logo-copy">
           <span class="app-title" aria-hidden="true">
             <span class="app-title-flow">Flow</span><span class="app-title-lancer">lancer</span>
@@ -10,10 +13,30 @@
         </div>
       </div>
 
+      <div class="header-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <ion-input
+          [id]="searchInputId"
+          [(ngModel)]="liveSearchQuery"
+          (ionInput)="onSearchChange()"
+          [placeholder]="getSearchPlaceholder()">
+        </ion-input>
+        <button type="button" class="header-search__clear" *ngIf="liveSearchQuery" (click)="clearSearch()" aria-label="Effacer la recherche">
+          <ion-icon name="close-circle-outline"></ion-icon>
+        </button>
+      </div>
+
       <div class="actions-section">
         <ion-button class="notification-btn" fill="clear" (click)="loadDashboard()" [disabled]="isLoading || isSaving" aria-label="Actualiser">
           <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
         </ion-button>
+        <div class="admin-profile-chip">
+          <span class="admin-profile-chip__avatar">{{ adminInitials }}</span>
+          <div class="admin-profile-chip__copy">
+            <strong>{{ adminDisplayName }}</strong>
+            <span>Admin</span>
+          </div>
+        </div>
         <ion-button fill="clear" (click)="logout()" class="logout-btn" aria-label="Quitter">
           <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
         </ion-button>
@@ -23,6 +46,27 @@
 </ion-header>
 
 <ion-content class="admin-dashboard-page">
+  <div class="admin-sidebar-backdrop" *ngIf="showSidebarBackdrop" (click)="closeNavSidebar()"></div>
+  <aside class="admin-nav-sidebar" [class.is-open]="isNavSidebarOpen" [class.is-desktop]="isDesktopViewport" aria-label="Navigation admin">
+    <div class="admin-nav-sidebar__head">
+      <span class="admin-nav-sidebar__eyebrow">Navigation</span>
+      <strong>Dashboard admin</strong>
+    </div>
+    <nav class="admin-nav-sidebar__nav">
+      <button
+        type="button"
+        class="admin-nav-sidebar__item"
+        [class.is-active]="selectedSection === section"
+        *ngFor="let section of sections"
+        (click)="selectSection(section)">
+        <span class="admin-nav-sidebar__item-icon"><ion-icon [name]="getSectionIcon(section)"></ion-icon></span>
+        <span class="admin-nav-sidebar__item-label">{{ getSectionLabel(section) }}</span>
+        <em class="admin-nav-sidebar__item-badge" *ngIf="section !== 'overview'">{{ getSectionCount(section) }}</em>
+      </button>
+    </nav>
+  </aside>
+
+  <div class="admin-workspace" [class.has-sidebar]="isDesktopViewport && isNavSidebarOpen">
   <div class="admin-shell">
     <div class="info-banner error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
@@ -42,135 +86,240 @@
     </section>
 
     <ng-container *ngIf="!isLoading && stats">
-      <section class="hero-panel">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">Flowlancer Admin</p>
-          <h1>Moderation, validation et supervision</h1>
-          <p class="hero-description">
-            Gere les profils, services, produits et signalements avec le meme langage visuel que le reste de l experience Flowlancer.
-          </p>
-          <div class="hero-actions">
-            <button type="button" class="hero-action primary" (click)="selectSection('freelancers')">
-              <ion-icon name="person-outline"></ion-icon>
-              <span>Valider les freelancers</span>
-            </button>
-            <button type="button" class="hero-action" (click)="selectSection('reports')">
-              <ion-icon name="flag-outline"></ion-icon>
-              <span>Voir les signalements</span>
+      <section class="admin-home-hero">
+        <div class="admin-home-hero__content">
+          <div class="admin-home-hero__intro">
+            <p class="section-eyebrow">Admin workspace</p>
+            <h1 class="admin-home-hero__title">{{ heroTitle }}</h1>
+            <p class="admin-home-hero__description">{{ heroDescription }}</p>
+            <div class="admin-home-hero__cta-row">
+              <button type="button" class="hero-period-chip" (click)="selectSection('overview')">Vue globale</button>
+              <button type="button" class="hero-period-chip is-ghost" (click)="clearAllFilters(true)">Nouvelle recherche</button>
+            </div>
+          </div>
+
+          <div class="admin-home-hero__stats">
+            <div class="admin-home-hero__stat-card is-summary" *ngFor="let item of heroStats">
+              <strong>{{ item.value }}</strong>
+              <span>{{ item.label }}</span>
+            </div>
+            <div class="admin-home-hero__stat-card" *ngFor="let item of overviewStatCards" [class.warning]="item.tone === 'warning'">
+              <strong>{{ item.value }}</strong>
+              <span>{{ item.label }}</span>
+              <small [class.positive]="item.tone === 'positive'" [class.warning]="item.tone === 'warning'">{{ item.delta }}</small>
+            </div>
+          </div>
+
+          <div class="admin-home-hero__quick-actions" *ngIf="overviewQuickActions.length">
+            <button type="button" class="hero-quick-action" *ngFor="let action of overviewQuickActions" (click)="jumpToSection(action.section)">
+              <span class="hero-quick-action__icon"><ion-icon [name]="action.icon"></ion-icon></span>
+              <span class="hero-quick-action__copy">
+                <strong>{{ action.label }}</strong>
+                <small>{{ getSectionLabel(action.section) }}</small>
+              </span>
+              <em *ngIf="action.badge">{{ action.badge }}</em>
             </button>
           </div>
         </div>
-        <div class="hero-highlight">
-          <span class="hero-highlight__label">A traiter</span>
-          <strong class="hero-highlight__value">{{ pendingFreelancers.length + pendingGigs.length + pendingProducts.length + pendingDeals.length + openReports.length }}</strong>
-          <span class="hero-highlight__text">elements prioritaires</span>
-        </div>
-      </section>
-
-      <section class="kpi-grid">
-        <article class="kpi-card">
-          <div class="kpi-icon"><ion-icon name="person-circle-outline"></ion-icon></div>
-          <strong>{{ stats.pendingFreelancers }}</strong>
-          <span>Freelancers en attente</span>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-icon"><ion-icon name="briefcase-outline"></ion-icon></div>
-          <strong>{{ stats.pendingGigs }}</strong>
-          <span>Gigs en attente</span>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-icon"><ion-icon name="cube-outline"></ion-icon></div>
-          <strong>{{ stats.pendingProducts }}</strong>
-          <span>Produits en attente</span>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-icon"><ion-icon name="cash-outline"></ion-icon></div>
-          <strong>{{ stats.pendingDeals }}</strong>
-          <span>Accords a valider</span>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-icon alert"><ion-icon name="flag-outline"></ion-icon></div>
-          <strong>{{ stats.openReports }}</strong>
-          <span>Signalements ouverts</span>
-        </article>
       </section>
 
       <section class="overview-board" *ngIf="selectedSection === 'overview'">
-        <ion-card class="surface-card priority-card">
-          <ion-card-content>
-            <div class="section-head">
-              <div>
-                <p class="section-eyebrow">Priorites</p>
-                <h2><ion-icon name="flash-outline"></ion-icon><span>Moderation rapide</span></h2>
-              </div>
-            </div>
-            <div class="priority-list">
-              <button type="button" class="priority-item" (click)="selectSection('freelancers')">
-                <div><strong>Validation freelancers</strong><span>Profils et statuts de compte</span></div>
-                <em>{{ pendingFreelancers.length }}</em>
-              </button>
-              <button type="button" class="priority-item" (click)="selectSection('gigs')">
-                <div><strong>Validation gigs</strong><span>Contenus et prestations proposes</span></div>
-                <em>{{ pendingGigs.length }}</em>
-              </button>
-              <button type="button" class="priority-item" (click)="selectSection('products')">
-                <div><strong>Validation produits</strong><span>Assets, versions et licences</span></div>
-                <em>{{ pendingProducts.length }}</em>
-              </button>
-              <button type="button" class="priority-item" (click)="selectSection('deals')">
-                <div><strong>Validation accords</strong><span>Commission, produit et conformite</span></div>
-                <em>{{ pendingDeals.length }}</em>
-              </button>
-              <button type="button" class="priority-item" (click)="selectSection('reports')">
-                <div><strong>Moderation signalements</strong><span>Cas ouverts ou en revue</span></div>
-                <em>{{ openReports.length }}</em>
-              </button>
-            </div>
-          </ion-card-content>
-        </ion-card>
+        <div class="overview-layout">
+          <div class="overview-main">
+            <div class="overview-insights-grid">
+              <ion-card class="surface-card overview-chart-card">
+                <ion-card-content>
+                  <div class="overview-card-head">
+                    <div>
+                      <p class="section-eyebrow">Apercu</p>
+                      <h2>Activite de la semaine</h2>
+                    </div>
+                    <button type="button" class="card-chip">7 derniers jours</button>
+                  </div>
 
-        <ion-card class="surface-card stats-card">
-          <ion-card-content>
-            <div class="section-head">
-              <div>
-                <p class="section-eyebrow">Organisation</p>
-                <h2><ion-icon name="layers-outline"></ion-icon><span>Catalogue et structure</span></h2>
+                  <div class="activity-bars">
+                    <div class="activity-bars__scale">
+                      <span *ngFor="let tick of activityScaleTicks">{{ tick }}</span>
+                    </div>
+                    <div class="activity-bars__plot">
+                      <div class="activity-bars__grid">
+                        <span *ngFor="let _ of activityScaleTicks"></span>
+                      </div>
+                      <div class="activity-bars__groups">
+                        <div class="activity-bars__group" *ngFor="let item of activityGroups">
+                          <div class="activity-bars__cluster">
+                            <span class="activity-bars__bar is-projects" [style.height]="getActivityBarHeight(item.projects)" [attr.aria-label]="'Projets ' + item.projects"></span>
+                            <span class="activity-bars__bar is-offers" [style.height]="getActivityBarHeight(item.offers)" [attr.aria-label]="'Offres ' + item.offers"></span>
+                            <span class="activity-bars__bar is-services" [style.height]="getActivityBarHeight(item.services)" [attr.aria-label]="'Services ' + item.services"></span>
+                          </div>
+                          <span class="activity-bars__label">{{ item.label }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="activity-chart__legend activity-chart__legend--bars">
+                    <span><i class="is-primary"></i>Projets</span>
+                    <span><i class="is-offers"></i>Offres</span>
+                    <span><i class="is-secondary"></i>Services</span>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+
+              <div class="overview-side-stack">
+                <ion-card class="surface-card revenue-card">
+                  <ion-card-content>
+                    <div class="overview-card-head">
+                      <div>
+                        <p class="section-eyebrow">Revenus</p>
+                        <h2>{{ revenueTotalLabel }}</h2>
+                      </div>
+                    </div>
+                    <p class="revenue-card__delta" [class.positive]="revenueDeltaPositive" [class.negative]="!revenueDeltaPositive">
+                      {{ revenueDeltaLabel }} vs periode precedente
+                    </p>
+                    <svg class="revenue-card__spark" viewBox="0 0 180 64" aria-hidden="true">
+                      <path class="revenue-card__spark-line" [attr.d]="revenueSparkPath"></path>
+                    </svg>
+                  </ion-card-content>
+                </ion-card>
+
+                <ion-card class="surface-card transactions-card">
+                  <ion-card-content>
+                    <div class="overview-card-head">
+                      <div>
+                        <p class="section-eyebrow">Transactions</p>
+                        <h2>Recentes</h2>
+                      </div>
+                    </div>
+                    <div class="transaction-list">
+                      <div class="transaction-item" *ngFor="let item of recentTransactions">
+                        <div class="transaction-item__avatar">{{ item.title.charAt(0) }}</div>
+                        <div class="transaction-item__copy">
+                          <strong>{{ item.title }}</strong>
+                          <span>{{ item.subtitle }}</span>
+                        </div>
+                        <strong class="transaction-item__amount" [class.positive]="item.positive">{{ item.amount }}</strong>
+                      </div>
+                    </div>
+                  </ion-card-content>
+                </ion-card>
               </div>
             </div>
-            <div class="mini-stats">
-              <div class="mini-stat"><span>Categories</span><strong>{{ stats.categories }}</strong></div>
-              <div class="mini-stat"><span>Tags</span><strong>{{ stats.tags }}</strong></div>
-              <div class="mini-stat"><span>Freelancers total</span><strong>{{ freelancers.length }}</strong></div>
-              <div class="mini-stat"><span>Produits total</span><strong>{{ products.length }}</strong></div>
-              <div class="mini-stat"><span>Deals approuves</span><strong>{{ stats.approvedDeals }}</strong></div>
-              <div class="mini-stat"><span>Revenu plateforme</span><strong>{{ stats.platformRevenue | number:'1.0-2' }} TND</strong></div>
+
+            <div class="overview-content-grid">
+              <ion-card class="surface-card projects-card">
+                <ion-card-content>
+                  <div class="overview-card-head">
+                    <div>
+                      <p class="section-eyebrow">Workflow</p>
+                      <h2>Elements recents</h2>
+                    </div>
+                    <button type="button" class="link-btn" (click)="selectSection('gigs')">Voir tout</button>
+                  </div>
+                  <div class="project-list">
+                    <div class="project-item" *ngFor="let item of recentProjects">
+                      <div class="project-item__copy">
+                        <strong>{{ item.title }}</strong>
+                        <span>{{ item.subtitle }}</span>
+                      </div>
+                      <span class="status-pill" [ngClass]="item.statusTone">{{ item.status }}</span>
+                      <strong class="project-item__amount">{{ item.amount }}</strong>
+                    </div>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card class="surface-card priority-card">
+                <ion-card-content>
+                  <div class="overview-card-head">
+                    <div>
+                      <p class="section-eyebrow">Priorites</p>
+                      <h2>Moderation rapide</h2>
+                    </div>
+                  </div>
+                  <div class="priority-list">
+                    <button type="button" class="priority-item" (click)="jumpToSection('freelancers')">
+                      <div><strong>Validation freelancers</strong><span>Profils et statuts de compte</span></div>
+                      <em>{{ pendingFreelancers.length }}</em>
+                    </button>
+                    <button type="button" class="priority-item" (click)="jumpToSection('gigs')">
+                      <div><strong>Validation gigs</strong><span>Contenus et prestations proposes</span></div>
+                      <em>{{ pendingGigs.length }}</em>
+                    </button>
+                    <button type="button" class="priority-item" (click)="jumpToSection('products')">
+                      <div><strong>Validation produits</strong><span>Assets, versions et licences</span></div>
+                      <em>{{ pendingProducts.length }}</em>
+                    </button>
+                    <button type="button" class="priority-item" (click)="jumpToSection('deals')">
+                      <div><strong>Validation accords</strong><span>Commission, produit et conformite</span></div>
+                      <em>{{ pendingDeals.length }}</em>
+                    </button>
+                    <button type="button" class="priority-item" (click)="jumpToSection('reports')">
+                      <div><strong>Moderation signalements</strong><span>Cas ouverts ou en revue</span></div>
+                      <em>{{ openReports.length }}</em>
+                    </button>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+
+              <ion-card class="surface-card spotlight-card">
+                <ion-card-content>
+                  <div class="overview-card-head">
+                    <div>
+                      <p class="section-eyebrow">Top talents</p>
+                      <h2>Freelancers mis en avant</h2>
+                    </div>
+                    <button type="button" class="link-btn" (click)="selectSection('freelancers')">Voir tout</button>
+                  </div>
+                  <div class="spotlight-list">
+                    <div class="spotlight-item" *ngFor="let item of spotlightFreelancers">
+                      <div class="spotlight-item__avatar">{{ item.name.charAt(0) }}</div>
+                      <div class="spotlight-item__copy">
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.specialty }}</span>
+                      </div>
+                      <div class="spotlight-item__meta">
+                        <strong>{{ item.score }}</strong>
+                        <span>{{ item.projects }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+
+              <section class="overview-bottom-strip">
+                <div class="overview-banner">
+                  <div>
+                    <strong>Boostez votre plateforme</strong>
+                    <span>Analysez, moderez et developpez votre marketplace depuis un seul espace.</span>
+                  </div>
+                  <button type="button" class="hero-period-chip" (click)="selectSection('reports')">Voir les alertes</button>
+                </div>
+
+                <div class="overview-mini-stats">
+                  <div class="mini-stat-card" *ngFor="let item of quickOverviewStats">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                    <small>{{ item.delta }}</small>
+                  </div>
+                </div>
+              </section>
             </div>
-          </ion-card-content>
-        </ion-card>
+          </div>
+        </div>
       </section>
 
       <section class="control-bar">
-        <ion-card class="surface-card tabs-card">
-          <ion-card-content>
-            <div class="section-tabs">
-              <button *ngFor="let section of sections" [class.active]="selectedSection === section" (click)="selectSection(section)">
-                <ion-icon [name]="getSectionIcon(section)"></ion-icon>
-                <span>{{ getSectionLabel(section) }}</span>
-                <em *ngIf="section !== 'overview'">{{ getSectionCount(section) }}</em>
-              </button>
-            </div>
-          </ion-card-content>
-        </ion-card>
-
         <ion-card class="surface-card filters-card">
           <ion-card-content>
             <div class="filters-grid">
-              <div class="filter-field search-field">
+              <div class="filter-field filter-field--search">
                 <label class="field-label">Recherche</label>
                 <div class="search-input-row">
                   <span class="search-input-icon" aria-hidden="true"><ion-icon name="search-outline"></ion-icon></span>
                   <ion-item lines="none">
-                    <ion-input [id]="searchInputId" [(ngModel)]="liveSearchQuery" (ionInput)="onSearchChange()" [placeholder]="getSearchPlaceholder()"></ion-input>
+                    <ion-input [(ngModel)]="liveSearchQuery" (ionInput)="onSearchChange()" [placeholder]="getSearchPlaceholder()"></ion-input>
                   </ion-item>
                   <ion-button *ngIf="liveSearchQuery" fill="clear" class="search-clear-btn" (click)="clearSearch()" aria-label="Effacer la recherche">
                     <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
@@ -178,20 +327,44 @@
                 </div>
               </div>
 
-              <div class="filter-field">
+              <div class="filter-field filter-field--status">
                 <label class="field-label">Statut</label>
-                <ion-item lines="none">
-                  <ion-select [(ngModel)]="selectedStatusFilter" (ionChange)="onStatusFilterChange()" interface="popover" placeholder="Tous">
-                    <ion-select-option *ngFor="let status of statusFilters" [value]="status">{{ status }}</ion-select-option>
-                  </ion-select>
-                </ion-item>
+                <div class="select-input-row" [class.is-disabled]="!shouldShowStatusFilter">
+                  <span class="search-input-icon" aria-hidden="true"><ion-icon name="options-outline"></ion-icon></span>
+                  <ion-item lines="none">
+                    <ion-select [(ngModel)]="selectedStatusFilter" (ionChange)="onStatusFilterChange()" interface="popover" [disabled]="!shouldShowStatusFilter" placeholder="Tous">
+                      <ion-select-option *ngFor="let status of availableStatusFilters" [value]="status.value">{{ status.label }} ({{ status.count }})</ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                  <span class="select-input-caret" aria-hidden="true"><ion-icon name="chevron-down-outline"></ion-icon></span>
+                </div>
               </div>
 
-              <div class="active-panel">
-                <span class="field-label"><ion-icon name="apps-outline"></ion-icon><span>Section active</span></span>
-                <strong>{{ getSectionLabel(selectedSection) }}</strong>
-                <small>{{ selectedSection === 'overview' ? 'Vue generale du dashboard' : getSectionCount(selectedSection) + ' resultats' }}</small>
+              <div class="filter-field filter-field--actions">
+                <label class="field-label">Actions</label>
+                <div class="filter-actions-row">
+                  <button type="button" class="filter-action-chip" (click)="focusSearch()">
+                    <ion-icon name="search-outline"></ion-icon>
+                    <span>Rechercher</span>
+                  </button>
+                  <button type="button" class="filter-action-chip" [class.is-active]="hasActiveFilters" (click)="clearAllFilters()">
+                    <ion-icon name="sparkles-outline"></ion-icon>
+                    <span>Reinitialiser</span>
+                  </button>
+                </div>
               </div>
+            </div>
+
+            <div class="filter-shortcuts" *ngIf="sectionShortcutFilters.length">
+              <button
+                type="button"
+                class="filter-shortcut-chip"
+                [class.is-active]="selectedStatusFilter === item.value"
+                *ngFor="let item of sectionShortcutFilters"
+                (click)="applyStatusFilter(item.value)">
+                <span>{{ item.label }}</span>
+                <em>{{ item.count }}</em>
+              </button>
             </div>
           </ion-card-content>
         </ion-card>
@@ -261,6 +434,49 @@
             <ion-button size="small" class="action-btn primary" (click)="updateFreelancerStatus(item.id, 'approved')"><ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>Approuver</ion-button>
             <ion-button size="small" class="action-btn secondary" fill="outline" (click)="updateFreelancerStatus(item.id, 'pending')"><ion-icon slot="start" name="time-outline"></ion-icon>Attente</ion-button>
             <ion-button size="small" class="action-btn danger" fill="outline" (click)="updateFreelancerStatus(item.id, 'rejected')"><ion-icon slot="start" name="close-circle-outline"></ion-icon>Rejeter</ion-button>
+          </div>
+        </ion-card-content></ion-card>
+      </section>
+
+      <section *ngIf="selectedSection === 'clients'" class="content-section">
+        <div class="desktop-table">
+          <div class="desktop-table__head desktop-table__row">
+            <button class="desktop-sort" (click)="toggleSort('clients', 'fullName')"><span class="desktop-col"><ion-icon name="people-outline"></ion-icon><span>Client</span></span><span class="sort-indicator">{{ getSortDirection('clients', 'fullName') === 'desc' ? 'v' : '^' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('clients', 'accountStatus')"><span class="desktop-col"><ion-icon name="shield-checkmark-outline"></ion-icon><span>Compte</span></span><span class="sort-indicator">{{ getSortDirection('clients', 'accountStatus') === 'desc' ? 'v' : '^' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('clients', 'offersCount')"><span class="desktop-col"><ion-icon name="briefcase-outline"></ion-icon><span>Offres</span></span><span class="sort-indicator">{{ getSortDirection('clients', 'offersCount') === 'desc' ? 'v' : '^' }}</span></button>
+            <button class="desktop-sort" (click)="toggleSort('clients', 'purchasesCount')"><span class="desktop-col"><ion-icon name="cart-outline"></ion-icon><span>Achats</span></span><span class="sort-indicator">{{ getSortDirection('clients', 'purchasesCount') === 'desc' ? 'v' : '^' }}</span></button>
+            <span class="desktop-col"><ion-icon name="chatbubble-ellipses-outline"></ion-icon><span>Messages</span></span>
+          </div>
+          <div class="desktop-table__body">
+            <div class="desktop-table__row" *ngFor="let item of paginatedClients">
+              <div class="table-cell-main">
+                <strong>{{ item.fullName }}</strong>
+                <small>{{ item.email }}</small>
+              </div>
+              <span class="status-pill secondary" [ngClass]="getStatusClass(item.accountStatus)">{{ getStatusLabel(item.accountStatus) }}</span>
+              <span class="table-compact-meta">{{ item.offersCount }} offres</span>
+              <span class="table-compact-meta">{{ item.purchasesCount }} achats</span>
+              <span class="table-compact-meta">{{ item.conversationsCount }} conversations</span>
+            </div>
+          </div>
+        </div>
+
+        <ion-card class="empty-state-card surface-card" *ngIf="!filteredClients.length"><ion-card-content><ion-icon name="search-outline"></ion-icon><strong>Aucun client trouve</strong><p>Essaie une autre recherche ou un autre filtre.</p></ion-card-content></ion-card>
+
+        <ion-card *ngFor="let item of paginatedClients" class="surface-card mobile-card"><ion-card-content>
+          <div class="mobile-card__head">
+            <div class="table-main">
+              <h3>{{ item.fullName }}</h3>
+              <p>{{ item.email }}</p>
+            </div>
+            <div class="table-meta">
+              <span class="status-pill secondary" [ngClass]="getStatusClass(item.accountStatus)">{{ getStatusLabel(item.accountStatus) }}</span>
+            </div>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-cell">{{ item.offersCount }} offres</span>
+            <span class="meta-cell">{{ item.purchasesCount }} achats</span>
+            <span class="meta-cell">{{ item.conversationsCount }} conversations</span>
           </div>
         </ion-card-content></ion-card>
       </section>
@@ -560,5 +776,6 @@
         </ion-card-content></ion-card>
       </section>
     </ng-container>
+  </div>
   </div>
 </ion-content>

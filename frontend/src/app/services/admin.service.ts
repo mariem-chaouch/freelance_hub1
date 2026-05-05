@@ -4,6 +4,10 @@ import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
 import { buildApiUrl, getApiBaseCandidates, getPrimaryApiBase } from './api-config';
 
 export interface AdminStatDto {
+  totalFreelancers: number;
+  totalClients: number;
+  totalServices: number;
+  totalProducts: number;
   pendingFreelancers: number;
   pendingGigs: number;
   pendingProducts: number;
@@ -25,6 +29,18 @@ export interface AdminFreelancerDto {
   bio: string;
   gigsCount: number;
   productsCount: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface AdminClientDto {
+  id: string;
+  fullName: string;
+  email: string;
+  accountStatus: string;
+  offersCount: number;
+  purchasesCount: number;
+  conversationsCount: number;
   createdAt: string | null;
   updatedAt: string | null;
 }
@@ -111,6 +127,7 @@ export interface AdminDealDto {
 export interface AdminDashboardResponse {
   stats: AdminStatDto;
   freelancers: AdminFreelancerDto[];
+  clients: AdminClientDto[];
   gigs: AdminGigDto[];
   products: AdminProductDto[];
   categories: AdminCategoryDto[];
