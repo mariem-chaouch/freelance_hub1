@@ -14,13 +14,6 @@ interface AdminOverviewStatCard {
   icon: string;
 }
 
-interface AdminOverviewQuickAction {
-  label: string;
-  icon: string;
-  section: string;
-  badge?: number;
-}
-
 interface AdminOverviewTransaction {
   title: string;
   subtitle: string;
@@ -45,9 +38,9 @@ interface AdminOverviewFreelancer {
 
 interface AdminOverviewActivityGroup {
   label: string;
-  projects: number;
-  offers: number;
-  services: number;
+  deals: number;
+  products: number;
+  gigs: number;
 }
 
 interface AdminStatusFilterOption {
@@ -63,7 +56,7 @@ interface AdminStatusFilterOption {
   standalone: false,
 })
 export class AdminDashboardPage {
-  readonly sections = ['overview', 'freelancers', 'clients', 'gigs', 'products', 'deals', 'reports', 'taxonomy'];
+  readonly sections = ['overview', 'freelancers', 'clients', 'gigs', 'products'];
   readonly statusFilters = ['all', 'draft', 'pending', 'approved', 'rejected', 'open', 'reviewing', 'resolved', 'dismissed', 'pending_admin_review'];
   readonly statusFiltersBySection: Record<string, string[]> = {
     freelancers: ['all', 'draft', 'pending', 'approved', 'rejected'],
@@ -73,16 +66,9 @@ export class AdminDashboardPage {
     deals: ['all', 'pending_admin_review', 'approved', 'rejected'],
     reports: ['all', 'open', 'reviewing', 'resolved', 'dismissed'],
   };
-  readonly reviewShortcutStatusBySection: Record<string, string> = {
-    freelancers: 'pending',
-    gigs: 'pending',
-    products: 'pending',
-    deals: 'pending_admin_review',
-    reports: 'open',
-  };
   readonly pageSize = 8;
   readonly searchInputId = 'admin-dashboard-search';
-  readonly activityLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  readonly activityWindowDays = 7;
   readonly desktopSidebarBreakpoint = 1180;
   readonly selectedSectionStorageKey = 'admin-dashboard:selected-section';
   selectedSection = 'overview';
@@ -103,11 +89,11 @@ export class AdminDashboardPage {
   searchQuery = '';
   selectedStatusFilter = 'all';
   overviewStatCards: AdminOverviewStatCard[] = [];
-  overviewQuickActions: AdminOverviewQuickAction[] = [];
   recentTransactions: AdminOverviewTransaction[] = [];
   recentProjects: AdminOverviewProject[] = [];
   spotlightFreelancers: AdminOverviewFreelancer[] = [];
   activityGroups: AdminOverviewActivityGroup[] = [];
+  revenueSeries: number[] = [];
   revenueTotalLabel = '0 TND';
   revenueDeltaLabel = '+0.0%';
   revenueDeltaPositive = true;
@@ -190,16 +176,8 @@ export class AdminDashboardPage {
       .map((part) => part[0]?.toUpperCase() || '')
       .join('') || 'AF';
   }
-  get heroStats() {
-    return [
-      { value: this.stats?.totalFreelancers ?? this.freelancers.length, label: 'Freelancers' },
-      { value: this.stats?.totalClients ?? 0, label: 'Clients' },
-      { value: this.stats?.totalServices ?? this.gigs.length, label: 'Gigs' },
-      { value: this.stats?.totalProducts ?? this.products.length, label: 'Produits' },
-    ];
-  }
   get revenueSparkPath(): string {
-    return 'M 0 50 C 18 43, 28 30, 46 32 S 74 52, 92 44 S 124 20, 142 28 S 164 34, 180 18';
+    return this.buildSparklinePath(this.revenueSeries);
   }
   get activityScaleTicks(): number[] {
     const max = this.maxActivityValue;
@@ -207,7 +185,7 @@ export class AdminDashboardPage {
   }
   get maxActivityValue(): number {
     const values = this.activityGroups.reduce<number[]>((acc, item) => {
-      acc.push(item.projects, item.offers, item.services);
+      acc.push(item.deals, item.products, item.gigs);
       return acc;
     }, []);
     return Math.max(1, ...values);
@@ -225,7 +203,6 @@ export class AdminDashboardPage {
   }
   get heroDescription(): string {
     return {
-      overview: 'Gardez la main sur la moderation, les performances et les actions prioritaires depuis un seul espace.',
       freelancers: 'Validez rapidement les profils, suivez l activite et traitez les comptes en attente.',
       clients: 'Consultez les comptes clients, leurs achats et leur niveau d engagement.',
       gigs: 'Passez en revue les services publies et traitez les validations en quelques clics.',
@@ -233,7 +210,7 @@ export class AdminDashboardPage {
       deals: 'Verifiez les accords commerciaux et leur conformite avant validation finale.',
       reports: 'Traitez les signalements ouverts et gardez une trace claire de chaque decision.',
       taxonomy: 'Organisez les categories et tags pour garder un catalogue propre et lisible.',
-    }[this.selectedSection] || 'Pilotez votre espace admin.';
+    }[ this.selectedSection ] || '';
   }
   get showSidebarBackdrop(): boolean {
     return this.isNavSidebarOpen && !this.isDesktopViewport;
@@ -249,11 +226,8 @@ export class AdminDashboardPage {
       count: this.getStatusCountForSection(this.selectedSection, value),
     }));
   }
-  get sectionShortcutFilters(): AdminStatusFilterOption[] {
-    return this.availableStatusFilters.filter((item) => item.value !== 'all' && item.count > 0).slice(0, 4);
-  }
   get hasActiveFilters(): boolean {
-    return Boolean(this.searchQuery.trim()) || this.selectedStatusFilter !== 'all';
+    return Boolean(this.liveSearchQuery.trim() || this.searchQuery.trim()) || this.selectedStatusFilter !== 'all';
   }
   getActivityBarHeight(value: number): string {
     return `${Math.max(8, (value / this.maxActivityValue) * 100)}%`;
@@ -437,9 +411,6 @@ export class AdminDashboardPage {
       clients: 'Clients',
       gigs: 'Gigs',
       products: 'Produits',
-      deals: 'Accords',
-      taxonomy: 'Taxonomie',
-      reports: 'Signalements',
     }[section] || section;
   }
 
@@ -450,9 +421,7 @@ export class AdminDashboardPage {
       clients: 'people-outline',
       gigs: 'briefcase-outline',
       products: 'cube-outline',
-      deals: 'cash-outline',
-      taxonomy: 'pricetags-outline',
-      reports: 'flag-outline',
+     
     }[section] || 'ellipse-outline';
   }
 
@@ -463,9 +432,7 @@ export class AdminDashboardPage {
       clients: 'Nom ou email client...',
       gigs: 'Titre, freelance, categorie, tag...',
       products: 'Titre, version, licence, tag...',
-      deals: 'Produit, client, freelancer, note...',
-      taxonomy: 'Categorie, description ou tag...',
-      reports: 'Cible, raison, reporteur...',
+      
     }[this.selectedSection] || 'Rechercher...';
   }
 
@@ -516,14 +483,6 @@ export class AdminDashboardPage {
     }
   }
 
-  applyStatusFilter(status: string): void {
-    if (!this.isStatusAllowedForSection(this.selectedSection, status)) {
-      return;
-    }
-    this.selectedStatusFilter = status;
-    this.resetAllPages();
-  }
-
   toggleNavSidebar(): void {
     this.isNavSidebarOpen = !this.isNavSidebarOpen;
   }
@@ -558,10 +517,6 @@ export class AdminDashboardPage {
     if (options?.focusSearch) {
       this.focusSearch();
     }
-  }
-
-  jumpToSection(section: string): void {
-    this.selectSectionWithOptions(section, { status: this.reviewShortcutStatusBySection[section] });
   }
 
   getSectionCount(section: string): number {
@@ -634,23 +589,27 @@ export class AdminDashboardPage {
   private searchDebounceHandle?: ReturnType<typeof setTimeout>;
 
   private refreshOverviewPresentation(): void {
-    const revenueBase = Math.max(4800, Math.round((this.stats?.platformRevenue || 0) + this.deals.reduce((sum, deal) => sum + (deal.platformFeeAmount || 0), 0) * 2 + this.products.length * 160));
-    const revenueSeed = Math.max(5, (this.gigs.length * 3) + (this.products.length * 5) + (this.deals.length * 7) + (this.reports.length * 2));
-    const revenuePoints = this.buildDeterministicSeries(revenueSeed, 7, revenueBase * 0.72, revenueBase * 1.02);
-    const activitySeed = Math.max(9, this.freelancers.length + this.clients.length + this.gigs.length + this.products.length + this.deals.length);
-    const projectBars = this.buildDeterministicSeries(activitySeed + 4, 7, 4, Math.max(9, Math.min(18, this.clients.length + 8)));
-    const offerBars = this.buildDeterministicSeries(activitySeed + 13, 7, 3, Math.max(8, Math.min(16, this.deals.length + 7)));
-    const serviceBars = this.buildDeterministicSeries(activitySeed + 27, 7, 5, Math.max(10, Math.min(20, this.gigs.length + 10)));
+    const weeklyBuckets = this.buildRecentDayBuckets(this.activityWindowDays);
+    const dealBars = this.countItemsByBuckets(this.deals, weeklyBuckets, (item) => item.updatedAt || item.createdAt);
+    const productBars = this.countItemsByBuckets(this.products, weeklyBuckets, (item) => item.updatedAt || item.createdAt);
+    const gigBars = this.countItemsByBuckets(this.gigs, weeklyBuckets, (item) => item.updatedAt || item.createdAt);
+    const revenuePoints = this.sumValuesByBuckets(
+      this.deals,
+      weeklyBuckets,
+      (deal) => deal.platformFeeAmount || 0,
+      (deal) => deal.updatedAt || deal.createdAt
+    );
     const previousRevenue = revenuePoints.slice(0, -1).reduce((sum, value) => sum + value, 0) / Math.max(1, revenuePoints.length - 1);
     const delta = ((revenuePoints[revenuePoints.length - 1] - previousRevenue) / Math.max(1, previousRevenue)) * 100;
 
-    this.activityGroups = this.activityLabels.map((label, index) => ({
-      label,
-      projects: projectBars[index],
-      offers: offerBars[index],
-      services: serviceBars[index],
+    this.activityGroups = weeklyBuckets.map((bucket, index) => ({
+      label: bucket.label,
+      deals: dealBars[index],
+      products: productBars[index],
+      gigs: gigBars[index],
     }));
-    this.revenueTotalLabel = `${this.formatCompactMoney(revenuePoints.reduce((sum, value) => sum + value, 0) / revenuePoints.length)} TND`;
+    this.revenueSeries = revenuePoints;
+    this.revenueTotalLabel = `${this.formatCompactMoney(revenuePoints.reduce((sum, value) => sum + value, 0))} TND`;
     this.revenueDeltaLabel = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`;
     this.revenueDeltaPositive = delta >= 0;
 
@@ -683,14 +642,6 @@ export class AdminDashboardPage {
         tone: 'neutral',
         icon: '',
       },
-    ];
-
-    this.overviewQuickActions = [
-      { label: 'Valider freelancers', icon: 'person-add-outline', section: 'freelancers', badge: this.pendingFreelancers.length || undefined },
-      { label: 'Verifier les gigs', icon: 'briefcase-outline', section: 'gigs', badge: this.pendingGigs.length || undefined },
-      { label: 'Gerer les produits', icon: 'cube-outline', section: 'products', badge: this.pendingProducts.length || undefined },
-      { label: 'Voir les accords', icon: 'card-outline', section: 'deals', badge: this.pendingDeals.length || undefined },
-      { label: 'Controler les signalements', icon: 'flag-outline', section: 'reports', badge: this.openReports.length || undefined },
     ];
 
     this.recentTransactions = (this.deals.length ? this.deals : []).slice(0, 4).map((deal) => ({
@@ -847,15 +798,95 @@ export class AdminDashboardPage {
       .trim();
   }
 
-  private buildDeterministicSeries(seed: number, count: number, min: number, max: number): number[] {
-    let state = seed * 9301 + 49297;
-    const values: number[] = [];
-    for (let index = 0; index < count; index += 1) {
-      state = (state * 233280 + 49297) % 233280;
-      const ratio = state / 233280;
-      values.push(Math.round(min + ((max - min) * ratio)));
+  private buildRecentDayBuckets(days: number): Array<{ key: string; label: string }> {
+    const formatter = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const buckets: Array<{ key: string; label: string }> = [];
+
+    for (let offset = days - 1; offset >= 0; offset -= 1) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - offset);
+      const rawLabel = formatter.format(date).replace('.', '').trim();
+      const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1, 3);
+      buckets.push({
+        key: this.toDayKey(date) || '',
+        label,
+      });
     }
-    return values;
+
+    return buckets;
+  }
+
+  private countItemsByBuckets<T>(
+    items: T[],
+    buckets: Array<{ key: string }>,
+    getDateValue: (item: T) => string | null | undefined
+  ): number[] {
+    const counts = new Map<string, number>(buckets.map((bucket) => [bucket.key, 0]));
+
+    for (const item of items) {
+      const key = this.toDayKey(getDateValue(item));
+      if (!key || !counts.has(key)) {
+        continue;
+      }
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+
+    return buckets.map((bucket) => counts.get(bucket.key) || 0);
+  }
+
+  private sumValuesByBuckets<T>(
+    items: T[],
+    buckets: Array<{ key: string }>,
+    getAmount: (item: T) => number,
+    getDateValue: (item: T) => string | null | undefined
+  ): number[] {
+    const totals = new Map<string, number>(buckets.map((bucket) => [bucket.key, 0]));
+
+    for (const item of items) {
+      const key = this.toDayKey(getDateValue(item));
+      if (!key || !totals.has(key)) {
+        continue;
+      }
+      totals.set(key, (totals.get(key) || 0) + getAmount(item));
+    }
+
+    return buckets.map((bucket) => totals.get(bucket.key) || 0);
+  }
+
+  private buildSparklinePath(points: number[]): string {
+    if (!points.length) {
+      return 'M 0 56 L 180 56';
+    }
+
+    const width = 180;
+    const height = 64;
+    const padding = 8;
+    const max = Math.max(...points, 1);
+    const min = Math.min(...points, 0);
+    const range = Math.max(1, max - min);
+
+    return points
+      .map((value, index) => {
+        const x = points.length === 1 ? width / 2 : (index / (points.length - 1)) * width;
+        const normalized = (value - min) / range;
+        const y = height - padding - (normalized * (height - (padding * 2)));
+        return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
+      })
+      .join(' ');
+  }
+
+  private toDayKey(value: string | Date | null | undefined): string | null {
+    if (!value) {
+      return null;
+    }
+    const date = value instanceof Date ? new Date(value) : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+    date.setHours(0, 0, 0, 0);
+    return date.toISOString().slice(0, 10);
   }
 
   private getRelativeLabel(dateValue: string | null): string {
@@ -921,4 +952,3 @@ export class AdminDashboardPage {
     localStorage.setItem(this.selectedSectionStorageKey, this.selectedSection);
   }
 }
-

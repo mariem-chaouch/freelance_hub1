@@ -566,8 +566,8 @@ ion-toolbar ion-button {
 
 .control-bar {
   display: grid;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .tabs-card ion-card-content,
@@ -623,6 +623,124 @@ ion-toolbar ion-button {
 .filters-grid {
   display: grid;
   gap: 12px;
+}
+
+.compact-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 18px;
+  align-items: center;
+}
+
+.compact-toolbar--search-only {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.compact-toolbar__search,
+.compact-toolbar__status {
+  min-width: 0;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid rgba(123, 154, 199, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.compact-toolbar__search:focus-within,
+.compact-toolbar__status:focus-within {
+  border-color: rgba(90, 158, 214, 0.34);
+  box-shadow: 0 0 0 3px rgba(90, 158, 214, 0.08);
+}
+
+.compact-toolbar__icon {
+  display: inline-grid;
+  place-items: center;
+  color: #6d8fb4;
+  font-size: 0.95rem;
+}
+
+.compact-toolbar__search ion-input {
+  --background: transparent;
+  --padding-start: 0;
+  --padding-end: 0;
+  --placeholder-color: #7f91a4;
+  color: var(--text-main);
+  font-size: 0.92rem;
+}
+
+.compact-toolbar__status {
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-right: 34px;
+}
+
+.compact-toolbar__status::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid #8aa0b8;
+  border-bottom: 1.5px solid #8aa0b8;
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+
+.compact-toolbar__select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0;
+  padding-right: 10px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.compact-toolbar__clear,
+.compact-toolbar__reset {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  color: #6d8fb4;
+  transition: background 140ms ease, color 140ms ease, opacity 140ms ease, transform 140ms ease;
+}
+
+.compact-toolbar__clear:hover,
+.compact-toolbar__reset.is-visible:hover {
+  background: rgba(90, 158, 214, 0.1);
+  color: var(--accent-dark);
+}
+
+.compact-toolbar__reset {
+  align-self: center;
+  justify-self: end;
+  border: 1px solid rgba(123, 154, 199, 0.16);
+  background: rgba(255, 255, 255, 0.85);
+  opacity: 0.4;
+}
+
+.compact-toolbar__reset.is-visible {
+  opacity: 1;
+}
+
+.compact-toolbar__reset:disabled {
+  cursor: default;
 }
 
 .search-input-row {
@@ -950,7 +1068,6 @@ ion-button ion-icon[slot='end'] {
 }
 
 .admin-home-hero__intro,
-.admin-home-hero__quick-actions,
 .overview-side-stack,
 .overview-main,
 .overview-content-grid,
@@ -964,8 +1081,7 @@ ion-button ion-icon[slot='end'] {
 }
 
 .admin-home-hero__intro,
-.admin-home-hero__stats,
-.admin-home-hero__quick-actions {
+.admin-home-hero__stats {
   position: relative;
   z-index: 1;
 }
@@ -1002,8 +1118,7 @@ ion-button ion-icon[slot='end'] {
 .card-chip,
 .link-btn,
 .filter-action-chip,
-.filter-shortcut-chip,
-.hero-quick-action {
+.filter-shortcut-chip {
   font: inherit;
   border: 0;
 }
@@ -1052,22 +1167,6 @@ ion-button ion-icon[slot='end'] {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
-.admin-home-hero__stat-card.is-summary {
-  background: linear-gradient(180deg, rgba(30, 57, 88, 0.95) 0%, rgba(42, 81, 123, 0.9) 100%);
-  border-color: rgba(30, 57, 88, 0.12);
-
-  strong,
-  span,
-  small {
-    color: #fff;
-  }
-
-  span,
-  small {
-    opacity: 0.84;
-  }
-}
-
 .admin-home-hero__stat-card.warning {
   background: linear-gradient(180deg, #fff7ed 0%, #fff2df 100%);
 }
@@ -1096,26 +1195,6 @@ ion-button ion-icon[slot='end'] {
   color: #b1702b;
 }
 
-.admin-home-hero__quick-actions {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-
-.hero-quick-action {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.88);
-  color: inherit;
-  text-align: left;
-  box-shadow: inset 0 0 0 1px rgba(122, 180, 227, 0.14);
-  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
-}
-
-.hero-quick-action__icon,
 .transaction-item__avatar,
 .spotlight-item__avatar {
   display: inline-grid;
@@ -1127,43 +1206,19 @@ ion-button ion-icon[slot='end'] {
   color: var(--accent-dark);
 }
 
-.hero-quick-action__copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.hero-quick-action__copy strong,
 .overview-card-head h2,
 .transaction-item__copy strong,
 .project-item__copy strong,
 .spotlight-item__copy strong,
-.spotlight-item__meta strong,
-.overview-banner strong {
+.spotlight-item__meta strong {
   color: var(--text-main);
 }
 
-.hero-quick-action__copy small,
-.overview-banner span,
 .transaction-item__copy span,
 .project-item__copy span,
 .spotlight-item__copy span,
 .spotlight-item__meta span {
   color: var(--text-muted);
-}
-
-.hero-quick-action em {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(90, 158, 214, 0.14);
-  color: var(--accent-dark);
-  font-style: normal;
-  font-weight: 800;
 }
 
 .overview-layout,
@@ -1271,15 +1326,15 @@ ion-button ion-icon[slot='end'] {
   box-shadow: 0 8px 18px rgba(69, 110, 154, 0.16);
 }
 
-.activity-bars__bar.is-projects {
+.activity-bars__bar.is-deals {
   background: linear-gradient(180deg, #366ea7 0%, #1e507e 100%);
 }
 
-.activity-bars__bar.is-offers {
+.activity-bars__bar.is-products {
   background: linear-gradient(180deg, #8bbff3 0%, #5c97d3 100%);
 }
 
-.activity-bars__bar.is-services {
+.activity-bars__bar.is-gigs {
   background: linear-gradient(180deg, #84d3c3 0%, #3aa88e 100%);
 }
 
@@ -1307,15 +1362,15 @@ ion-button ion-icon[slot='end'] {
   display: inline-block;
 }
 
-.activity-chart__legend .is-primary {
+.activity-chart__legend .is-deals {
   background: #295d8d;
 }
 
-.activity-chart__legend .is-offers {
+.activity-chart__legend .is-products {
   background: #6ea8de;
 }
 
-.activity-chart__legend .is-secondary {
+.activity-chart__legend .is-gigs {
   background: #47a892;
 }
 
@@ -1343,8 +1398,7 @@ ion-button ion-icon[slot='end'] {
 
 .transaction-item,
 .project-item,
-.spotlight-item,
-.overview-banner {
+.spotlight-item {
   display: grid;
   gap: 12px;
   padding: 14px 16px;
@@ -1378,29 +1432,6 @@ ion-button ion-icon[slot='end'] {
 .overview-bottom-strip {
   display: grid;
   gap: 14px;
-}
-
-.overview-banner {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  background:
-    radial-gradient(circle at top right, rgba(127, 212, 255, 0.2), transparent 34%),
-    linear-gradient(135deg, #1f4a73 0%, #2e6697 100%);
-
-  strong,
-  span {
-    color: #fff;
-  }
-
-  span {
-    opacity: 0.86;
-  }
-}
-
-.overview-banner .hero-period-chip {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .mini-stat-card {
@@ -1457,7 +1488,10 @@ ion-button ion-icon[slot='end'] {
 }
 
 .list-header__pager {
-  justify-content: flex-end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .list-header__pager > span:first-child {
@@ -1504,7 +1538,6 @@ ion-button ion-icon[slot='end'] {
 .card-chip:hover,
 .filter-action-chip:hover,
 .filter-shortcut-chip:hover,
-.hero-quick-action:hover,
 .link-btn:hover {
   transform: translateY(-1px);
 }
@@ -1529,6 +1562,14 @@ ion-button ion-icon[slot='end'] {
   .taxonomy-layout,
   .filters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compact-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 260px) auto;
+  }
+
+  .compact-toolbar--search-only {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .admin-home-hero__stats {
@@ -1571,6 +1612,10 @@ ion-button ion-icon[slot='end'] {
   .surface-card,
   .priority-item,
   .section-tabs button,
+  .compact-toolbar__search,
+  .compact-toolbar__status,
+  .compact-toolbar__clear,
+  .compact-toolbar__reset,
   .search-input-row,
   .desktop-table,
   .action-btn,
@@ -1612,11 +1657,6 @@ ion-button ion-icon[slot='end'] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .filters-grid {
-    grid-template-columns: minmax(0, 1.35fr) 220px minmax(220px, 0.7fr);
-    align-items: end;
-  }
-
   .control-bar {
     position: sticky;
     top: 86px;
@@ -1628,7 +1668,7 @@ ion-button ion-icon[slot='end'] {
   }
 
   .overview-content-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .desktop-table {
