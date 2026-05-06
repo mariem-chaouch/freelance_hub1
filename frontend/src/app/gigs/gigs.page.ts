@@ -415,6 +415,40 @@ export class GigsPage implements OnInit {
     };
   }
 
+  openAddServiceModal(): void {
+    this.selectedService = {
+      id: 'new',
+      title: '',
+      description: '',
+      price: 0,
+      category: 'Autres',
+      tags: [],
+      rating: 0,
+      reviewsCount: 0,
+      sellerId: this.currentUserId,
+      sellerName: this.auth.currentUserSnapshot()?.full_name || 'Freelancer',
+      sellerAvatar: '',
+      image: `https://picsum.photos/seed/new-service/640/480`,
+      isNew: true,
+      isPopular: false,
+      isWishlisted: false,
+      status: 'pending',
+      deliveryTime: 'A definir',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.editingServiceId = 'new';
+    this.serviceModalError = '';
+    this.serviceEditSuccess = '';
+    this.editServiceForm = {
+      title: '',
+      description: '',
+      price: '',
+      tagsText: '',
+      categoriesText: '',
+    };
+  }
+
   cancelEditService(): void {
     this.editingServiceId = '';
     this.serviceModalError = '';
@@ -437,36 +471,53 @@ export class GigsPage implements OnInit {
     this.serviceModalError = '';
     this.serviceEditSuccess = '';
 
-    this.freelancersService
-      .updateMyGig(service.id, {
-        title: this.editServiceForm.title.trim(),
-        description: this.editServiceForm.description.trim(),
-        price,
-        tags: this.parseList(this.editServiceForm.tagsText),
-        categories: this.parseList(this.editServiceForm.categoriesText),
-      })
+    const savePayload = {
+      title: this.editServiceForm.title.trim(),
+      description: this.editServiceForm.description.trim(),
+      price,
+      tags: this.parseList(this.editServiceForm.tagsText),
+      categories: this.parseList(this.editServiceForm.categoriesText),
+    };
+
+    const request$ = this.editingServiceId === 'new'
+      ? this.freelancersService.createMyGig(savePayload)
+      : this.freelancersService.updateMyGig(service.id, savePayload);
+
+    request$
       .pipe(finalize(() => (this.isSavingService = false)))
       .subscribe({
         next: ({ gig }) => {
           const updatedService: ServiceItem = {
             ...service,
+            id: gig.id,
             title: gig.title,
             description: gig.description,
             price: Number(gig.price) || 0,
             category: gig.category || gig.categories?.[0] || service.category,
             tags: gig.tags || [],
             status: gig.status || service.status,
+            createdAt: gig.createdAt ? new Date(gig.createdAt) : new Date(),
             updatedAt: gig.updatedAt ? new Date(gig.updatedAt) : new Date(),
           };
 
-          this.services = this.services.map((item) => (item.id === updatedService.id ? updatedService : item));
+          if (this.editingServiceId === 'new') {
+            this.services = [updatedService, ...this.services];
+            this.totalServices = this.services.length;
+          } else {
+            this.services = this.services.map((item) => (item.id === updatedService.id ? updatedService : item));
+          }
+
           this.selectedService = updatedService;
-          this.serviceEditSuccess = 'Service mis a jour. Il repasse en attente de validation.';
+          this.serviceEditSuccess = this.editingServiceId === 'new'
+            ? 'Service ajouté. Il est en attente de validation.'
+            : 'Service mis a jour. Il repasse en attente de validation.';
           this.editingServiceId = '';
           this.applyFilters();
         },
         error: (error) => {
-          this.serviceModalError = error?.error?.message || 'Impossible de modifier ce service.';
+          this.serviceModalError = error?.error?.message || (this.editingServiceId === 'new'
+            ? 'Impossible d ajouter ce service.'
+            : 'Impossible de modifier ce service.');
         },
       });
   }

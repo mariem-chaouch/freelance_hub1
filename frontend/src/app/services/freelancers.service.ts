@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
+import { buildApiUrl, getApiBaseCandidates, getPrimaryApiBase } from './api-config';
 import { FreelancerSubscription } from './auth.service';
 
 export interface FreelancerProfileDto {
@@ -86,34 +86,65 @@ interface ReviewResponse {
 
 @Injectable({ providedIn: 'root' })
 export class FreelancersService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private readonly listCacheTtlMs = 30_000;
+  private readonly profileCacheTtlMs = 30_000;
+  private freelancersCache$?: Observable<FreelancerListResponse>;
+  private freelancersCacheExpiresAt = 0;
+  private freelancerCacheById = new Map<string, Observable<FreelancerResponse>>();
+  private freelancerCacheExpiryById = new Map<string, number>();
 
   constructor(private http: HttpClient) {}
 
-  getFreelancers(): Observable<FreelancerListResponse> {
-    return this.getWithApiFallback<FreelancerListResponse>('/freelancers');
+  getFreelancers(forceRefresh = false): Observable<FreelancerListResponse> {
+    const now = Date.now();
+    if (!forceRefresh && this.freelancersCache$ && now < this.freelancersCacheExpiresAt) {
+      return this.freelancersCache$;
+    }
+
+    this.freelancersCache$ = this.getWithApiFallback<FreelancerListResponse>('/freelancers').pipe(shareReplay(1));
+    this.freelancersCacheExpiresAt = now + this.listCacheTtlMs;
+    return this.freelancersCache$;
   }
 
-  getFreelancer(id: string): Observable<FreelancerResponse> {
-    return this.getWithApiFallback<FreelancerResponse>(`/freelancers/${id}`);
+  getFreelancer(id: string, forceRefresh = false): Observable<FreelancerResponse> {
+    const now = Date.now();
+    const cached = this.freelancerCacheById.get(id);
+    const expiresAt = this.freelancerCacheExpiryById.get(id) || 0;
+    if (!forceRefresh && cached && now < expiresAt) {
+      return cached;
+    }
+
+    const request$ = this.getWithApiFallback<FreelancerResponse>(`/freelancers/${id}`).pipe(shareReplay(1));
+    this.freelancerCacheById.set(id, request$);
+    this.freelancerCacheExpiryById.set(id, now + this.profileCacheTtlMs);
+    return request$;
   }
 
   createReview(id: string, comment: string): Observable<ReviewResponse> {
-    return this.postWithApiFallback<ReviewResponse>(`/freelancers/${id}/reviews`, { comment });
+    return this.postWithApiFallback<ReviewResponse>(`/freelancers/${id}/reviews`, { comment }).pipe(
+      tap(() => this.clearFreelancerCache(id))
+    );
   }
 
   updateMyProfile(payload: { bio: string; skills: string[]; portfolioLinks: string[] }): Observable<FreelancerResponse> {
-    return this.patchWithApiFallback<FreelancerResponse>('/freelancers/me/profile', payload);
+    return this.patchWithApiFallback<FreelancerResponse>('/freelancers/me/profile', payload).pipe(
+      tap(() => this.clearAllCaches())
+    );
   }
 
   uploadMyCv(file: File): Observable<FreelancerResponse> {
     const formData = new FormData();
     formData.append('cv', file);
-    return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/cv', formData);
+    return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/cv', formData).pipe(
+      tap(() => this.clearAllCaches())
+    );
   }
 
   submitMyProfile(): Observable<FreelancerResponse> {
-    return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/submit', {});
+    return this.postWithApiFallback<FreelancerResponse>('/freelancers/me/submit', {}).pipe(
+      tap(() => this.clearAllCaches())
+    );
   }
 
   renewMySubscription(): Observable<FreelancerResponse> {
@@ -124,7 +155,27 @@ export class FreelancersService {
     gigId: string,
     payload: { title: string; description: string; price: number; tags: string[]; categories: string[] }
   ): Observable<FreelancerGigResponse> {
-    return this.patchWithApiFallback<FreelancerGigResponse>(`/freelancers/me/gigs/${gigId}`, payload);
+    return this.patchWithApiFallback<FreelancerGigResponse>(`/freelancers/me/gigs/${gigId}`, payload).pipe(
+      tap(() => this.clearAllCaches())
+    );
+  }
+
+  createMyGig(payload: { title: string; description: string; price: number; tags: string[]; categories: string[] }): Observable<FreelancerGigResponse> {
+    return this.postWithApiFallback<FreelancerGigResponse>('/freelancers/me/gigs', payload).pipe(
+      tap(() => this.clearAllCaches())
+    );
+  }
+
+  clearFreelancerCache(id: string): void {
+    this.freelancerCacheById.delete(id);
+    this.freelancerCacheExpiryById.delete(id);
+  }
+
+  clearAllCaches(): void {
+    this.freelancersCache$ = undefined;
+    this.freelancersCacheExpiresAt = 0;
+    this.freelancerCacheById.clear();
+    this.freelancerCacheExpiryById.clear();
   }
 
   private getWithApiFallback<T>(path: string): Observable<T> {
@@ -140,28 +191,7 @@ export class FreelancersService {
   }
 
   private requestWithApiFallback<T>(method: 'get' | 'post' | 'patch', path: string, body?: unknown): Observable<T> {
-    const tried = new Set<string>();
-    const baseList = [
-      this.api,
-      'http://localhost:8000',
-      'http://127.0.0.1:8000',
-      'http://10.0.2.2:8000',
-    ];
-
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-    if (currentHost && currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-      baseList.push(`http://${currentHost}:8000`);
-    }
-
-    const endpoints = baseList
-      .map((base) => `${base.replace(/\/+$/, '')}${path}`)
-      .filter((url) => {
-        if (tried.has(url)) {
-          return false;
-        }
-        tried.add(url);
-        return true;
-      });
+    const endpoints = getApiBaseCandidates().map((base) => buildApiUrl(base, path));
 
     const attempt = (index: number): Observable<T> => {
       const request$ =

@@ -18,3 +18,5 @@ dist/
 frontend/proxy.conf.json
 __pycache__/
 *.pyc
+.vercel
+.env*.local

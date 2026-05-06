@@ -26,6 +26,8 @@
     display: grid;
     gap: 16px;
     transition: filter 180ms ease;
+    max-width: 1180px;
+    margin: 0 auto;
   }
 
   .client-profile-shell.blurred {
@@ -41,6 +43,7 @@
   .profile-card {
     position: relative;
     overflow: hidden;
+    box-shadow: 0 14px 30px rgba(90, 158, 214, 0.12), 0 4px 10px rgba(0, 0, 0, 0.03);
   }
 
   .profile-card::before {
@@ -59,6 +62,12 @@
   .section-card ion-card-content {
     position: relative;
     z-index: 1;
+  }
+
+  .profile-hero-topbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 14px;
   }
 
   .profile-hero {
@@ -154,6 +163,16 @@
     --box-shadow: none;
   }
 
+  .logout-hero-btn {
+    --color: #b86a6a;
+    --border-color: rgba(184, 106, 106, 0.22);
+    min-height: 40px;
+  }
+
+  .logout-hero-btn ion-icon {
+    color: #b86a6a;
+  }
+
   .profile-stats {
     margin: 18px 0 0;
   }
@@ -193,6 +212,7 @@
 
   .tabs-card {
     border-color: rgba(90, 158, 214, 0.16);
+    box-shadow: 0 12px 26px rgba(33, 56, 79, 0.06);
   }
 
   .tabs-head {
@@ -304,6 +324,7 @@
       radial-gradient(circle at top right, rgba(143, 188, 226, 0.18), transparent 34%),
       linear-gradient(145deg, rgba(245, 248, 252, 0.98), rgba(255, 255, 255, 0.98));
     border: 1px solid rgba(90, 158, 214, 0.14);
+    box-shadow: 0 14px 28px rgba(33, 56, 79, 0.05);
   }
 
   .client-note-copy h3 {

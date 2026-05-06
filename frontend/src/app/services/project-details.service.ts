@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, shareReplay } from 'rxjs';
+import { getPrimaryApiBase } from './api-config';
 
 export type ProjectSource = 'offer' | 'gig' | 'link' | 'product';
 
@@ -74,19 +74,52 @@ interface ProductProjectResponse {
 
 @Injectable({ providedIn: 'root' })
 export class ProjectDetailsService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private readonly cacheTtlMs = 30_000;
+  private cacheByKey = new Map<string, Observable<OfferProjectResponse | GigProjectResponse | ProductProjectResponse>>();
+  private cacheExpiryByKey = new Map<string, number>();
 
   constructor(private http: HttpClient) {}
 
-  getOfferProject(id: string): Observable<OfferProjectResponse> {
-    return this.http.get<OfferProjectResponse>(`${this.api}/offers/${id}`);
+  getOfferProject(id: string, forceRefresh = false): Observable<OfferProjectResponse> {
+    return this.getCached<OfferProjectResponse>(`offer:${id}`, forceRefresh, () =>
+      this.http.get<OfferProjectResponse>(`${this.api}/offers/${id}`)
+    );
   }
 
-  getGigProject(id: string): Observable<GigProjectResponse> {
-    return this.http.get<GigProjectResponse>(`${this.api}/freelancers/gigs/${id}`);
+  getGigProject(id: string, forceRefresh = false): Observable<GigProjectResponse> {
+    return this.getCached<GigProjectResponse>(`gig:${id}`, forceRefresh, () =>
+      this.http.get<GigProjectResponse>(`${this.api}/freelancers/gigs/${id}`)
+    );
   }
 
-  getProductProject(id: string): Observable<ProductProjectResponse> {
-    return this.http.get<ProductProjectResponse>(`${this.api}/products/${id}`);
+  getProductProject(id: string, forceRefresh = false): Observable<ProductProjectResponse> {
+    return this.getCached<ProductProjectResponse>(`product:${id}`, forceRefresh, () =>
+      this.http.get<ProductProjectResponse>(`${this.api}/products/${id}`)
+    );
+  }
+
+  clearProjectCache(source: ProjectSource, id: string): void {
+    const key = `${source}:${id}`;
+    this.cacheByKey.delete(key);
+    this.cacheExpiryByKey.delete(key);
+  }
+
+  private getCached<T extends OfferProjectResponse | GigProjectResponse | ProductProjectResponse>(
+    key: string,
+    forceRefresh: boolean,
+    factory: () => Observable<T>
+  ): Observable<T> {
+    const now = Date.now();
+    const cached = this.cacheByKey.get(key) as Observable<T> | undefined;
+    const expiresAt = this.cacheExpiryByKey.get(key) || 0;
+    if (!forceRefresh && cached && now < expiresAt) {
+      return cached;
+    }
+
+    const request$ = factory().pipe(shareReplay(1));
+    this.cacheByKey.set(key, request$);
+    this.cacheExpiryByKey.set(key, now + this.cacheTtlMs);
+    return request$;
   }
 }

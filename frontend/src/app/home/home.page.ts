@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, finalize, forkJoin, of } from 'rxjs';
+import { catchError, finalize, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import {
   HomeCategoryDto,
@@ -226,7 +226,7 @@ export class HomePage {
           this.selectedOffer = offer;
           this.syncOfferEditForm(offer);
           this.refreshOfferInList(offer);
-          this.loadHomeData();
+          this.loadHomeData(true);
         },
         error: (error: any) => {
           this.offerModalErrorMessage = error?.error?.message || "Impossible d'enregistrer les modifications.";
@@ -277,7 +277,8 @@ export class HomePage {
           this.selectedOfferProposals = proposals;
           this.syncOfferEditForm(offer);
           this.refreshOfferInList(offer);
-          this.loadHomeData();
+          this.loadHomeData(true);
+          this.loadSelectedOfferWorkspace();
           void this.router.navigate(['/messages', conversationId]);
         },
         error: (error: any) => {
@@ -302,7 +303,7 @@ export class HomePage {
         next: ({ offer }) => {
           this.selectedOffer = offer;
           this.refreshOfferInList(offer);
-          this.loadHomeData();
+          this.loadHomeData(true);
           this.loadSelectedOfferWorkspace();
         },
         error: (error: any) => {
@@ -356,7 +357,7 @@ export class HomePage {
             status: 'open',
           };
           this.offers = [offer, ...this.offers.filter((item) => item.id !== offer.id)];
-          this.loadHomeData();
+          this.loadHomeData(true);
         },
         error: (error: any) => {
           this.createOfferErrorMessage = error?.error?.message || "Impossible de creer l'offre.";
@@ -365,7 +366,7 @@ export class HomePage {
   }
 
   retryLoad(): void {
-    this.loadHomeData();
+    this.loadHomeData(true);
   }
 
   getCategoryIcon(categoryName: string): string {
@@ -410,14 +411,14 @@ export class HomePage {
     return 'OFFERS';
   }
 
-  private loadHomeData(): void {
+  private loadHomeData(forceRefresh = false): void {
     this.isLoading = true;
     this.errorMessage = '';
     let homeDataFailed = false;
-    let offersFailed = false;
 
-    forkJoin({
-      homeData: this.homeDataService.getHomeData().pipe(
+    this.homeDataService
+      .getHomeData(forceRefresh)
+      .pipe(
         catchError((error) => {
           homeDataFailed = true;
           console.error('Failed to load discovery data:', error);
@@ -428,27 +429,19 @@ export class HomePage {
             proposals: [],
             featuredFreelancers: [],
           });
-        })
-      ),
-      offersData: this.offersService.getOffers().pipe(
-        catchError((error) => {
-          offersFailed = true;
-          console.error('Failed to load offers:', error);
-          return of({ offers: [] });
-        })
-      ),
-    })
-      .pipe(finalize(() => (this.isLoading = false)))
+        }),
+        finalize(() => (this.isLoading = false))
+      )
       .subscribe({
-        next: ({ homeData, offersData }) => {
+        next: (homeData) => {
           const { stats, categories, featuredFreelancers } = homeData;
-          const fallbackOffers = this.isClient ? [] : (homeData.offers || []).map((offer) => this.mapHomeOfferToOffer(offer));
+          const mappedOffers = (homeData.offers || []).map((offer) => this.mapHomeOfferToOffer(offer));
 
           this.homeStats = stats;
           this.categories = categories;
-          this.offers = offersData.offers.length > 0 ? offersData.offers : fallbackOffers;
+          this.offers = mappedOffers;
           this.featuredFreelancers = featuredFreelancers || [];
-          this.errorMessage = this.getHomeLoadErrorMessage(homeDataFailed, offersFailed);
+          this.errorMessage = this.getHomeLoadErrorMessage(homeDataFailed);
           this.openOfferFromRouteIfNeeded();
         },
         error: (error) => {
@@ -574,20 +567,11 @@ export class HomePage {
     };
   }
 
-  private getHomeLoadErrorMessage(homeDataFailed: boolean, offersFailed: boolean): string {
-    if (!homeDataFailed && !offersFailed) {
+  private getHomeLoadErrorMessage(homeDataFailed: boolean): string {
+    if (!homeDataFailed) {
       return '';
     }
-
-    if (homeDataFailed && offersFailed) {
-      return 'Impossible de charger les donnees de la page d accueil.';
-    }
-
-    if (homeDataFailed) {
-      return 'Certaines sections de l accueil ne sont pas disponibles pour le moment.';
-    }
-
-    return 'Les offres n ont pas pu etre rechargees completement.';
+    return 'Certaines sections de l accueil ne sont pas disponibles pour le moment.';
   }
 
   private getProfileRoute(): string {

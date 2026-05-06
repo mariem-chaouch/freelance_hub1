@@ -382,6 +382,105 @@ def update_my_gig(gig_id: str):
     return jsonify(gig=_serialize_gig(gig)), 200
 
 
+@freelancers_bp.post("/me/gigs")
+@jwt_required()
+def create_my_gig():
+    user, _profile = _get_current_freelancer()
+    if not user:
+        return jsonify(message="Freelancer not found"), 404
+    subscription_error = require_freelancer_subscription(user)
+    if subscription_error:
+        return subscription_error
+
+    data = request.get_json() or {}
+    title = (data.get("title") or "").strip()
+    description = (data.get("description") or "").strip()
+    tags = _parse_list_field(data.get("tags"))
+    categories, category_error = _resolve_categories(data.get("categories"))
+
+    price_raw = data.get("price")
+    try:
+        price = float(price_raw)
+    except (TypeError, ValueError):
+        return jsonify(message="Le prix doit etre un nombre valide"), 400
+
+    if not title:
+        return jsonify(message="Le titre est obligatoire"), 400
+    if not description:
+        return jsonify(message="La description est obligatoire"), 400
+    if price < 0:
+        return jsonify(message="Le prix doit etre positif"), 400
+    if category_error:
+        return jsonify(message=category_error), 400
+
+    gig = Gig(
+        freelancer_id=user,
+        title=title,
+        description=description,
+        price=price,
+        tags=tags,
+        category_ids=categories,
+        status="pending",
+    )
+    gig.save()
+
+    return jsonify(gig=_serialize_gig(gig)), 201
+
+
+@freelancers_bp.post("/me/products")
+@jwt_required()
+def create_my_product():
+    user, _profile = _get_current_freelancer()
+    if not user:
+        return jsonify(message="Freelancer not found"), 404
+
+    data = request.get_json() or {}
+    title = (data.get("title") or "").strip()
+    description = (data.get("description") or "").strip()
+    version = (data.get("version") or "").strip()
+    license_value = (data.get("license") or "").strip()
+    file_url = (data.get("fileUrl") or "").strip()
+    tags = _parse_list_field(data.get("tags"))
+    categories, category_error = _resolve_categories(data.get("categories"))
+
+    price_raw = data.get("price")
+    try:
+        price = float(price_raw)
+    except (TypeError, ValueError):
+        return jsonify(message="Le prix doit etre un nombre valide"), 400
+
+    if not title:
+        return jsonify(message="Le titre est obligatoire"), 400
+    if not description:
+        return jsonify(message="La description est obligatoire"), 400
+    if price < 0:
+        return jsonify(message="Le prix doit etre positif"), 400
+    if not version:
+        return jsonify(message="La version est obligatoire"), 400
+    if not license_value:
+        return jsonify(message="La licence est obligatoire"), 400
+    if not file_url:
+        return jsonify(message="L'URL du fichier est requise"), 400
+    if category_error:
+        return jsonify(message=category_error), 400
+
+    product = Product(
+        freelancer_id=user,
+        title=title,
+        description=description,
+        version=version,
+        license=license_value,
+        price=price,
+        fileUrl=file_url,
+        tags=tags,
+        category_ids=categories,
+        status="pending",
+    )
+    product.save()
+
+    return jsonify(product=_serialize_product(product)), 201
+
+
 @freelancers_bp.post("/me/subscription/renew")
 @jwt_required()
 def renew_my_subscription():

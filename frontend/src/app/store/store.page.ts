@@ -34,6 +34,19 @@ export class StorePage implements OnInit {
   productsLimit = 9;
   hasMoreProducts = false;
   selectedProduct: Product | null = null;
+  showAddProductModal = false;
+  isSubmittingProduct = false;
+  productFormError = '';
+  productForm: ProductForm = {
+    title: '',
+    description: '',
+    version: '1.0',
+    license: 'Standard',
+    price: null,
+    categories: '',
+    tags: '',
+    fileUrl: '',
+  };
 
   categories: Category[] = [];
 
@@ -423,6 +436,86 @@ export class StorePage implements OnInit {
     void this.router.navigate(['/freelancer-profile', freelancerId]);
   }
 
+  get canViewMyProducts(): boolean {
+    return this.auth.currentUserSnapshot()?.role === 'freelancer';
+  }
+
+  openAddProductModal(): void {
+    this.productFormError = '';
+    this.showAddProductModal = true;
+    this.productForm = {
+      title: '',
+      description: '',
+      version: '1.0',
+      license: 'Standard',
+      price: null,
+      categories: '',
+      tags: '',
+      fileUrl: '',
+    };
+  }
+
+  closeAddProductModal(): void {
+    this.showAddProductModal = false;
+    this.productFormError = '';
+  }
+
+  submitNewProduct(): void {
+    if (this.isSubmittingProduct) {
+      return;
+    }
+
+    if (!this.productForm.title.trim() || !this.productForm.description.trim()) {
+      this.productFormError = 'Le titre et la description sont obligatoires.';
+      return;
+    }
+
+    if (this.productForm.price === null || Number.isNaN(this.productForm.price) || this.productForm.price < 0) {
+      this.productFormError = 'Le prix doit être un nombre valide supérieur ou égal à 0.';
+      return;
+    }
+
+    if (!this.productForm.categories.trim()) {
+      this.productFormError = 'Au moins une catégorie est requise.';
+      return;
+    }
+
+    if (!this.productForm.fileUrl.trim()) {
+      this.productFormError = 'L’URL du fichier ou de la ressource est requise.';
+      return;
+    }
+
+    this.productFormError = '';
+    this.isSubmittingProduct = true;
+
+    const payload = {
+      title: this.productForm.title.trim(),
+      description: this.productForm.description.trim(),
+      version: this.productForm.version.trim() || '1.0',
+      license: this.productForm.license.trim() || 'Standard',
+      price: Number(this.productForm.price),
+      categories: this.productForm.categories.split(/[,;\n]+/).map((value) => value.trim()).filter(Boolean),
+      tags: this.productForm.tags.split(/[,;\n]+/).map((value) => value.trim()).filter(Boolean),
+      fileUrl: this.productForm.fileUrl.trim(),
+    };
+
+    this.productsService.createMyProduct(payload).subscribe({
+      next: ({ product }) => {
+        const newProduct = this.mapProduct(product);
+        this.products.unshift(newProduct);
+        this.applyFilters();
+        this.closeAddProductModal();
+      },
+      error: (error) => {
+        console.error('Failed to create product:', error);
+        this.productFormError = error?.error?.message || 'Impossible de créer le produit.';
+      },
+      complete: () => {
+        this.isSubmittingProduct = false;
+      },
+    });
+  }
+
   getSellerInitials(fullName: string): string {
     return fullName
       .split(/\s+/)
@@ -504,6 +597,17 @@ interface QuickCategory {
   id: string;
   name: string;
   icon: string;
+}
+
+interface ProductForm {
+  title: string;
+  description: string;
+  version: string;
+  license: string;
+  price: number | null;
+  categories: string;
+  tags: string;
+  fileUrl: string;
 }
 
 type ActiveFilterType = 'search' | 'category' | 'price' | 'sort';

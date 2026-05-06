@@ -1,5 +1,3 @@
-<app-auth-shell-header></app-auth-shell-header>
-
 <ion-content class="ion-padding client-profile-page">
   <div class="client-profile-shell" [class.blurred]="isOfferEditModalOpen || isDeleteOfferModalOpen">
     <div class="info-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
@@ -9,10 +7,16 @@
       </div>
     </div>
 
-    <ng-container *ngIf="!isLoading && client as currentClient">
-      <ion-card class="profile-card">
-        <ion-card-content>
-          <div class="profile-hero">
+	    <ng-container *ngIf="!isLoading && client as currentClient">
+	      <ion-card class="profile-card">
+	        <ion-card-content>
+	          <div class="profile-hero-topbar">
+	            <ion-button class="workspace-btn subtle logout-hero-btn" fill="outline" (click)="logout()">
+	              <ion-icon slot="start" name="log-out-outline"></ion-icon>
+	              Deconnexion
+	            </ion-button>
+	          </div>
+	          <div class="profile-hero">
             <div class="profile-image-wrapper">
               <div class="profile-image-container">
                 <ion-avatar class="profile-avatar" *ngIf="avatarUrl; else clientInitialsAvatar">
@@ -42,20 +46,21 @@
                 </ion-chip>
               </div>
 
-              <div class="profile-actions">
-                <div class="avatar-upload">
-                  <label class="avatar-upload-label" for="clientAvatarInput">
+	              <div class="profile-actions">
+	                <div class="avatar-upload">
+	                  <label class="avatar-upload-label" for="clientAvatarInput">
                     <ion-icon name="camera-outline"></ion-icon>
                     {{ isUploadingAvatar ? 'Mise a jour...' : 'Modifier la photo' }}
                   </label>
                   <input id="clientAvatarInput" type="file" accept="image/*" (change)="onAvatarSelected($event)">
                 </div>
 
-                <ion-button class="workspace-btn" fill="solid" (click)="openOffersWorkspace()">
-                  <ion-icon slot="start" name="briefcase-outline"></ion-icon>
-                  Gerer mes offres
-                </ion-button>
-              </div>
+	                <ion-button class="workspace-btn" fill="solid" (click)="openOffersWorkspace()">
+	                  <ion-icon slot="start" name="briefcase-outline"></ion-icon>
+	                  Gerer mes offres
+	                </ion-button>
+
+	              </div>
 
               <div class="profile-stats">
                 <div class="stat-item">

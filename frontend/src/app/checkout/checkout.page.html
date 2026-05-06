@@ -60,7 +60,17 @@
         <ion-card-content>
           <div class="summary-total">
             <span>Total</span>
-            <strong>{{ currentProduct.price | number:'1.0-0' }} TND</strong>
+            <strong>{{ (purchase?.grossAmount || currentProduct.price) | number:'1.0-2' }} TND</strong>
+          </div>
+
+          <div class="detail-row" *ngIf="purchase">
+            <span>Commission plateforme</span>
+            <strong>{{ purchasePlatformFee | number:'1.0-2' }} TND</strong>
+          </div>
+
+          <div class="detail-row" *ngIf="purchase">
+            <span>Net freelancer</span>
+            <strong>{{ purchaseSellerNet | number:'1.0-2' }} TND</strong>
           </div>
 
           <div class="summary-note" *ngIf="currentUserRole !== 'client'">

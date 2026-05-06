@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { getServerUnavailableMessage } from '../services/api-config';
 
 @Component({
   selector: 'app-login',
@@ -38,7 +39,7 @@ export class LoginComponent implements OnInit {
         next: () => this.router.navigateByUrl(this.getPostLoginRoute(), { replaceUrl: true }),
         error: (error) => {
           if (error?.status === 0 || error?.status === 502 || error?.status === 503 || error?.status === 504) {
-            this.errorMessage = 'Serveur inaccessible. Verifiez le backend (localhost:8000) ou utilisez 10.0.2.2:8000 sur emulateur Android.';
+            this.errorMessage = getServerUnavailableMessage();
             return;
           }
           if (error?.status === 404) {

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, shareReplay, tap } from 'rxjs';
 import { AuthUser } from './auth.service';
+import { getPrimaryApiBase } from './api-config';
 
 export interface ClientProfileDto {
   id: string;
@@ -49,15 +49,27 @@ interface UpdateClientProfileResponse {
 
 @Injectable({ providedIn: 'root' })
 export class ClientProfileService {
-  private readonly api = environment.apiUrl.replace(/\/+$/, '');
+  private readonly api = getPrimaryApiBase();
+  private profileCache$?: Observable<ClientProfileResponse>;
 
   constructor(private http: HttpClient) {}
 
-  getMyProfile(): Observable<ClientProfileResponse> {
-    return this.http.get<ClientProfileResponse>(`${this.api}/clients/me`);
+  getMyProfile(forceRefresh = false): Observable<ClientProfileResponse> {
+    if (!forceRefresh && this.profileCache$) {
+      return this.profileCache$;
+    }
+
+    this.profileCache$ = this.http.get<ClientProfileResponse>(`${this.api}/clients/me`).pipe(shareReplay(1));
+    return this.profileCache$;
   }
 
   updateMyProfile(payload: { nom: string; prenom: string; email: string }): Observable<UpdateClientProfileResponse> {
-    return this.http.patch<UpdateClientProfileResponse>(`${this.api}/clients/me`, payload);
+    return this.http.patch<UpdateClientProfileResponse>(`${this.api}/clients/me`, payload).pipe(
+      tap(() => this.clearCache())
+    );
+  }
+
+  clearCache(): void {
+    this.profileCache$ = undefined;
   }
 }

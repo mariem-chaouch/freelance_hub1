@@ -16,7 +16,7 @@
 }
 
 ion-content {
-  --padding-bottom: 90px;
+  --padding-bottom: 150px;
   --background: #ffffff;
 }
 
@@ -97,6 +97,41 @@ ion-header {
   align-items: flex-start;
   gap: 16px;
   margin-bottom: 16px;
+  justify-content: space-between;
+}
+
+.fixed-add-service-bar {
+  position: fixed;
+  right: 16px;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.fixed-add-service-button {
+  pointer-events: auto;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  --border-radius: 50%;
+  --background: linear-gradient(145deg, var(--primary-blue), var(--primary-medium));
+  --color: #ffffff;
+  --box-shadow: 0 14px 30px rgba(90, 158, 214, 0.24);
+  font-weight: 700;
+}
+
+.fixed-add-service-button ion-icon {
+  font-size: 24px;
+}
+
+.add-service-button {
+  display: none;
 }
 
 .filters-copy {
@@ -924,10 +959,34 @@ ion-header {
   gap: 6px;
 
   span {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    color: var(--text-secondary);
+    color: var(--text-primary);
   }
+}
+
+.service-edit-field ion-input,
+.service-edit-field ion-textarea {
+  --background: #f5f9ff;
+  --color: var(--text-primary);
+  --placeholder-color: rgba(44, 62, 80, 0.45);
+  --border-radius: 16px;
+  --border-width: 1px;
+  --border-color: rgba(90, 158, 214, 0.18);
+}
+
+.service-edit-field ion-textarea {
+  --min-height: 120px;
+}
+
+.service-modal-content {
+  background: #ffffff;
+  border-radius: 28px;
+}
+
+.service-modal {
+  background: #ffffff;
+  border: 1px solid rgba(90, 158, 214, 0.12);
 }
 
 .service-edit-actions {

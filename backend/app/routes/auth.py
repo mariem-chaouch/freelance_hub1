@@ -1,3 +1,4 @@
+import json
 import uuid
 from pathlib import Path
 
@@ -13,6 +14,19 @@ from ..subscriptions import build_subscription_payload, ensure_freelancer_subscr
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 auth_public_bp = Blueprint("auth_public", __name__)
+
+
+def get_json_payload() -> dict:
+    raw_body = request.get_data(cache=True, as_text=True) or ""
+    if not raw_body.strip():
+        return {}
+
+    try:
+        payload = json.loads(raw_body)
+    except json.JSONDecodeError:
+        return {}
+
+    return payload if isinstance(payload, dict) else {}
 
 
 def split_full_name(full_name: str) -> tuple[str, str]:
@@ -91,7 +105,7 @@ def get_current_user_response():
 @auth_bp.post("/signup")
 def signup():
     is_multipart = request.content_type and request.content_type.startswith("multipart/form-data")
-    data = request.form if is_multipart else (request.get_json() or {})
+    data = request.form if is_multipart else get_json_payload()
     full_name = (data.get("full_name") or "").strip()
     nom = (data.get("nom") or "").strip()
     prenom = (data.get("prenom") or "").strip()
@@ -142,7 +156,7 @@ def signup():
 
 @auth_bp.post("/login")
 def login():
-    data = request.get_json() or {}
+    data = get_json_payload()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
