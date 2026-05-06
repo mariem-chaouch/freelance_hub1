@@ -617,28 +617,28 @@ export class AdminDashboardPage {
       {
         label: 'Freelancers',
         value: String(this.stats?.totalFreelancers ?? this.freelancers.length),
-        delta: `+${Math.max(2, this.pendingFreelancers.length)} ce mois`,
+        delta: `+${this.countItemsCreatedWithinDays(this.freelancers, 30, (item) => item.createdAt)} ce mois`,
         tone: 'positive',
         icon: '',
       },
       {
         label: 'Clients',
         value: String(this.stats?.totalClients ?? this.clients.length),
-        delta: `+${Math.max(1, (this.clients.length % 5) + 1)} ce mois`,
+        delta: `+${this.countItemsCreatedWithinDays(this.clients, 30, (item) => item.createdAt)} ce mois`,
         tone: 'positive',
         icon: '',
       },
       {
         label: 'Projets en cours',
         value: String(this.gigs.filter((item) => item.status !== 'rejected').length),
-        delta: `${Math.max(1, this.pendingGigs.length)} a valider`,
+        delta: `${this.pendingGigs.length} a valider`,
         tone: 'warning',
         icon: '',
       },
       {
         label: 'Produits',
         value: String(this.stats?.totalProducts ?? this.products.length),
-        delta: `+${Math.max(1, this.pendingProducts.length)} ajoutes`,
+        delta: `+${this.countItemsCreatedWithinDays(this.products, 30, (item) => item.createdAt)} ajoutes`,
         tone: 'neutral',
         icon: '',
       },
@@ -682,6 +682,20 @@ export class AdminDashboardPage {
       score: (4.7 + (index * 0.1)).toFixed(1),
       projects: `${Math.max(3, freelancer.gigsCount + freelancer.productsCount)} projets`,
     }));
+  }
+
+  private countItemsCreatedWithinDays<T extends { createdAt: string | null }>(
+    items: T[],
+    days: number,
+    getCreatedAt: (item: T) => string | null
+  ): number {
+    const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+    return items.reduce((count, item) => {
+      const createdAt = getCreatedAt(item);
+      if (!createdAt) return count;
+      const createdTime = new Date(createdAt).getTime();
+      return createdTime >= cutoff && !Number.isNaN(createdTime) ? count + 1 : count;
+    }, 0);
   }
 
   private async confirmAction(header: string, message: string): Promise<boolean> {

@@ -160,6 +160,12 @@ export class FreelancersService {
     );
   }
 
+  createMyGig(payload: { title: string; description: string; price: number; tags: string[]; categories: string[] }): Observable<FreelancerGigResponse> {
+    return this.postWithApiFallback<FreelancerGigResponse>('/freelancers/me/gigs', payload).pipe(
+      tap(() => this.clearAllCaches())
+    );
+  }
+
   clearFreelancerCache(id: string): void {
     this.freelancerCacheById.delete(id);
     this.freelancerCacheExpiryById.delete(id);

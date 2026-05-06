@@ -236,6 +236,18 @@
     </div>
   </div>
 
+  <div class="fixed-add-service-bar" *ngIf="canViewMyServices">
+    <ion-button
+      type="button"
+      fill="solid"
+      class="fixed-add-service-button"
+      aria-label="Ajouter un service"
+      (click)="openAddServiceModal()"
+    >
+      <ion-icon name="add"></ion-icon>
+    </ion-button>
+  </div>
+
   <div class="service-modal-layer" *ngIf="selectedService" (click)="closeServiceDetails()">
     <div class="service-modal" (click)="$event.stopPropagation()">
       <button type="button" class="service-modal-close" (click)="closeServiceDetails()">
@@ -350,7 +362,7 @@
               Annuler
             </ion-button>
             <ion-button class="service-owner-btn" [disabled]="isSavingService" (click)="saveServiceChanges()">
-              {{ isSavingService ? 'Enregistrement...' : 'Enregistrer' }}
+              {{ isSavingService ? 'Enregistrement...' : (editingServiceId === 'new' ? 'Ajouter' : 'Enregistrer') }}
             </ion-button>
           </div>
         </div>

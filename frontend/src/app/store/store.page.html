@@ -203,6 +203,135 @@
     </div>
   </div>
 
+  <div class="fixed-add-product-bar" *ngIf="canViewMyProducts">
+    <ion-button
+      type="button"
+      fill="solid"
+      class="fixed-add-product-button"
+      aria-label="Ajouter un produit"
+      (click)="openAddProductModal()"
+    >
+      <ion-icon name="add"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="add-product-modal-layer" *ngIf="showAddProductModal" (click)="closeAddProductModal()">
+    <div class="add-product-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3>Ajouter un produit</h3>
+          <p>Publie un produit pour les clients et les templates.</p>
+        </div>
+        <button type="button" class="modal-close" (click)="closeAddProductModal()" aria-label="Fermer">
+          <ion-icon name="close"></ion-icon>
+        </button>
+      </div>
+
+      <form (ngSubmit)="submitNewProduct()">
+        <ion-item class="add-product-field" lines="full">
+          <ion-label position="stacked">Titre</ion-label>
+          <ion-input
+            type="text"
+            [(ngModel)]="productForm.title"
+            name="title"
+            required
+            placeholder="Ex: Kit UI Web moderne"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="add-product-field" lines="full">
+          <ion-label position="stacked">Description</ion-label>
+          <ion-textarea
+            auto-grow
+            [(ngModel)]="productForm.description"
+            name="description"
+            required
+            placeholder="Décris ton produit en quelques phrases"
+          ></ion-textarea>
+        </ion-item>
+
+        <div class="add-product-grid">
+          <ion-item class="add-product-field" lines="full">
+            <ion-label position="stacked">Prix (TND)</ion-label>
+            <ion-input
+              type="number"
+              [(ngModel)]="productForm.price"
+              name="price"
+              required
+              min="0"
+              placeholder="0"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item class="add-product-field" lines="full">
+            <ion-label position="stacked">Version</ion-label>
+            <ion-input
+              type="text"
+              [(ngModel)]="productForm.version"
+              name="version"
+              placeholder="1.0"
+            ></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="add-product-grid">
+          <ion-item class="add-product-field" lines="full">
+            <ion-label position="stacked">Licence</ion-label>
+            <ion-input
+              type="text"
+              [(ngModel)]="productForm.license"
+              name="license"
+              placeholder="Standard"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item class="add-product-field" lines="full">
+            <ion-label position="stacked">Catégories</ion-label>
+            <ion-input
+              type="text"
+              [(ngModel)]="productForm.categories"
+              name="categories"
+              placeholder="Design UI/UX, Templates"
+            ></ion-input>
+          </ion-item>
+        </div>
+
+        <ion-item class="add-product-field" lines="full">
+          <ion-label position="stacked">Tags</ion-label>
+          <ion-input
+            type="text"
+            [(ngModel)]="productForm.tags"
+            name="tags"
+            placeholder="template, ui, mobile"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="add-product-field" lines="full">
+          <ion-label position="stacked">URL du fichier</ion-label>
+          <ion-input
+            type="text"
+            [(ngModel)]="productForm.fileUrl"
+            name="fileUrl"
+            required
+            placeholder="https://.../download.zip"
+          ></ion-input>
+        </ion-item>
+
+        <div class="form-error" *ngIf="productFormError">
+          {{ productFormError }}
+        </div>
+
+        <div class="form-actions">
+          <ion-button fill="clear" type="button" (click)="closeAddProductModal()">Annuler</ion-button>
+          <ion-button type="submit" [disabled]="isSubmittingProduct" expand="block">
+            <ion-spinner *ngIf="isSubmittingProduct" name="crescent"></ion-spinner>
+            <span>{{ isSubmittingProduct ? 'Enregistrement...' : 'Publier le produit' }}</span>
+          </ion-button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="product-modal-layer" *ngIf="selectedProduct" (click)="closeProductDetails()">
     <div class="product-modal" (click)="$event.stopPropagation()">
       <button type="button" class="product-modal-close" (click)="closeProductDetails()">

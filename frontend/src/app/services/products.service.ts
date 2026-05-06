@@ -55,6 +55,21 @@ export interface PurchaseDto {
   fileName: string;
 }
 
+interface CreateProductDto {
+  title: string;
+  description: string;
+  version: string;
+  license: string;
+  price: number;
+  categories: string[];
+  tags: string[];
+  fileUrl: string;
+}
+
+interface CreatedProductResponse {
+  product: StoreProductDto;
+}
+
 interface PurchaseResponse {
   purchase: PurchaseDto;
   product: StoreProductDto;
@@ -90,6 +105,12 @@ export class ProductsService {
 
   purchaseProduct(productId: string): Observable<PurchaseResponse> {
     return this.postWithApiFallback<PurchaseResponse>(`/products/${productId}/purchase`, {}).pipe(
+      tap(() => this.clearProductsCache())
+    );
+  }
+
+  createMyProduct(product: CreateProductDto): Observable<CreatedProductResponse> {
+    return this.postWithApiFallback<CreatedProductResponse>('/freelancers/me/products', product).pipe(
       tap(() => this.clearProductsCache())
     );
   }
