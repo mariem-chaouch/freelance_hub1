@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Étude Technique Complète - FreelanceHub</title>
+  <style>
+    :root {
+      --navy: #1a2b4a;
+      --blue: #2572eb;
+      --green: #0f8d63;
+      --text: #1e293b;
+      --muted: #64748b;
+      --light: #f8fbff;
+      --lighter: #eef5ff;
+      --line: #cad7ea;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 11.4pt;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 34px 42px 42px;
+    }
+
+    .topbar {
+      background: #dbeafe;
+      color: #5b6778;
+      font-size: 9pt;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cover {
+      margin-top: 12px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 34px 28px 26px;
+    }
+
+    .cover h1 {
+      margin: 0 0 10px;
+      font-size: 27pt;
+      font-weight: 700;
+    }
+
+    .cover h2 {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 13pt;
+      font-weight: 500;
+    }
+
+    .meta-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid #b8c9e8;
+      background: #f8fbff;
+      color: var(--text);
+    }
+
+    .meta-item {
+      padding: 10px 12px;
+      border-right: 1px solid #b8c9e8;
+    }
+
+    .meta-item:last-child {
+      border-right: none;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-size: 8.8pt;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .meta-value {
+      font-size: 9.5pt;
+    }
+
+    .intro {
+      margin-top: 16px;
+      font-size: 10pt;
+      color: #1f2f46;
+    }
+
+    .roles-table,
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      margin-bottom: 22px;
+      font-size: 9.8pt;
+    }
+
+    .roles-table td,
+    .roles-table th,
+    .data-table td,
+    .data-table th {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+
+    .roles-table th,
+    .data-table th {
+      background: var(--navy);
+      color: var(--white);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .roles-table tr:nth-child(even) td,
+    .data-table tr:nth-child(even) td {
+      background: var(--light);
+    }
+
+    .tag-client { color: var(--blue); font-weight: 700; }
+    .tag-freelancer { color: var(--green); font-weight: 700; }
+    .tag-admin { color: #c2410c; font-weight: 700; }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .section-title {
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 4px;
+    }
+
+    .section-rule {
+      height: 3px;
+      background: var(--blue);
+      margin-bottom: 14px;
+    }
+
+    .arch-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 9.4pt;
+    }
+
+    .arch-table td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+    }
+
+    .arch-table .left {
+      width: 22%;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .arch-table .frontend { background: var(--navy); }
+    .arch-table .api { background: var(--blue); }
+    .arch-table .db { background: var(--green); }
+
+    .codebox {
+      background: var(--light);
+      border: 1px solid var(--line);
+      padding: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.9pt;
+      white-space: pre-wrap;
+      color: #17324d;
+    }
+
+    .sprint-card {
+      margin: 16px 0 24px;
+      border: 1px solid var(--line);
+    }
+
+    .sprint-header {
+      display: flex;
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 10pt;
+    }
+
+    .sprint-badge {
+      width: 90px;
+      padding: 8px 10px;
+      border-right: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .sprint-name {
+      flex: 1;
+      padding: 8px 12px;
+    }
+
+    .sprint-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: #f9fbff;
+    }
+
+    .sprint-col {
+      border-right: 1px solid var(--line);
+      padding: 10px 12px 12px;
+      min-height: 160px;
+    }
+
+    .sprint-col:last-child {
+      border-right: none;
+    }
+
+    .col-title {
+      color: var(--blue);
+      font-size: 9pt;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .sprint-col ul {
+      margin: 0 0 0 16px;
+      padding: 0;
+      font-size: 9.2pt;
+    }
+
+    .pill-list {
+      margin-top: 4px;
+      font-size: 9pt;
+      color: #17324d;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      font-size: 8.6pt;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media print {
+      .page {
+        max-width: none;
+        padding: 12mm 12mm 14mm;
+      }
+
+      .sprint-card,
+      .data-table,
+      .roles-table,
+      .arch-table,
+      .codebox {
+        break-inside: avoid;
+      }
+
+      .section-title {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <div>Ministère de l’Enseignement Supérieur et de la Recherche Scientifique<br />Université de Tunis - ENSIT</div>
+      <div>Section : 2GInfo</div>
+    </div>
+
+    <section class="cover">
+      <h1>Étude Technique Complète</h1>
+      <h2>Mini Projet FreelanceHub</h2>
+    </section>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">Module</div>
+        <div class="meta-value">Développement Mobile Hybride</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Section</div>
+        <div class="meta-value">2GInfo</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Date de remise</div>
+        <div class="meta-value">06 mai 2026</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Méthode</div>
+        <div class="meta-value">Agile Scrum</div>
+      </div>
+    </div>
+
+    <p class="intro">
+      FreelanceHub est une application mobile hybride inspirée des plateformes de freelancing
+      comme Fiverr et Upwork. Elle met en relation des <strong>Clients</strong>, des
+      <strong>Freelancers</strong> et un <strong>Administrateur</strong>, tout en proposant
+      une fonctionnalité innovante : un <strong>Store de produits numériques</strong>.
+      Le projet repose sur une architecture full-stack moderne : <strong>Ionic + Angular + Capacitor</strong>
+      côté frontend et <strong>Flask + MongoDB</strong> côté backend.
+    </p>
+
+    <table class="roles-table">
+      <tr>
+        <td style="width: 18%; background:#dbeafe;"><span class="tag-client">Client</span></td>
+        <td>Publier des offres, consulter les services, acheter des produits numériques.</td>
+      </tr>
+      <tr>
+        <td style="background:#ecfdf5;"><span class="tag-freelancer">Freelancer</span></td>
+        <td>Créer des services, répondre aux offres, vendre des produits numériques, gérer son profil.</td>
+      </tr>
+      <tr>
+        <td style="background:#fff7ed;"><span class="tag-admin">Administrateur</span></td>
+        <td>Valider les freelancers, gigs et produits, modérer les signalements, piloter la plateforme.</td>
+      </tr>
+    </table>
+
+    <section class="section">
+      <h2 class="section-title">1. Architecture et Structure du Projet</h2>
+      <div class="section-rule"></div>
+      <p>
+        L’application suit une architecture en trois couches clairement séparées :
+        le <strong>frontend mobile</strong> basé sur Ionic/Angular/Capacitor,
+        l’<strong>API REST Flask</strong> qui centralise la logique métier et la sécurité,
+        et la <strong>base de données MongoDB</strong> gérée via MongoEngine.
+      </p>
+
+      <table class="arch-table">
+        <tr>
+          <td class="left frontend">Frontend</td>
+          <td>Ionic · Angular · Capacitor · Pages · Services · Guards</td>
+        </tr>
+        <tr>
+          <td class="left api">Backend</td>
+          <td>Flask API REST · Blueprints · JWT · Bcrypt · CORS</td>
+        </tr>
+        <tr>
+          <td class="left db">Base de données</td>
+          <td>MongoDB · MongoEngine ODM · 11 collections structurées</td>
+        </tr>
+      </table>
+
+      <h3 style="color:#2572eb; font-size:11pt; margin:0 0 8px;">1.1 Structure des fichiers du projet</h3>
+      <div class="codebox">backend/
+  app/
+    models/         -> collections MongoDB
+    routes/         -> blueprints Flask
+    __init__.py
+    config.py       -> configuration
+    db.py           -> connexion MongoDB
+    extensions.py   -> JWT · Bcrypt · CORS
+    notifications.py
+  uploads/
+    avatars/
+    cv/
+    messages/
+  scripts/
+  app.py
+  server.py
+  index.py
+  requirements.txt
+
+frontend/
+  src/
+    app/
+      admin-dashboard/
+      checkout/
+      client-offers/
+      client-profile/
+      freelancer-profile/
+      gigs/
+      home/
+      login/
+      messages/
+      notifications-page/
+      project-detail/
+      services/
+      shared/
+      signin/
+      store/
+      welcome/
+    assets/
+    environments/
+    theme/
+  android/
+  angular.json
+  package.json
+  capacitor.config.ts</div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">2. Collections MongoDB</h2>
+      <div class="section-rule"></div>
+      <p>
+        La base de données MongoDB est organisée en <strong>11 collections</strong>
+        couvrant l’ensemble des domaines fonctionnels de la plateforme : utilisateurs,
+        services, offres, messagerie, Store et administration.
+      </p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:20%;">Collection</th>
+            <th style="width:28%;">Rôle</th>
+            <th>Champs clés</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>users</strong></td><td>Comptes et authentification</td><td>nom, prenom, email, password, role, status, avatarUrl</td></tr>
+          <tr><td><strong>freelancer_profiles</strong></td><td>Profil détaillé freelancer</td><td>user_id, bio, skills, cvUrl, portfolioLinks, validationStatus</td></tr>
+          <tr><td><strong>gigs</strong></td><td>Services proposés</td><td>freelancer_id, title, description, price, tags, category_ids, status</td></tr>
+          <tr><td><strong>products</strong></td><td>Produits numériques Store</td><td>freelancer_id, title, version, license, price, fileUrl, tags, status</td></tr>
+          <tr><td><strong>offers</strong></td><td>Offres publiées clients</td><td>client_id, title, description, budget, deadline, status</td></tr>
+          <tr><td><strong>proposals</strong></td><td>Réponses aux offres</td><td>offer_id, freelancer_id, amount, message, status</td></tr>
+          <tr><td><strong>conversations</strong></td><td>Messagerie et deals</td><td>participants, offer_id, product_id, moderationStatus, dealStatus, dealAmount</td></tr>
+          <tr><td><strong>messages</strong></td><td>Messages et fichiers</td><td>conversation_id, sender_id, content, type, isRead, moderationStatus, riskLevel</td></tr>
+          <tr><td><strong>purchases</strong></td><td>Achats Store</td><td>client_id, seller_id, product_id, platformFeeAmount, sellerNetAmount, downloadUrl</td></tr>
+          <tr><td><strong>categories</strong></td><td>Taxonomie</td><td>name, description</td></tr>
+          <tr><td><strong>reports</strong></td><td>Signalements</td><td>reporter_id, target_type, target_id, target_label, reason, status</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">3. Travail Réalisé par Sprint</h2>
+      <div class="section-rule"></div>
+      <p>
+        Le projet a été développé selon la méthode <strong>Agile Scrum</strong> en
+        <strong>6 sprints de 2 semaines</strong>. Chaque sprint cible un domaine
+        fonctionnel précis et produit des livrables concrets : endpoints API,
+        collections activées et interfaces Ionic.
+      </p>
+
+      <div class="sprint-card">
+        <div class="sprint-header">
+          <div class="sprint-badge">Sprint 1</div>
+          <div class="sprint-name">Analyse, Architecture & Initialisation du Projet</div>
+        </div>
+        <div class="sprint-grid">
+          <div class="sprint-col">
+            <div class="col-title">Travail réalisé</div>
+            <ul>
+              <li>Analyse des besoins et définition des rôles.</li>
+              <li>Choix de l’architecture full-stack.</li>
+              <li>Mise en place de la structure backend et frontend.</li>
+              <li>Conception initiale du modèle de données.</li>
+              <li>Wireframes Figma : Auth, Profil Freelancer, Gigs, Messages.</li>
+            </ul>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Endpoints API</div>
+            <div class="pill-list">Initialisation Flask + Blueprints</div>
+            <div class="pill-list">Configuration MongoDB (MongoEngine)</div>
+            <div class="pill-list">Mise en place JWT · Bcrypt · CORS</div>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Collections MongoDB</div>
+            <div class="pill-list">users, freelancer_profiles, gigs, products, offers, proposals, conversations, messages, purchases, categories, reports</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprint-card">
+        <div class="sprint-header">
+          <div class="sprint-badge">Sprint 2</div>
+          <div class="sprint-name">Authentification, Rôles & Profil Freelancer</div>
+        </div>
+        <div class="sprint-grid">
+          <div class="sprint-col">
+            <div class="col-title">Travail réalisé</div>
+            <ul>
+              <li>Inscription et connexion.</li>
+              <li>Gestion des rôles utilisateur.</li>
+              <li>Gestion des statuts de compte.</li>
+              <li>Avatar, CV et portfolio freelancer.</li>
+              <li>Validation du profil freelancer.</li>
+            </ul>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Endpoints API</div>
+            <div class="pill-list">POST /auth/signup</div>
+            <div class="pill-list">POST /auth/login</div>
+            <div class="pill-list">GET /auth/me</div>
+            <div class="pill-list">POST /auth/avatar</div>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Collections MongoDB</div>
+            <div class="pill-list">users, freelancer_profiles</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprint-card">
+        <div class="sprint-header">
+          <div class="sprint-badge">Sprint 3</div>
+          <div class="sprint-name">Gigs, Validation Admin & Messagerie - MVP</div>
+        </div>
+        <div class="sprint-grid">
+          <div class="sprint-col">
+            <div class="col-title">Travail réalisé</div>
+            <ul>
+              <li>Création du module Gigs.</li>
+              <li>CRUD des services.</li>
+              <li>Validation admin des gigs.</li>
+              <li>Création de conversations.</li>
+              <li>Envoi et lecture de messages.</li>
+            </ul>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Endpoints API</div>
+            <div class="pill-list">Endpoints du module gigs</div>
+            <div class="pill-list">PATCH /admin/gigs/&lt;id&gt;/status</div>
+            <div class="pill-list">GET /messages/conversations</div>
+            <div class="pill-list">POST /messages/conversations</div>
+            <div class="pill-list">GET /messages/conversations/&lt;id&gt;/items</div>
+            <div class="pill-list">POST /messages/conversations/&lt;id&gt;/items</div>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Collections MongoDB</div>
+            <div class="pill-list">gigs, conversations, messages, users, freelancer_profiles</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprint-card">
+        <div class="sprint-header">
+          <div class="sprint-badge">Sprint 4</div>
+          <div class="sprint-name">Offres, Proposals & Mise en Relation</div>
+        </div>
+        <div class="sprint-grid">
+          <div class="sprint-col">
+            <div class="col-title">Travail réalisé</div>
+            <ul>
+              <li>Module Offres : publication par le client.</li>
+              <li>Module Propositions : réponse du freelancer.</li>
+              <li>Acceptation / rejet des propositions.</li>
+              <li>Création automatique d’une conversation après acceptation.</li>
+              <li>Wireframes et maquettes Offres / Proposals / Store.</li>
+            </ul>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Endpoints API</div>
+            <div class="pill-list">GET /offers · GET /offers/mine</div>
+            <div class="pill-list">GET /offers/&lt;id&gt; · POST /offers</div>
+            <div class="pill-list">PATCH /offers/&lt;id&gt;</div>
+            <div class="pill-list">GET /offers/&lt;id&gt;/proposals</div>
+            <div class="pill-list">POST /offers/&lt;id&gt;/proposals</div>
+            <div class="pill-list">POST /offers/.../accept</div>
+            <div class="pill-list">POST /offers/.../reject</div>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Collections MongoDB</div>
+            <div class="pill-list">offers, proposals, conversations, users, notifications</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprint-card">
+        <div class="sprint-header">
+          <div class="sprint-badge">Sprint 5</div>
+          <div class="sprint-name">Store, Achats Simulés & Téléchargements</div>
+        </div>
+        <div class="sprint-grid">
+          <div class="sprint-col">
+            <div class="col-title">Travail réalisé</div>
+            <ul>
+              <li>Catalogue Store : liste et fiche détail.</li>
+              <li>Achat simulé avec calcul de commission plateforme.</li>
+              <li>Historique des achats client.</li>
+              <li>Génération de fichier ZIP pour téléchargement.</li>
+              <li>Intégration des feedbacks produits.</li>
+            </ul>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Endpoints API</div>
+            <div class="pill-list">GET /products</div>
+            <div class="pill-list">GET /products/&lt;id&gt;</div>
+            <div class="pill-list">GET /products/purchases</div>
+            <div class="pill-list">POST /products/&lt;id&gt;/purchase</div>
+            <div class="pill-list">GET /products/purchases/&lt;id&gt;/download</div>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Collections MongoDB</div>
+            <div class="pill-list">products, purchases, users, feedbacks, conversations</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprint-card">
+        <div class="sprint-header">
+          <div class="sprint-badge">Sprint 6</div>
+          <div class="sprint-name">Dashboard Admin Avancé, Modération & APK Final</div>
+        </div>
+        <div class="sprint-grid">
+          <div class="sprint-col">
+            <div class="col-title">Travail réalisé</div>
+            <ul>
+              <li>Dashboard admin complet.</li>
+              <li>Validation freelancers, gigs et produits.</li>
+              <li>Gestion catégories, tags et signalements.</li>
+              <li>Deals commerciaux et commission plateforme.</li>
+              <li>Préparation Android via Capacitor.</li>
+            </ul>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Endpoints API</div>
+            <div class="pill-list">GET /admin/dashboard</div>
+            <div class="pill-list">PATCH /admin/freelancers/&lt;id&gt;/validation</div>
+            <div class="pill-list">PATCH /admin/gigs/&lt;id&gt;/status</div>
+            <div class="pill-list">PATCH /admin/products/&lt;id&gt;/status</div>
+            <div class="pill-list">PATCH /admin/deals/&lt;id&gt;/status</div>
+            <div class="pill-list">POST/PATCH/DELETE catégories</div>
+            <div class="pill-list">PATCH/DELETE tags</div>
+            <div class="pill-list">POST/PATCH reports</div>
+            <div class="pill-list">POST /messages/conversations/&lt;id&gt;/deal</div>
+          </div>
+          <div class="sprint-col">
+            <div class="col-title">Collections MongoDB</div>
+            <div class="pill-list">users, freelancer_profiles, gigs, products, categories, reports, conversations, messages, purchases</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">4. Dashboard Admin et Sécurité</h2>
+      <div class="section-rule"></div>
+      <p>
+        Le dashboard admin centralise la supervision de la plateforme :
+        validation des freelancers, modération des gigs et produits, gestion des signalements,
+        traitement des deals commerciaux et calcul du revenu plateforme.
+      </p>
+      <p>
+        La sécurité repose sur <strong>JWT</strong>, <strong>Bcrypt</strong>,
+        la protection des routes par rôle, ainsi qu’une modération simple des messages
+        pour détecter liens externes, téléphones, emails et contenus sensibles.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">5. Conclusion</h2>
+      <div class="section-rule"></div>
+      <p>
+        FreelanceHub est un projet cohérent et défendable académiquement. Il combine
+        une architecture claire, une progression logique par sprints, une API REST structurée,
+        des collections MongoDB bien définies et une préparation réelle pour le mobile hybride Android.
+      </p>
+    </section>
+
+    <div class="footer-note">
+      Document généré le 05 mai 2026 - ENSIT, Université de Tunis - Module Développement Mobile Hybride
+    </div>
+  </main>
+</body>
+</html>

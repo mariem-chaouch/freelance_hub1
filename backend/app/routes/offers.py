@@ -6,9 +6,6 @@ from mongoengine.errors import ValidationError
 
 from ..notifications import create_notification
 from ..models import Conversation, LastMessage, Offer, Proposal, User
-from ..subscriptions import require_freelancer_subscription
-
-
 offers_bp = Blueprint("offers", __name__, url_prefix="/offers")
 
 
@@ -242,9 +239,6 @@ def create_or_update_proposal(offer_id: str):
         return jsonify(message="User not found"), 404
     if current_user.role != "freelancer":
         return jsonify(message="Only freelancers can send proposals"), 403
-    subscription_error = require_freelancer_subscription(current_user)
-    if subscription_error:
-        return subscription_error
 
     offer = _get_offer_or_none(offer_id)
     if not offer or offer.status != "open":
